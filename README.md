@@ -36,7 +36,9 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 ## Como rodar a API
 
 A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
-`POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo` e
+`POST /v1/consultas`, `POST /v1/perguntar` (pergunta em português,
+traduzida localmente pelo Ollama — decisão W5 em
+`docs/terralens-s06.md`), `GET /v1/municipios/{ibge}/resumo` e
 `GET /v1/fontes`, com JSON ou CSV (`"formato": "csv"`). Ela abre um
 ficheiro DuckDB já ingerido **só em leitura**, apontado pela variável de
 ambiente `TERRALENS_DUCKDB_PATH`:

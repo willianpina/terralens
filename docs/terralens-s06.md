@@ -171,7 +171,14 @@ token. As actions foram atualizadas para `actions/checkout@v7` e
 `actions/setup-python@v7` (Node 24) e o CI passou a instalar, verificar
 com ruff, testar e auditar (`pip-audit`) também a API.
 
-## História pronta a construir — `POST /v1/perguntar`
+## História — `POST /v1/perguntar` (entregue)
+
+Entregue nesta rodada: endpoint, camada de tradução trocável
+(`services/api/app/tradutor.py`), 30 perguntas em
+`services/api/avaliacao/perguntas.json`, script de medição manual e 12
+testes sem rede (28/28 na API). A medição real Ollama × Grok corre fora
+da suíte, com o script; a demonstração usa o Ollama local. O desenho da
+tela que consome este endpoint está em `docs/tela-terralens.md`.
 
 **Objetivo.** Receber uma pergunta em português e devolver o mesmo
 resultado de `POST /v1/consultas`, com o filtro traduzido visível
