@@ -2,6 +2,13 @@
 
 from carcore.consulta.executar import consultar, resumo_municipio
 from carcore.consulta.filtros import Filtro
-from carcore.consulta.sql import montar_consulta
+from carcore.consulta.sql import FragmentosConsulta, montar_consulta, montar_fragmentos
 
-__all__ = ["Filtro", "consultar", "montar_consulta", "resumo_municipio"]
+__all__ = [
+    "Filtro",
+    "FragmentosConsulta",
+    "consultar",
+    "montar_consulta",
+    "montar_fragmentos",
+    "resumo_municipio",
+]

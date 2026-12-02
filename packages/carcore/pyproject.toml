@@ -45,6 +45,9 @@ testpaths = ["tests"]
 pythonpath = ["."]
 timeout = 300
 timeout_method = "thread"
+markers = [
+  "spatial: requer a extensão spatial do DuckDB (caminho de produção; provado no CI)",
+]
 
 [tool.ruff]
 line-length = 100

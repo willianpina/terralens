@@ -7,7 +7,7 @@ from datetime import date, datetime
 from typing import Any
 
 from carcore.consulta.filtros import GRUPO_PARA_TEMAS, Filtro
-from carcore.consulta.sql import montar_consulta
+from carcore.consulta.sql import EXPR_MODULOS_FISCAIS, montar_fragmentos
 from carcore.util import AVISO_NAO_PARECER, campo_ausente
 
 AVISO_DATA_CONDICAO = (
@@ -126,26 +126,26 @@ def _valor(campo_valor: Any) -> Any:
 def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
     """Executa o filtro e devolve resultados, resumo e proveniência."""
     inicio = time.perf_counter()
-    texto_sql, params, explicada = montar_consulta(filtro)
+    frag_pagina = montar_fragmentos(filtro)
+    explicada = list(frag_pagina.explicada)
 
-    sem_cursor = filtro.model_copy(update={"cursor": None})
-    sql_base, params_base, _ = montar_consulta(sem_cursor)
-    sql_contagem = sql_base.split(" ORDER BY ")[0].replace(
-        sql_base.split(" FROM ")[0],
+    # Contagem e agregados sobre o mesmo FROM/WHERE, sem o cursor da
+    # página e sem o LIMIT: fragmentos explícitos, sem fatiar texto SQL.
+    frag_total = montar_fragmentos(filtro.model_copy(update={"cursor": None}))
+    expr = EXPR_MODULOS_FISCAIS
+    sql_contagem = (
         "SELECT count(*) AS n, coalesce(sum(i.area_ha), 0) AS area, "
-        "sum(CASE WHEN coalesce(t.modulos_fiscais, i.m_fiscal) <= 4 THEN 1 ELSE 0 END) AS ate_4, "
-        "sum(CASE WHEN coalesce(t.modulos_fiscais, i.m_fiscal) > 4 "
-        "AND coalesce(t.modulos_fiscais, i.m_fiscal) <= 15 THEN 1 ELSE 0 END) AS de_4_a_15, "
-        "sum(CASE WHEN coalesce(t.modulos_fiscais, i.m_fiscal) > 15 THEN 1 ELSE 0 END) AS acima_15, "
-        "sum(CASE WHEN coalesce(t.modulos_fiscais, i.m_fiscal) IS NULL THEN 1 ELSE 0 END) AS nao_info",
-        1,
+        f"sum(CASE WHEN {expr} <= 4 THEN 1 ELSE 0 END) AS ate_4, "
+        f"sum(CASE WHEN {expr} > 4 AND {expr} <= 15 THEN 1 ELSE 0 END) AS de_4_a_15, "
+        f"sum(CASE WHEN {expr} > 15 THEN 1 ELSE 0 END) AS acima_15, "
+        f"sum(CASE WHEN {expr} IS NULL THEN 1 ELSE 0 END) AS nao_info "
+        f"{frag_total.from_where}"
     )
-    params_contagem = params_base[:-1]
     n_total, area, ate_4, de_4_a_15, acima_15, nao_info = con.execute(
-        sql_contagem, params_contagem
+        sql_contagem, list(frag_total.parametros_filtro)
     ).fetchone()
 
-    cur = con.execute(texto_sql, params)
+    cur = con.execute(frag_pagina.texto_sql, frag_pagina.parametros)
     colunas = [d[0] for d in cur.description]
     linhas = [
         {col: _valor(val) for col, val in zip(colunas, row, strict=True)}

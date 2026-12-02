@@ -12,6 +12,7 @@ import pytest
 
 from carcore.consulta.executar import consultar, resumo_municipio
 from carcore.consulta.filtros import Filtro
+from carcore.consulta.sql import montar_fragmentos
 
 _spec = importlib.util.spec_from_file_location(
     "banco_sem_geometria", Path(__file__).with_name("banco_sem_geometria.py")
@@ -158,6 +159,77 @@ def test_mapbiomas_municipio_fora_da_cobertura_aviso(con_exec) -> None:
         ),
     )
     assert any("fora da cobertura" in a for a in r["avisos"])
+
+
+_RECORTE_94 = {
+    "cod_municipio_ibge": ["5107925"],
+    "condicao_grupo": "analisado_com_pendencias",
+    "condicao_alterada_de": date(2026, 1, 1),
+    "condicao_alterada_ate": date(2026, 12, 31),
+}
+
+
+def test_consulta_contagem_por_fragmentos_explicitos(con_exec) -> None:
+    """Item 4: contagem e página vêm dos fragmentos, sem fatiar o SQL."""
+    p1 = consultar(con_exec, Filtro(limite=10, **_RECORTE_94))
+    p2 = consultar(
+        con_exec, Filtro(limite=10, cursor=p1["proximo_cursor"], **_RECORTE_94)
+    )
+    # O total é do recorte inteiro, não da página nem do resto pós-cursor.
+    assert p1["n_resultados"] == 94
+    assert p2["n_resultados"] == 94
+    codigos_p1 = {linha["cod_imovel"] for linha in p1["linhas"]}
+    codigos_p2 = {linha["cod_imovel"] for linha in p2["linhas"]}
+    assert len(codigos_p1) == 10
+    assert len(codigos_p2) == 10
+    assert not (codigos_p1 & codigos_p2)
+
+    frag = montar_fragmentos(
+        Filtro(limite=10, cursor=p1["proximo_cursor"], **_RECORTE_94)
+    )
+    # Limite à parte: os parâmetros do filtro terminam no cursor, e a
+    # contagem monta-se do FROM/WHERE sem cursor nem LIMIT.
+    assert frag.limite == 10
+    assert frag.parametros == [*frag.parametros_filtro, 10]
+    assert frag.parametros_filtro[-1] == p1["proximo_cursor"]
+    frag_total = montar_fragmentos(Filtro(limite=10, **_RECORTE_94))
+    n = con_exec.execute(
+        "SELECT count(*) " + frag_total.from_where,
+        list(frag_total.parametros_filtro),
+    ).fetchone()[0]
+    assert n == 94
+
+    fonte = (
+        Path(__file__).resolve().parents[1] / "carcore" / "consulta" / "executar.py"
+    ).read_text(encoding="utf-8")
+    assert 'split(" ORDER BY ")' not in fonte
+    assert "params_base[:-1]" not in fonte
+
+
+def test_modulos_fiscais_expressao_unificada(con_exec) -> None:
+    """Item 5: filtro, coluna e perfil usam coalesce(Temas, WFS)."""
+    r = consultar(
+        con_exec,
+        Filtro(
+            cod_municipio_ibge=["5107925"],
+            modulos_fiscais_min=0,
+            limite=1000,
+            campos=["cod_imovel", "modulos_fiscais"],
+        ),
+    )
+    # Com só t.modulos_fiscais seriam 2260 (só quem tem Temas). A expressão
+    # unificada inclui os imóveis sem Temas pelo m_fiscal do WFS: 2897.
+    assert r["n_resultados"] == 2897
+    perfil = r["perfil_modulos_fiscais"]
+    assert (
+        perfil["ate_4"] + perfil["de_4_a_15"] + perfil["acima_de_15"]
+        + perfil["nao_informado"]
+        == 2897
+    )
+    assert perfil["nao_informado"] == 0
+    assert all(
+        linha["modulos_fiscais"] != "não informado" for linha in r["linhas"]
+    )
 
 
 def test_resumo_mapbiomas_unicos(con_exec) -> None:

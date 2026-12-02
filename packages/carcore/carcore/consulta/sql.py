@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from carcore.consulta.filtros import CAMPOS_PERMITIDOS, GRUPO_PARA_TEMAS, Filtro
 from carcore.util import normalizar_rotulo
+
+# Expressão única de módulos fiscais (filtro, coluna e perfil usam a mesma):
+# Temas quando existe; senão o módulo fiscal declarado no WFS.
+EXPR_MODULOS_FISCAIS = "coalesce(t.modulos_fiscais, i.m_fiscal)"
 
 # Nome público -> expressão SQL (lista fechada; nunca vem do utilizador).
 COLUNAS_SQL: dict[str, str] = {
@@ -14,7 +20,7 @@ COLUNAS_SQL: dict[str, str] = {
     "condicao_wfs": "i.condicao",
     "condicao_temas": "t.condicao_cadastro_normalizada",
     "area_ha": "i.area_ha",
-    "modulos_fiscais": "t.modulos_fiscais",
+    "modulos_fiscais": EXPR_MODULOS_FISCAIS,
     "tipo_imovel": "i.tipo_imovel",
     "data_inscricao": "t.data_inscricao",
     "data_alteracao_condicao": "t.data_alteracao_condicao",
@@ -50,15 +56,44 @@ def _placeholders(n: int) -> str:
     return ", ".join("?" for _ in range(n))
 
 
-def montar_consulta(filtro: Filtro) -> tuple[str, list, list[str]]:
-    """Devolve (texto_sql, parametros, consulta_explicada por linhas)."""
+@dataclass(frozen=True)
+class FragmentosConsulta:
+    """Fragmentos estáveis da consulta, para página e contagem.
+
+    ``from_where`` é o trecho ``FROM ... [WHERE ...]`` (com o cursor,
+    quando presente). ``parametros_filtro`` são só os parâmetros desse
+    trecho — o ``limite`` vai à parte, nunca assumido como "último
+    parâmetro" de uma lista fatiada.
+    """
+
+    campos: tuple[str, ...]
+    select_sql: str
+    from_where: str
+    parametros_filtro: tuple
+    limite: int
+    explicada: tuple[str, ...]
+
+    @property
+    def texto_sql(self) -> str:
+        return (
+            f"SELECT {self.select_sql} {self.from_where} "
+            "ORDER BY i.cod_imovel LIMIT ?"
+        )
+
+    @property
+    def parametros(self) -> list:
+        return [*self.parametros_filtro, self.limite]
+
+
+def montar_fragmentos(filtro: Filtro) -> FragmentosConsulta:
+    """Monta os fragmentos fechados da consulta a partir do filtro."""
     campos = list(filtro.campos) if filtro.campos else list(CAMPOS_PADRAO)
     for campo in campos:
         if campo not in CAMPOS_PERMITIDOS or campo not in COLUNAS_SQL:
             raise ValueError(f"Campo fora da lista fechada: {campo}")
     select = ", ".join(f"{COLUNAS_SQL[c]} AS {c}" for c in campos)
-    sql = (
-        f"SELECT {select} FROM imovel i "
+    from_where = (
+        "FROM imovel i "
         "LEFT JOIN imovel_temas t ON t.registro_car = i.cod_imovel"
     )
     where: list[str] = []
@@ -116,11 +151,11 @@ def montar_consulta(filtro: Filtro) -> tuple[str, list, list[str]]:
         params.extend(filtro.tipo_imovel)
         explicada.append("tipo de imóvel: " + ", ".join(filtro.tipo_imovel))
     if filtro.modulos_fiscais_min is not None:
-        where.append("t.modulos_fiscais >= ?")
+        where.append(f"{EXPR_MODULOS_FISCAIS} >= ?")
         params.append(filtro.modulos_fiscais_min)
         explicada.append(f"módulos fiscais >= {filtro.modulos_fiscais_min}")
     if filtro.modulos_fiscais_max is not None:
-        where.append("t.modulos_fiscais <= ?")
+        where.append(f"{EXPR_MODULOS_FISCAIS} <= ?")
         params.append(filtro.modulos_fiscais_max)
         explicada.append(f"módulos fiscais <= {filtro.modulos_fiscais_max}")
     if filtro.area_ha_min is not None:
@@ -182,7 +217,18 @@ def montar_consulta(filtro: Filtro) -> tuple[str, list, list[str]]:
         explicada.append(f"página depois de {filtro.cursor}")
 
     if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY i.cod_imovel LIMIT ?"
-    params.append(filtro.limite)
-    return sql, params, explicada
+        from_where += " WHERE " + " AND ".join(where)
+    return FragmentosConsulta(
+        campos=tuple(campos),
+        select_sql=select,
+        from_where=from_where,
+        parametros_filtro=tuple(params),
+        limite=filtro.limite,
+        explicada=tuple(explicada),
+    )
+
+
+def montar_consulta(filtro: Filtro) -> tuple[str, list, list[str]]:
+    """Devolve (texto_sql, parametros, consulta_explicada por linhas)."""
+    fragmentos = montar_fragmentos(filtro)
+    return fragmentos.texto_sql, fragmentos.parametros, list(fragmentos.explicada)
