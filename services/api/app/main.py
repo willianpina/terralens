@@ -1,0 +1,235 @@
+"""API de filtros da Terralens (camada HTTP sobre `carcore.consulta`).
+
+Só leitura: abre o DuckDB já ingerido com ``read_only=True`` e expõe o
+motor de consulta. Nenhuma rede, nenhum SQL vindo de fora: todo o SQL é
+montado por `carcore.consulta` com parâmetros.
+
+``formato`` vive nesta camada (``json`` ou ``csv``); não entra no
+``Filtro`` do motor nem no SQL.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import re
+from datetime import date
+from typing import Any, Literal
+
+import duckdb
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
+from pydantic import ValidationError, model_validator
+
+from carcore.consulta.executar import _fontes, consultar, resumo_municipio
+from carcore.consulta.filtros import Filtro
+
+# Caminho do .duckdb lido pela API (sem segredo; só um caminho local).
+ENV_DUCKDB = "TERRALENS_DUCKDB_PATH"
+
+AVISO_FIXO = (
+    "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental."
+)
+
+_CAMPOS_LISTA = {
+    "cod_municipio_ibge",
+    "condicao",
+    "condicao_wfs",
+    "status_imovel",
+    "tipo_imovel",
+    "sobreposicao_origem",
+    "campos",
+}
+_CAMPOS_DATA = {
+    "condicao_alterada_de",
+    "condicao_alterada_ate",
+    "retificado_de",
+    "retificado_ate",
+    "inscrito_de",
+    "inscrito_ate",
+    "tem_alerta_mapbiomas_desde",
+}
+_CAMPOS_FLOAT = {
+    "modulos_fiscais_min",
+    "modulos_fiscais_max",
+    "area_ha_min",
+    "area_ha_max",
+}
+
+
+class ConsultaHTTP(Filtro):
+    """Corpo do POST: o `Filtro` do motor mais o `formato` da camada HTTP."""
+
+    formato: Literal["json", "csv"] = "json"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _datas_iso(cls, dados: Any) -> Any:
+        # O motor é strict (só aceita `date`); o JSON traz ISO 8601 em
+        # texto. A conversão texto -> date acontece só nesta camada.
+        if isinstance(dados, dict):
+            dados = dict(dados)
+            for campo in _CAMPOS_DATA:
+                valor = dados.get(campo)
+                if isinstance(valor, str):
+                    dados[campo] = date.fromisoformat(valor)
+        return dados
+
+    def como_filtro(self) -> Filtro:
+        return Filtro(**self.model_dump(exclude={"formato"}))
+
+
+def escapar_formula(valor: Any) -> str:
+    """Proteção contra injeção de fórmula em leitores de CSV (regra 12).
+
+    Células que começam por ``=``, ``+``, ``-`` ou ``@`` ganham um
+    apóstrofo à frente, para a folha de cálculo as tratar como texto.
+    """
+    texto = "" if valor is None else str(valor)
+    if texto.lstrip()[:1] in ("=", "+", "-", "@"):
+        return "'" + texto
+    return texto
+
+
+def _csv_bytes(resultado: dict[str, Any]) -> bytes:
+    linhas = resultado["linhas"]
+    colunas = list(linhas[0].keys()) if linhas else ["cod_imovel"]
+    fontes = resultado.get("fontes") or []
+    fonte_txt = "; ".join(str(f.get("nome", "")) for f in fontes)
+    coletado_txt = "; ".join(str(f.get("coletado_em", "")) for f in fontes)
+    versao_txt = "; ".join(str(f.get("versao_do_dado", "")) for f in fontes)
+    aviso_txt = " | ".join(resultado.get("avisos") or [])
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow([*colunas, "fonte", "coletado_em", "versao_dado", "aviso"])
+    for linha in linhas:
+        writer.writerow(
+            [
+                *[escapar_formula(linha.get(c, "não informado")) for c in colunas],
+                escapar_formula(fonte_txt),
+                escapar_formula(coletado_txt),
+                escapar_formula(versao_txt),
+                escapar_formula(aviso_txt),
+            ]
+        )
+    return buf.getvalue().encode("utf-8")
+
+
+def _resposta(resultado: dict[str, Any], formato: str) -> Response:
+    if formato == "csv":
+        return Response(
+            content=_csv_bytes(resultado),
+            media_type="text/csv; charset=utf-8",
+        )
+    corpo = json.dumps(resultado, ensure_ascii=False, default=str).encode("utf-8")
+    payload = dict(resultado)
+    payload["bytes"] = len(corpo)
+    return JSONResponse(content=payload)
+
+
+def _filtro_da_query(request: Request) -> tuple[Filtro, str]:
+    """Query string -> `Filtro`. Listas: chave repetida ou valores por vírgula."""
+    bruto: dict[str, Any] = {}
+    formato = "json"
+    for chave in request.query_params:
+        valores = request.query_params.getlist(chave)
+        if chave == "formato":
+            formato = valores[-1]
+            if formato not in ("json", "csv"):
+                raise HTTPException(status_code=422, detail="formato deve ser json ou csv")
+            continue
+        if chave in _CAMPOS_LISTA:
+            itens: list[str] = []
+            for valor in valores:
+                itens.extend(parte for parte in valor.split(",") if parte != "")
+            bruto[chave] = itens
+        elif chave in _CAMPOS_DATA:
+            try:
+                bruto[chave] = date.fromisoformat(valores[-1])
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=f"{chave} inválida") from exc
+        elif chave in _CAMPOS_FLOAT:
+            try:
+                bruto[chave] = float(valores[-1])
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=f"{chave} inválido") from exc
+        elif chave == "limite":
+            try:
+                bruto[chave] = int(valores[-1])
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail="limite inválido") from exc
+        elif chave == "tem_app_a_recompor":
+            texto = valores[-1].lower()
+            if texto not in ("true", "false"):
+                raise HTTPException(
+                    status_code=422, detail="tem_app_a_recompor deve ser true ou false"
+                )
+            bruto[chave] = texto == "true"
+        else:
+            # Campo desconhecido ou escalar simples: o Filtro decide
+            # (extra=forbid -> 422; escalares válidos passam como texto).
+            bruto[chave] = valores[-1]
+    try:
+        return Filtro(**bruto), formato
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def create_app(con: Any | None = None) -> FastAPI:
+    """Cria a app. Sem conexão injetada, lê ``TERRALENS_DUCKDB_PATH`` só-leitura."""
+    if con is None:
+        caminho = os.environ.get(ENV_DUCKDB)
+        if not caminho:
+            raise RuntimeError(
+                f"Defina {ENV_DUCKDB} com o caminho do .duckdb já ingerido"
+            )
+        con = duckdb.connect(caminho, read_only=True)
+
+    app = FastAPI(
+        title="Terralens — API de filtros",
+        description=(
+            "API de filtros sobre snapshots públicos locais. "
+            f"Aviso: {AVISO_FIXO} MapBiomas Alerta nunca é somado com "
+            "PRODES ou DETER."
+        ),
+        version="0.1.0",
+    )
+    app.state.con = con
+
+    @app.get("/v1/imoveis")
+    def listar_imoveis(request: Request) -> Response:
+        filtro, formato = _filtro_da_query(request)
+        return _resposta(consultar(request.app.state.con, filtro), formato)
+
+    @app.post("/v1/consultas")
+    def criar_consulta(
+        request: Request,
+        pedido: ConsultaHTTP = Body(
+            examples=[
+                {
+                    "cod_municipio_ibge": ["5107925"],
+                    "condicao_grupo": "analisado_com_pendencias",
+                    "condicao_alterada_de": "2026-01-01",
+                    "condicao_alterada_ate": "2026-12-31",
+                }
+            ]
+        ),
+    ) -> Response:
+        resultado = consultar(request.app.state.con, pedido.como_filtro())
+        return _resposta(resultado, pedido.formato)
+
+    @app.get("/v1/municipios/{ibge}/resumo")
+    def resumo(request: Request, ibge: str) -> dict[str, Any]:
+        if not re.fullmatch(r"\d{7}", ibge):
+            raise HTTPException(
+                status_code=422, detail="cod_municipio_ibge deve ter 7 dígitos"
+            )
+        return resumo_municipio(request.app.state.con, ibge)
+
+    @app.get("/v1/fontes")
+    def fontes(request: Request) -> dict[str, Any]:
+        return {"fontes": _fontes(request.app.state.con)}
+
+    return app

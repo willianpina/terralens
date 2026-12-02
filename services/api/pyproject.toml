@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "terralens-api"
+version = "0.1.0"
+description = "Camada HTTP da Terralens (S06): API de filtros sobre o motor carcore.consulta"
+requires-python = ">=3.12,<3.13"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn==0.34.0",
+  "duckdb==1.5.0",
+  "pydantic==2.14.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx==0.28.1",
+  "pytest==9.0.3",
+  "ruff==0.11.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 300
+timeout_method = "thread"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
