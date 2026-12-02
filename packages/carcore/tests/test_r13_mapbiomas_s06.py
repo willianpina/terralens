@@ -61,6 +61,16 @@ def test_r13_documento_literal() -> None:
     assert TEXTO_R13 in " ".join(texto.split()).replace("  ", " ") or TEXTO_R13 in texto
 
 
+def test_r13_clausula_area_maior_1pct_e_s07() -> None:
+    """Item 7: cláusula de área >1% registada como não implementada (S07)."""
+    regra = (ROOT / "docs" / "regra-r13.md").read_text(encoding="utf-8")
+    s06 = (ROOT / "docs" / "terralens-s06.md").read_text(encoding="utf-8")
+    assert "ainda não está implementada" in regra
+    assert "S07" in regra
+    assert "ainda não" in s06
+    assert "S07" in s06
+
+
 def test_r13_bafa_9_e_1_desde_corte(con_r13) -> None:
     r = r13.alertas_do_imovel(con_r13, BAFA)
     assert r["estado"] == "com_alertas"

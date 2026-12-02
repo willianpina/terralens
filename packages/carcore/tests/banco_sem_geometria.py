@@ -106,7 +106,7 @@ def construir_banco():
     con.execute(
         "INSERT OR REPLACE INTO fonte_snapshot "
         "(id, fonte, baixado_em, modo, snapshot_id) "
-        "VALUES ('2026-11-18:teste', 'snapshot', CAST('2026-11-18' AS TIMESTAMP), "
+        "VALUES ('2026-11-18:teste', 'sorriso_imoveis.geojson', CAST('2026-11-18' AS TIMESTAMP), "
         "'snapshot', '2026-11-18')"
     )
     return con

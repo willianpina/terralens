@@ -84,16 +84,27 @@ def test_sem_rede_imports_proibidos() -> None:
         ROOT / "packages/carcore/carcore/fatos/r13_mapbiomas.py",
     ]
     for path in alvos:
-        if not path.is_file():
-            continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+        assert path.is_file(), path
+        texto = path.read_text(encoding="utf-8")
+        tree = ast.parse(texto)
         importados: set[str] = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
+                # `import httpx`, `import carcore.fontes.mapbiomas_alerta as m`
                 importados.update(a.name for a in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                importados.add(node.module)
+            elif isinstance(node, ast.ImportFrom):
+                modulo = node.module or ""
+                if modulo:
+                    importados.add(modulo)
+                for alias in node.names:
+                    # `from carcore.fontes import mapbiomas_alerta` guarda o
+                    # módulo em node.module e o nome em alias.name: é preciso
+                    # juntar os dois para apanhar o módulo completo.
+                    importados.add(f"{modulo}.{alias.name}" if modulo else alias.name)
+                    importados.add(alias.name)
         assert not (importados & proibidos), (path, importados & proibidos)
-        assert not any("ClienteMapBiomas" in n for n in importados)
-        texto = path.read_text(encoding="utf-8")
+        assert not any(
+            n == "ClienteMapBiomas" or n.endswith(".ClienteMapBiomas")
+            for n in importados
+        ), path
         assert "ClienteMapBiomas" not in texto

@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from carcore.consulta.filtros import GRUPO_PARA_TEMAS, Filtro
 from carcore.consulta.sql import EXPR_MODULOS_FISCAIS, montar_fragmentos
@@ -37,24 +38,37 @@ def _fmt_data(valor: Any) -> str:
         return texto
 
 
+def _fmt_coletado(valor: Any) -> str:
+    """Data de coleta sem hora inventada.
+
+    Só há hora no rótulo quando o registo a tem de verdade; uma data
+    convertida para timestamp (meia-noite) mostra só ``dd/mm/aaaa``.
+    Com fuso, a hora é mostrada em America/Sao_Paulo.
+    """
+    if valor is None:
+        return "não informado"
+    if isinstance(valor, datetime):
+        if (valor.hour, valor.minute, valor.second) == (0, 0, 0):
+            return valor.strftime("%d/%m/%Y")
+        if valor.tzinfo is not None:
+            valor = valor.astimezone(ZoneInfo("America/Sao_Paulo"))
+        return valor.strftime("%d/%m/%Y %H:%M")
+    return _fmt_data(valor)
+
+
 def _fontes(con: Any) -> list[dict[str, Any]]:
     fontes: list[dict[str, Any]] = []
     if not _tabela_existe(con, "fonte_snapshot"):
         return fontes
     rows = con.execute(
-        "SELECT snapshot_id, min(baixado_em) FROM fonte_snapshot "
-        "GROUP BY snapshot_id ORDER BY snapshot_id"
+        "SELECT snapshot_id, fonte, min(baixado_em) FROM fonte_snapshot "
+        "GROUP BY snapshot_id, fonte ORDER BY snapshot_id, fonte"
     ).fetchall()
-    for snapshot_id, baixado in rows:
-        coletado = (
-            baixado.strftime("%d/%m/%Y %H:%M")
-            if hasattr(baixado, "strftime")
-            else _fmt_data(baixado)
-        )
+    for snapshot_id, fonte, baixado in rows:
         fontes.append(
             {
-                "nome": f"Snapshot {snapshot_id}",
-                "coletado_em": coletado,
+                "nome": str(fonte) if fonte else str(snapshot_id),
+                "coletado_em": _fmt_coletado(baixado),
                 "versao_do_dado": str(snapshot_id),
             }
         )
@@ -86,10 +100,37 @@ def _cobertura_mapbiomas(con: Any) -> dict[str, Any]:
     }
 
 
+def _cobertura_app_recompor(con: Any) -> list[str]:
+    """Municípios que alimentaram `app_recompor` (derivados dos dados)."""
+    if not _tabela_existe(con, "app_recompor") or not _tabela_existe(con, "imovel"):
+        return []
+    return [
+        str(r[0])
+        for r in con.execute(
+            "SELECT DISTINCT i.cod_municipio_ibge FROM app_recompor a "
+            "JOIN imovel i ON i.cod_imovel = a.cod_imovel"
+        ).fetchall()
+    ]
+
+
 def _avisos(con: Any, filtro: Filtro) -> list[str]:
     avisos = [AVISO_NAO_PARECER]
     if filtro.condicao_alterada_de is not None or filtro.condicao_alterada_ate is not None:
         avisos.append(AVISO_DATA_CONDICAO)
+    if filtro.tem_app_a_recompor is not None:
+        cobertos = _cobertura_app_recompor(con)
+        fora = [
+            c for c in (filtro.cod_municipio_ibge or []) if c not in set(cobertos)
+        ]
+        if fora:
+            avisos.append(
+                "APP a recompor não foi consultada para o(s) município(s) "
+                + ", ".join(fora)
+                + " (a cobertura carregada é só: "
+                + (", ".join(cobertos) if cobertos else "nenhuma")
+                + "); a ausência de APP a recompor nesses municípios não é "
+                "certeza de que não exista APP a recompor"
+            )
     if filtro.tem_alerta_mapbiomas_desde is not None:
         cobertura = _cobertura_mapbiomas(con)
         data_br = _fmt_data(cobertura.get("data_acesso"))

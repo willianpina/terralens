@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import socket
 from datetime import date
 from pathlib import Path
@@ -229,6 +230,52 @@ def test_modulos_fiscais_expressao_unificada(con_exec) -> None:
     assert perfil["nao_informado"] == 0
     assert all(
         linha["modulos_fiscais"] != "não informado" for linha in r["linhas"]
+    )
+
+
+def test_fontes_sem_hora_inventada_e_nome_real(con_exec) -> None:
+    """Item 6: sem 00:00 inventado; nome é o campo `fonte`, não genérico."""
+    r = consultar(con_exec, Filtro(cod_municipio_ibge=["5107925"], limite=1))
+    fontes = r["fontes"]
+    assert fontes
+    for fonte in fontes:
+        assert not fonte["nome"].startswith("Snapshot "), fonte
+        assert not fonte["coletado_em"].endswith(" 00:00"), fonte
+        assert re.fullmatch(r"\d{2}/\d{2}/\d{4}( \d{2}:\d{2})?", fonte["coletado_em"]), fonte
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", fonte["versao_do_dado"]), fonte
+    # Nome real gravado a partir do manifest do snapshot MapBiomas.
+    assert any("MapBiomas Alerta (API v2)" == f["nome"] for f in fontes), fontes
+    assert any(f["versao_do_dado"] == "2026-12-02" for f in fontes)
+    assert any(
+        f["nome"] == "sorriso_imoveis.geojson" and f["coletado_em"] == "18/11/2026"
+        for f in fontes
+    ), fontes
+
+
+def test_app_fora_da_cobertura_aviso(con_exec) -> None:
+    """Item 9: APP não consultada fora de Sorriso; em Sorriso, sem aviso."""
+    fora = consultar(
+        con_exec,
+        Filtro(cod_municipio_ibge=["5300108"], tem_app_a_recompor=False),
+    )
+    assert any(
+        "APP a recompor não foi consultada" in a and "5300108" in a
+        for a in fora["avisos"]
+    ), fora["avisos"]
+    fora_true = consultar(
+        con_exec,
+        Filtro(cod_municipio_ibge=["5300108"], tem_app_a_recompor=True),
+    )
+    assert any(
+        "APP a recompor não foi consultada" in a for a in fora_true["avisos"]
+    )
+    dentro = consultar(
+        con_exec,
+        Filtro(cod_municipio_ibge=["5107925"], tem_app_a_recompor=True),
+    )
+    assert dentro["n_resultados"] == 369
+    assert not any(
+        "APP a recompor não foi consultada" in a for a in dentro["avisos"]
     )
 
 

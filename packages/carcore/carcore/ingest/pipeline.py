@@ -59,7 +59,7 @@ def _registrar_manifest(con: Any, snap_dir: Path, snapshot_id: str) -> None:
             """,
             [
                 fid,
-                arq["caminho"],
+                arq.get("fonte") or arq["caminho"],
                 arq.get("url"),
                 manifest.get("coletado_em"),
                 arq.get("sha256"),
