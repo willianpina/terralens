@@ -1,110 +1,87 @@
-# Terralens — desenho da tela (Sally, UX)
+# Terralens — tela: fonte do desenho e ligação à API (Sally, UX)
 
-Direção aprovada: registo Palantir — denso, orientado a objetos e a
-dados, zero decoração gratuita. Três superfícies, uma só aplicação web
-sobre a API já entregue (`services/api`). Nenhum número é inventado
-pela tela: cada valor vem de um campo nomeado da API, com proveniência
-visível.
+**A fonte do desenho são as telas já aprovadas do planejamento**
+(`InovaCAR/02-planejamento/telas/`, plano v3.1 aprovado em 20/11/2026):
+HTML + PNG gerados por `telas/build/`, no registo escuro e denso que se
+quer. Este documento **não redesenha nada**: liga cada tela à API
+entregue, nomeia os deltas e fixa a ordem de construção. Os números
+das telas de planejamento vieram de `dados-amostra/`; ao ligar à API,
+mandam os números vivos do snapshot — divergência regista-se, não se
+esconde. O oráculo `design/telas/referencias-video.json` (cópia no
+repositório) não se edita.
 
-## Princípios
+## Mapa tela ↔ API
 
-1. **Cada número mostra de onde veio.** Fonte, `coletado_em` e
-   `versao_dado` são elementos de interface, não metadados escondidos.
-2. **"Não consultado" nunca se disfarça de "sem alerta".** A distinção
-   do motor (`nao_consultado` vs `sem_alertas`, aviso de cobertura) é
-   um estado visual próprio, com cor e texto próprios.
-3. **A IA propõe, o utilizador confirma.** A pergunta em português
-   mostra sempre o filtro entendido (`filtro_normalizado` +
-   `consulta_explicada`) antes de correr; corrigir o filtro é um
-   clique, não uma nova pergunta.
-4. **Densidade de trabalho, não de enfeite.** Grelha de 8px, tabelas
-   fortes ordenáveis, mapa como elemento central, cor reservada a
-   semântica de estado.
+| Tela | O que é | Endpoint(s) | Estado |
+| --- | --- | --- | --- |
+| `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas` | **Servível já.** "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`, que a API já devolve |
+| `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Quase.** Ver deltas abaixo |
+| `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de 7 imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | — (S07) | **Por construir.** Depende dos dados por imóvel R8–R12, que hoje só existem para os 7 códigos da triagem em `imovel_fato` — o ecrã já nasce limitado a esse lote |
+| `c-m1`–`c-m4` + `telas-celular-spec.md` | Versões de celular das superfícies | as mesmas | **Desenho pronto.** A spec (v2) governa; o telefone é só o ecrã — quem traduz e calcula é o servidor |
 
-## Superfície 1 — Painel municipal (`/v1/municipios/{ibge}/resumo`)
+## Deltas a reconciliar (por tela)
 
-Layout: faixa de contexto no topo (município, snapshot, aviso fixo),
-faixa de KPIs, mapa + tabela sincronizada, bloco MapBiomas separado.
+**`d3-3` Painel municipal**
+1. A tela pede a **distribuição completa da condição dos 2.897**
+   (1.138 aguardando análise, 893 aguardando regularização, 346 em
+   conformidade, …). O resumo da API hoje só devolve o recorte
+   `contexto_2026` (525 com mudança em 2026). → Estender
+   `resumo_municipio` com a distribuição completa, ou a tela corta as
+   barras. Recomendação: estender a API (é uma agregação simples e o
+   painel é a cara do produto).
+2. A tela mostra agregados municipais de **embargo IBAMA (84), DETER
+   (12) e PRODES (28,7 ha)** vindos das amostras de planejamento. A API
+   não os publica (a relação por imóvel dessas fontes só existe para
+   os 7 códigos da triagem). → Ou nova ingestão/agregação municipal
+   (decisão do Winston/John), ou a tela retira os três cartões. Nunca
+   os misturar com MapBiomas.
+3. A tela é anterior à R13: **falta o bloco MapBiomas** (80 no
+   município / 69 cruzados / 63 imóveis, com citação e aviso de
+   cobertura), que a API já entrega em `mapbiomas`. → Acrescentar o
+   bloco ao desenho ao construir, separado e rotulado.
+4. "APP a recompor: 422 feições / 369 imóveis" na tela vs `369` da API:
+   compatível (feições ≠ imóveis); a tela deve rotular os dois como a
+   API os distingue.
 
-| Elemento | Campo da API | Nota de desenho |
-| --- | --- | --- |
-| KPIs principais | `wfs_imoveis` (2897), `temas_codigos` (2260), `tem_app_a_recompor` (369) | Três cartões densos, sem ícones decorativos |
-| Sobreposição | `sobreposicao_origem` (484/279/17/3) | Barras horizontais por origem, total sempre rotulado |
-| Funil de estado | `contexto_2026` (372/94/53/6, total 525) | Funil com total à vista; percentagens só com denominador visível |
-| Bloco MapBiomas | `mapbiomas.alertas_municipio_total` (80), `alertas_cruzados_imoveis` (69), `imoveis_com_alerta` (63) | Bloco visualmente separado, com a citação "MapBiomas Alerta, CC BY 4.0, acessado em …" e o aviso de cobertura quando o município não está coberto; **nunca** somado a PRODES/DETER (a API nem expõe essa soma) |
-| Mapa | geometria do snapshot (camada futura de leitura) | Polígonos CAR por estado; clique seleciona na tabela |
+**`d3-1` Consulta inteligente**
+1. O mapa mostra os **polígonos do resultado** ("86 dos 94 imóveis");
+   os endpoints de consulta não devolvem geometria. → Decidir a camada
+   de mapa (geometria local do snapshot; tiles externos introduzem
+   rede e termos de uso).
+2. Chips e "Editar filtros" = `Filtro` fechado, campo a campo. O que o
+   filtro não tem (embargo/PRODES/DETER por imóvel) não aparece.
+3. Aviso fixo e rodapé de fontes da tela casam com `avisos`/`fontes`
+   da API — ligar, não reescrever textos.
 
-Estados: município fora da cobertura MapBiomas (aviso derivado dos
-dados, texto do motor, sem nome de município escrito na tela), resumo
-sem dados (estado vazio desenhado), carregamento por blocos (KPIs não
-esperam pelo mapa).
+**`d3-2` Triagem (S07)**
+- O desenho assume os 7 imóveis de `metricas.json:triage_codes` e o
+  dicionário de fontes [S0]–[S5]/[P]/[D]: é o contrato visual da S07.
+- "Sem score de conformidade" e "Exige revisão humana" já estão no
+  desenho e são inegociáveis (alinham com o aviso fixo).
 
-## Superfície 2 — Consulta (`/v1/perguntar`, `/v1/consultas`, `/v1/imoveis`)
+## Sistema visual (já definido nas telas; manter)
 
-Layout: caixa de pergunta no topo, rail de filtros à esquerda,
-resultados (tabela) ao centro, detalhe de proveniência em rodapé fixo.
+Tema escuro denso, grelha apertada, cor só com significado de estado,
+números tabulares grandes, mapa central, proveniência sempre visível
+(fontes no rodapé, "Coletado em … · versão do dado"). Acessibilidade a
+validar na construção: contraste AA, foco visível, mapa com
+alternativa em tabela.
 
-- **Pergunta em português** (quando a W5 estiver ligada): campo único
-  com exemplos reais ("imóveis pendentes em Sorriso com alerta desde
-  2024"). Depois de traduzir, a tela mostra o `filtro_normalizado` em
-  chips editáveis e a `consulta_explicada` em texto — o utilizador
-  confirma ou corrige antes de executar (`POST /v1/perguntar` já
-  devolve tudo isto).
-- **Filtros estruturados** espelham o `Filtro` fechado, campo a campo
-  (listas como chips, datas como intervalos, `limite` com teto 1000).
-  O que o filtro não tem (embargo/PRODES/DETER por imóvel) não aparece
-  — com nota "ainda não disponível" onde o utilizador a esperaria.
-- **Resultados:** `n_resultados`, `area_declarada_ha` com o rótulo
-  "soma das áreas declaradas", perfil de módulos fiscais (89/3/2 no
-  pedido de referência) como mini-distribuição, tabela ordenável com
-  paginação por cursor, exportação CSV a um clique (a API já entrega
-  proveniência e `aviso` no CSV).
-- **Erros com saída:** tradução inválida (422) mostra "não consegui
-  traduzir" + os campos problemáticos e mantém os filtros editáveis;
-  tradutor indisponível (503) degrada para só filtros estruturados,
-  sem bloquear a consulta; pergunta vazia nem sai do campo.
+## Bloqueios antes de construir
 
-## Superfície 3 — Ficha do imóvel (detalhe por `cod_imovel`)
-
-- Cabeçalho: `cod_imovel`, município/UF, estado (`condicao_wfs` e
-  `condicao_temas` lado a lado, sem esconder divergências), área e
-  módulos fiscais.
-- Alertas por fonte em blocos separados e rotulados (MapBiomas com
-  citação e datas; APP a recompor quando aplicável). Fora da cobertura
-  = selo "não consultado", nunca "sem alertas".
-- Proveniência por bloco: fonte, `coletado_em`, `versao_dado` — os
-  mesmos campos que o CSV exporta.
-- Ausente é "não informado" (regra do motor), nunca 0 nem vazio.
-
-## Sistema visual (tokens)
-
-- **Grelha/espaço:** base 8px, densidade alta (linhas de tabela 32px).
-- **Tipografia:** Inter ou IBM Plex (texto + números tabulares);
-  títulos curtos, rótulos em maiúsculas pequenas.
-- **Cor:** neutros frios de fundo; cor só com significado — conforme
-  (verde), pendências (âmbar), alerta (vermelho), não consultado
-  (cinzento tracejado). Nenhum gradiente decorativo.
-- **Componentes-base:** KPI denso, chip de filtro removível, tabela
-  ordenável com cabeçalho fixo, selo de cobertura, cartão de
-  proveniência, faixa de aviso fixo ("Leitura das bases públicas. Não
-  é parecer nem decisão do órgão ambiental.") sempre visível.
-- **Acessibilidade:** contraste AA nos estados, foco visível, tabela
-  navegável por teclado, mapa com alternativa em tabela (a mesma).
-
-## Bloqueios e decisões antes de construir
-
-1. **CORS:** a API hoje não emite CORS (de propósito). Construir a
-   tela exige decidir a origem (mesmo domínio da API ou origem de
-   desenvolvimento nomeada) — decisão de uma linha, do Winston.
-2. **Mapa:** fonte de polígonos/base cartográfica (ficheiros do
-   snapshot vs tiles externos) — tiles externos introduzem rede e
-   termos de uso; preferir geometria local do snapshot.
-3. **Stack da tela:** por decidir com o Winston (a API é agnóstica;
-   qualquer SPA serve os três endpoints).
+1. **CORS:** decidir a origem da tela (a API hoje não emite CORS).
+2. **Distribuição de condição no resumo** (delta 1 do `d3-3`): estender
+   a API ou cortar da tela.
+3. **Agregados IBAMA/DETER/PRODES municipais** (delta 2): nova
+   agregação ou cortar da tela.
+4. **Geometria do mapa** (delta 1 do `d3-1`).
+5. **Stack da tela** (Winston): as telas de planejamento são HTML
+   gerado e servem de oráculo visual; a aplicação real consome a API.
 
 ## Ordem de construção sugerida
 
-1. Painel municipal (só leitura do resumo; prova o sistema visual).
-2. Consulta estruturada + resultados + CSV (sem IA).
-3. Caixa de pergunta com confirmação do filtro (W5/Ollama).
-4. Ficha do imóvel.
+1. `d3-3` Painel municipal (com a extensão do resumo e o bloco
+   MapBiomas).
+2. `d3-1` Consulta (estruturada primeiro; pergunta com Ollama a seguir).
+3. Celular (`c-m*`) sobre a spec v2.
+4. `d3-2` Triagem, com a S07.
