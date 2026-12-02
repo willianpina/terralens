@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carcore"
+version = "0.1.0"
+description = "Núcleo de dados compartilhado Prumo Rural / Terralens (InovaCAR)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Equipe inovacar" }]
+dependencies = [
+  "duckdb==1.5.0",
+  "pytz==2025.2",
+  "typer==0.15.1",
+  "pyyaml==6.0.2",
+  "httpx==0.28.1",
+  "python-dateutil==2.9.0.post0",
+  "shapely==2.2.0",
+  "pyproj==3.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.3",
+  "pytest-timeout==2.4.0",
+  "ruff==0.11.2",
+  "pip-audit==2.8.0",
+]
+
+[project.scripts]
+carcore = "carcore.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["carcore*"]
+
+[tool.setuptools.package-data]
+carcore = ["fatos/*.csv", "ingest/*.sql", "textos/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+timeout = 300
+timeout_method = "thread"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

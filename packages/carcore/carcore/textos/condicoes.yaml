@@ -1,0 +1,51 @@
+# Rótulos oficiais = texto exato do WFS SICAR (Sorriso).
+# texto_simples só quando aprovado (spec / equipe); demais ficam null (não inventar).
+- id: condicao.aguardando_analise
+  rotulo_oficial: Aguardando análise
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.analisado_aguardando_regularizacao
+  rotulo_oficial: "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)"
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.analisado_em_conformidade
+  rotulo_oficial: "Analisado, em conformidade com a Lei nº 12.651/2012"
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.analisado_aguardando_notificacao
+  rotulo_oficial: "Analisado, aguardando atendimento a notificação"
+  texto_simples: "O órgão ambiental já analisou o seu CAR e espera uma resposta sua."
+  # Modelo MT; a API troca SIMCAR (MT) pela Central nas demais UFs (W8).
+  acao: "abra a notificação no SIMCAR (MT) e responda."
+  fonte_url: null
+  status: aprovado
+- id: condicao.em_analise
+  rotulo_oficial: Em análise
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.analisado_em_regularizacao
+  rotulo_oficial: "Analisado, em regularização ambiental (Lei nº 12.651/2012)"
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.cancelado_administrativo
+  rotulo_oficial: Cancelado por decisão administrativa
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: condicao.cancelado_judicial
+  rotulo_oficial: Cancelado por decisão judicial
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente

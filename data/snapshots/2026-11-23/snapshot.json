@@ -1,0 +1,17 @@
+{
+  "snapshot_id": "2026-11-23",
+  "municipio": {
+    "nome": "Brasília",
+    "uf": "DF",
+    "cod_municipio_ibge": "5300108"
+  },
+  "srid_padrao_suposto": 4674,
+  "arquivos": [
+    "campo/imovel.geojson",
+    "campo/vizinhos.geojson",
+    "campo/areas_protegidas.geojson",
+    "campo/coleta.json"
+  ],
+  "proibidos": [],
+  "nota": "Recorte de campo (additive). SNAPSHOT_ID da API permanece o de Sorriso. tolerancia_m=25 a confirmar com o Arquiteto."
+}

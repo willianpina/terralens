@@ -1,0 +1,28 @@
+# Canais oficiais do governo (não são o Prumo Rural).
+# Confirmados por responsável do projeto em 22/11/2026.
+- id: canal.simcar_mt
+  nome: SIMCAR
+  artigo: o
+  sigla: SIMCAR
+  uf: MT
+  url: https://monitoramento.sema.mt.gov.br/simcar/tecnico.app/autenticar
+  fonte_url: https://www.sema.mt.gov.br/site/index.php/simcar
+  status: confirmado
+  uso:
+    - proximo_passo_ficha
+- id: canal.central_do_proprietario
+  nome: Central do Proprietário ou Possuidor
+  artigo: a
+  sigla: CP
+  url: https://car.gov.br/#/central/acesso
+  status: confirmado
+  uso:
+    - proximo_passo_ficha
+- id: canal.meu_imovel_rural
+  nome: Meu Imóvel Rural
+  sigla: MIR
+  url: https://meuimovelrural.sistema.gov.br/
+  status: confirmado
+  uso:
+    - link
+    - mensagem_nao_achado

@@ -1,0 +1,72 @@
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+
+# Dados brutos e sensíveis (LGPD)
+data/raw/
+**/termo_embargo*
+**/ibama_termo_embargo*
+**/*ibama*cpf*
+**/*ibama*bruto*
+**/*sem_pii*
+**/*DES_TAD*
+.tmp_lgpd_teste/
+
+# Bancos gerados pela ingestão
+*.duckdb
+*.duckdb.wal
+**/*.duckdb
+data/duckdb/
+data/geoparquet/
+
+# Traçados de campo enviados com consentimento (SQLite local / VM)
+data/tracado_campo.sqlite
+data/tracado_campo.sqlite-*
+data/chat_sessao.sqlite
+data/chat_sessao.sqlite-*
+data/webhook_dedup.sqlite
+data/webhook_dedup.sqlite-*
+
+# Dependências e build
+node_modules/
+**/node_modules/
+dist/
+build/
+.venv/
+.venv-*/
+venv/
+*.tsbuildinfo
+playwright-report/
+test-results/
+apps/web/test-results/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.cache/
+*.pmtiles
+
+# IDEs e SO
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Artefatos locais de cassete/cache ao vivo (não versionar respostas frescas)
+.cache/wfs/
+services/api/.cache/
+
+# Saídas locais de suíte (agentes / CI local)
+.suite_*.txt
+tmp-*.txt
+tmp-*.json
+tmp-telas/
+
+# PNGs de conferência gerados localmente. Os já rastreados permanecem.
+docs/revisoes/telas-r*/*.png

@@ -1,0 +1,1 @@
+"""Ingestão: snapshot → DuckDB + GeoParquet."""

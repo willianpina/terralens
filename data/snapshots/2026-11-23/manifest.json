@@ -1,0 +1,40 @@
+{
+  "snapshot_id": "2026-11-23",
+  "coletado_em": "2026-11-23",
+  "fuso": "America/Sao_Paulo",
+  "municipio": {
+    "nome": "Brasília",
+    "uf": "DF",
+    "cod_municipio_ibge": "5300108"
+  },
+  "srid_padrao_suposto": 4674,
+  "gerado_em": "2026-11-23T20:26:44.052857-03:00",
+  "arquivos": [
+    {
+      "caminho": "campo/imovel.geojson",
+      "sha256": "24fbc9f6a9f140c41c94afc7023465ae02a17d688d06bc2fa685a856e9b9d9dd",
+      "tamanho_bytes": 2929,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "campo/vizinhos.geojson",
+      "sha256": "ab07fbaffe0bc3ad1ec3e57fe0b8acd404eb56b38898b57430fb4910e4d55314",
+      "tamanho_bytes": 111956,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "campo/areas_protegidas.geojson",
+      "sha256": "66e50ea311e8b6990f095693d6c1b91a926618d23a424489e572cd2d2edd82fd",
+      "tamanho_bytes": 711777,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "campo/coleta.json",
+      "sha256": "95bbdd1a91537db1b5d537d9f7f87f48b09480830f7ba054c404bd0a717be09c",
+      "tamanho_bytes": 12181,
+      "srid_suposto": null
+    }
+  ],
+  "proibidos_confirmados_ausentes": [],
+  "nota": "Geometrias sem SRID declarado assumem SIRGAS 2000 / EPSG:4674. Gerado por montar_snapshot.sh a partir de snapshot.json; use verificar_snapshot.sh para conferir."
+}

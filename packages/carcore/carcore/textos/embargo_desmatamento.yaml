@@ -1,0 +1,10 @@
+# Frase do cartão «Embargo / desmatamento» (d1-1).
+# Janelas vêm do nome do fato (prodes_2020_2025 → 2020–25).
+status_sem_registro: não consta
+status_com_registro: consta
+frase_sem_registro: >
+  Sem embargo no indicador do SICAR e sem polígono PRODES ({janela_prodes})
+  ou DETER ({janela_deter}) no limite.
+frase_com_registro: >
+  Há registro no recorte: embargo SICAR {embargo_ha} ha, {prodes} polígono(s)
+  PRODES ({janela_prodes}) e {deter} alerta(s) DETER ({janela_deter}) no limite.

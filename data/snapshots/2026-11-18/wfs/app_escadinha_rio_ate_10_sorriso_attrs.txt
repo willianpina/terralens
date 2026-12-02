@@ -1,0 +1,423 @@
+FID,cod_imovel,uf,municipio,situacao_analise,nu_retificacao 
+app_escadinha_rio_ate_10.744130ea-433c-4c11-9745-45b1c37dd488,MT-5107925-05FFF5911E814B2C97732A60B99303FC,MT,Sorriso,Aguardando análise,3 
+app_escadinha_rio_ate_10.3da697a2-1718-46b9-b653-d9339cea0f24,MT-5107925-79DA1D2E1F9F48D38FA97A1D3FF26328,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.ef015d78-cfd2-4ffe-bf16-9fc1b2906c9c,MT-5107925-E14D864A8E374985BF589597F2EA71F9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.8de1eb3b-041a-4bfe-a117-bd9aa7a0c915,MT-5107925-F60BEF5B771F4E39AABC507F89DC9415,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.0bd54745-1b6c-4c5d-9545-3cd101691df4,MT-5107925-09A9028B1F494516847426CC4E0A454A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.85c3ff5e-e98d-438e-b24c-a1f2bfe06136,MT-5107925-7867B4424F64483C8896711EE0BC4919,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.7feb31e2-0af3-4ea4-ad07-a153ea3f6907,MT-5107925-EE2B7A89D5CB497FA6E1B9C3AB95FF8F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.ff94bdbb-f89f-4665-be31-0f3f1dbdffa4,MT-5107925-F2FB979DEA354F25A46ACDE973151AB6,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.00a47b24-f4cf-4653-afd3-e53f1733163a,MT-5107925-7CDD4F9CEF6E4E7FAEC3AFD3C9DD89E7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.30b0679f-80ed-4183-8ea3-5f73298a1b71,MT-5107925-0650E1B056F94526999F5FCA56E24415,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.81906a2f-a8bd-460e-9d72-56b90a1c9148,MT-5107925-0AF389E885B94BE68BB0C7CB5B300F03,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.cc402684-9015-4f53-b3e6-384df7d76692,MT-5107925-4468C302B5494A0780B4DBC3C77B772B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.959d3c66-854f-48b9-b694-4ec1da3aac0c,MT-5107925-79A157A02DD74E39AC97630961EF0ABD,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.4a7f59d7-57f9-4a9e-bbaf-d0af5bcb2e0f,MT-5107925-B49DD2E04D774B0BB34779FB9C3AF24F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.9f413ce2-165b-47cb-bd32-a6680fdb4a69,MT-5107925-CE3C0A10B36E44C3AD1CBB0DBDECAF0E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.4cdd0dae-01c6-41bb-a076-c79d1704515b,MT-5107925-EA45A5B1DFEE403B8269D0E60527903B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.db349994-a171-4ada-a099-f26213c85dd6,MT-5107925-D0AEC0355D2E4A7CA393F9D0A4A76446,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.d0f9fa7b-103c-4901-a455-7319eb4bac1b,MT-5107925-A95E64BE5B6D4734AC0F6DBA66B7207B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.921cc7a1-2bd2-44f9-9c95-24471a6f32bd,MT-5107925-F2D700F0D6C34C299562CED8B8B3FEC7,MT,Sorriso,"Analisado, aguardando atendimento a notificação",3 
+app_escadinha_rio_ate_10.47ba0abb-abd5-49b2-acf9-cd38bf0881bb,MT-5107925-27B3D955DB484CB5969C589AE0E91E13,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.6c27ea9b-bf72-4f11-96f4-32b09b63003e,MT-5107925-09D638BE6CFC425EAF53E018563FC34D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.00f729b1-9f46-4287-971c-a74a716df5ba,MT-5107925-CD5C9203AFEA4240AC902EA199A56367,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.4f8e34d1-916e-4e54-a630-a3e0c02587c9,MT-5107925-25654B9E69A849838760C5FDBACB269E,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.7714b15d-9ffe-4607-9b17-99e92815b61a,MT-5107925-511D4F6DD28B4C3C8B49EC8BCF7B8CC2,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",0 
+app_escadinha_rio_ate_10.9ed879cd-6370-487c-b8a6-587e29c89ed8,MT-5107925-83DDBA0CA1F44546BDB8951E72D0703B,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.6bce4a28-0f3a-40e6-9bdb-062ae16ed1c3,MT-5107925-49BF4FD856744D98A8E288F19EC66D94,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.9a207ba9-1e7d-4465-bb67-b17d82a50933,MT-5107925-338B31339C8A4371936F8EC3EFC1CC69,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.d4c52fc4-87a7-41e2-972f-bf1e94f72d90,MT-5107925-91F106DB3A4A48E38FA523BEF840D0FE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.185c7040-8d89-449a-8e58-a8c823c491d1,MT-5107925-99309F1A96A94220A3ED213F4E8001D9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.748d7e0d-0740-41e4-9a55-c2fcfd7aad5b,MT-5107925-F9B8614434BC440C9835967A3C3374B4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.fbb54154-feaf-4214-bd13-a1bc4266e21d,MT-5107925-1B2E60EFC9274AFABBD1104C414980D9,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.8897d043-89eb-4e2d-98c4-2701710db48d,MT-5107925-4CD91811CCFD494CB9F7F58872012B74,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.387dd6ee-115a-4565-955f-464f67faad9d,MT-5107925-CB8D6453281A439A956FFB92FEFBAF5D,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.75898ed6-76d6-4806-b69a-ff4f6fe4b792,MT-5107925-653B707FE5DB4B74A3408EAA6A9DBF01,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.cd27967c-f8bf-4615-9c15-a463584df021,MT-5107925-131127A75CC04B30B44E86B7ABE49CDA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.94c9ca18-26e0-4764-85e1-dcee5837f4d7,MT-5107925-2CC9F9AF96084773903060562EFCFA25,MT,Sorriso,"Analisado, aguardando atendimento a notificação",2 
+app_escadinha_rio_ate_10.bf7fea42-2d09-4bac-9f12-5c52e03c4e56,MT-5107925-99577678AE334621BB69F91D71DA63B2,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.75b71475-2913-4aee-9efd-48f51540416f,MT-5107925-0CBDCF1B55674FB0B611DC5E8A85FF91,MT,Sorriso,"Analisado, aguardando atendimento a notificação",0 
+app_escadinha_rio_ate_10.85a2471c-53bb-4c69-969f-41819044c007,MT-5107925-CFEAC85CDC6545B3B6D653336B6ADEAC,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.ae271891-e911-43f7-8897-f08282a60694,MT-5107925-A7CE7418B9A14762BAF91899A7C8E937,MT,Sorriso,"Analisado, aguardando atendimento a notificação",11 
+app_escadinha_rio_ate_10.0dd735f3-ec5d-4210-8082-dbff097e25d4,MT-5107925-51754A6DF21842FB9A898ECC1940DD74,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.e103397f-a0ab-49e8-bc62-4ffcbf1b2fe6,MT-5107925-CE8C1A23047F4F50A91ED63236BD382D,MT,Sorriso,Em análise,6 
+app_escadinha_rio_ate_10.10e3120b-efed-47f1-a1e4-78e1dbfffbd4,MT-5107925-E6BFE4ABDDDE4311A589B138715AC958,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.f146df9f-e014-4783-a826-1d00ffc8a3dd,MT-5107925-5D9093089BC547CB9F040009C96F7EA3,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.39e618db-3a3b-4b1c-83dc-57cb3d01cd04,MT-5107925-7684FEC538CF4C08A88B84B3F4C4ADE1,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.5d730754-e3ef-4759-b199-44412f13a77e,MT-5107925-046DD5A601004CEC92B85E810DE3D305,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.84a61f50-4705-44ec-a6c0-f6afb22de5d2,MT-5107925-06666869D6F94603926BA1780332A092,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.cd7a10bb-43a8-4ca3-8b90-2cb4946464fa,MT-5107925-0A24590BE22A4AC6AB1976ADFDC883ED,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.f0c55867-e8d3-47c3-8f30-ad0be22a11de,MT-5107925-1079FC03756949258B00674B840AD331,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.75d13b63-d9a5-4b6b-bf90-4165f99c8f8c,MT-5107925-1E21158AAC754133851450DCDF3FE035,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",10 
+app_escadinha_rio_ate_10.01c1a324-7cb1-4599-9cff-41a035505496,MT-5107925-228A1E0562FE4F5BB24DB1F701E60416,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.c1e09b24-7f90-4236-b21b-76d6646e0a5b,MT-5107925-24593DB79C0E45519B8C93BAFB662906,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.211dbf80-0a1d-443a-82ec-9448d86ff6f7,MT-5107925-24CD19B7C1C347A192E1F1AC7E85F3C3,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.54a0c228-f722-4584-8675-bd21a1c56247,MT-5107925-25B700BB1EAB448B95FA7B549D5CD606,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.6e4d6124-370a-4897-abb5-93607b164596,MT-5107925-311B4953A05D40B8B66F15605879DAE8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.83b5f7f3-a968-45f9-b1c7-a33209f7bdc7,MT-5107925-33932C7C73964DC0A1FF3CEFEE8CA67F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.8fc06715-1417-41b2-b720-6dc6d484a193,MT-5107925-386363952AE643CBB2435B5BF62709EA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.146f781f-bed5-455e-bb2a-c0cf60964674,MT-5107925-3CB6BAD595924D92B994CC9663111358,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.cc816e91-615c-4c9b-b4bd-de504a61381c,MT-5107925-42F5C00371AD445B8B70C1780E929569,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.e9a28d72-ec5b-4a66-9708-90a96ecbc89a,MT-5107925-47DC4D2ACA7E472282297182BA5E1CAF,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.76d6d431-9c20-4cb6-9e9c-296eedd860ed,MT-5107925-51131F07A5A240C390E60A7572C5DA02,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.ce867a60-24a8-4582-85b3-36c02123a1fa,MT-5107925-51B64AAEABD7424B81650B204417AEE2,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.ba2c1e7c-d5dd-45f9-8d91-13b48d9596f6,MT-5107925-63988092778C4C9DA92AFED01758A54B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.5c5582db-32c8-477a-b407-0b588d766335,MT-5107925-6894B2F3B8D14695A1894ED68CFCCA77,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.743cb603-3be5-4242-b8ee-25bfa353bada,MT-5107925-6D1A959475DC4932B86F562F0D795C99,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.10a59fd7-cb6c-4895-88a6-80ca6e2007f1,MT-5107925-76C553801DD549ED8AA83B3030736C63,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.a4ca55b1-8f11-4b38-9c93-e57367fc1dce,MT-5107925-7B8B8AEDE8D24124BD48A4BEF1069851,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.29cb7f2b-cfc8-4427-9743-496c4c8db94e,MT-5107925-7BD5C21966C748999EF0DB9F1056E532,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.9259ec2f-23a4-4a91-b467-3ab565fe258f,MT-5107925-80FBAD56C126421BBAF167D18D3235A3,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.90e9ddb3-dddb-4b5a-a480-bfbc36a9ab8e,MT-5107925-8388B99840734ED596210C73E107CBB4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.91d54696-e5ba-4f74-ad46-5ca8f87f9da3,MT-5107925-89C8349FAF704637951D35A2CE9522CC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.313f191d-e8ac-4e01-a14d-7ca1fdee4965,MT-5107925-90D6788776AA46CB840033E57135805B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.d40fb59d-e6c5-4286-a146-710dbbb8588f,MT-5107925-96B7304E491A444A82094F527E22A6E9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.9a8b80ed-9cb6-4a10-9279-32bcf98ca9e0,MT-5107925-A0124A3101B54507B6DEA2E3181CAFE0,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.c3d5b0b9-c8be-4446-ada1-2501205c07bf,MT-5107925-A832C00A5B294F569B0C29D78246FE0D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.4e7fb497-896e-4555-b1c5-82d7a8a4819f,MT-5107925-ABE1683471EE4EC9960C9E65FFD936D9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",9 
+app_escadinha_rio_ate_10.4b4f9743-e11e-45a1-aa81-b19b8700cfc1,MT-5107925-B12A5BA06FD84316A651EE4F66639B06,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.87530866-3272-4af5-af60-03bbeb827ace,MT-5107925-B2D9B37712A54353B867A4F733FBF81E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.c237b697-3a9f-48a2-8cec-4a57e7f9dfae,MT-5107925-B81FAEB2E0F74806AEE7981E347EDC90,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.69db6284-21b8-4cfe-85bc-3007a6bc14cf,MT-5107925-C37574B45E234EE0B630F5847815A2CC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.a7389554-eae3-47e8-a6f5-965f3d070c2a,MT-5107925-D64DA28B63A44A56A797CEBC8D2F30E8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.d30685d8-1d00-4368-bfc4-19f8dac0a478,MT-5107925-D7D42F83FC904989A5D66D134EF484B7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.f0eb5919-a38f-452b-9230-628ef6018ea8,MT-5107925-ED280E5C56F5411788DA3D87C1F41472,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.8b7adb95-e734-4a99-a457-bc6c5c9696ad,MT-5107925-EE8CCD082A104893969A9AFA6AA6D484,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",11 
+app_escadinha_rio_ate_10.3b0246fa-1170-478b-9ee7-de9e9439b8b8,MT-5107925-F0D4231F3B8044C99F45C3D530D58BD5,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.97c6c0c8-14b8-4bda-a97a-2416daf4abc3,MT-5107925-F15FC827B1744DC78E3F849DEF21844A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.54a6521d-1536-43f9-98db-91d66a410268,MT-5107925-F29F900E824C449D98ED8139D4970129,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.ba95030d-1295-4e08-a2ab-960f1e4962ca,MT-5107925-FAEB0F0F0CE246E78541528ACB29AACE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.514d3e76-541e-4831-9466-6b6ae332b657,MT-5107925-FDCC547D6A1846A88F585617248E4875,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.ee259797-aa45-4411-8fb1-bf92b9fdd4d2,MT-5107925-D1AECFFDD39744468755ADF47AE57F54,MT,Sorriso,"Analisado, em regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.10972cf4-df5a-46b0-8d00-fba4b1ef3d7b,MT-5107925-69069DB294324F9684903EEE248C7F6C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.f65dfb23-d8a7-407b-827c-9058d9fb197f,MT-5107925-2AEE007B9211422EB72630873F97AFE2,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.98966bc2-8544-41e5-9b4c-935ec2982f59,MT-5107925-B0E79939AF7345CE8D2BCB5251F6CD07,MT,Sorriso,Aguardando análise,5 
+app_escadinha_rio_ate_10.61293291-576a-4222-9176-b652832ffca4,MT-5107925-977A9A7C95A54474A1AE9FD8F677ED5D,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.431a9349-62f1-425a-92b3-a6aba72a8afb,MT-5107925-37E4E6036EB346D187A9593344476805,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.a1ac9be7-d8aa-4868-8062-b2f536f020ac,MT-5107925-871695FF47D944CEB8BCBDC7EA7B94EC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.9623a9c5-1471-4ce4-bfa8-214fe8dc1bfc,MT-5107925-EAC608EA28694D868741481B5ED7B350,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.7ec3d8bd-cafc-4284-9fb1-ea7145d60141,MT-5107925-15FA9CA135BE4CE4B0B39197E1663D7F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.59bc8fd6-5a43-4eb7-a32a-ceeca7e77e22,MT-5107925-469867FC11E24F8D94BF0AA019F16783,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.3915d7db-390f-471c-b37a-14333d5ad329,MT-5107925-F6EDAC53E98B40F2AEEA6AEDC96A2CE2,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.65d1c320-c845-4f3d-829e-43fa8dc92f14,MT-5107925-3DF1CB16AD90448EA941512F87E9B2B0,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.ef9c5261-a5c9-463b-bf9e-667d4d107462,MT-5107925-AD47F980A47D4D96AA09413134384274,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.4886455d-bc0b-4d87-b9cd-1eb74d77e54d,MT-5107925-D36B2E03C55044C4A80469076ADDA875,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",3 
+app_escadinha_rio_ate_10.a85a8940-87e7-4a17-a0ed-6a3840887fb7,MT-5107925-6F11B0DB02D5452196E80937C5F338B4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.e65aa7d0-1b9c-4217-b4c5-b3c0806fec6d,MT-5107925-1672767EFD0A412695CA5A61677901A3,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.4f3daa47-69db-480b-b480-97530657ceac,MT-5107925-0BF263DCE93F46C3B93D248680EC0B08,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.57b7e909-6116-48ab-b48e-7e464b8bd226,MT-5107925-DEAE2FF9146043B7801C73A838372159,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",9 
+app_escadinha_rio_ate_10.59939f72-9ddf-4510-8eaa-3f45f1d8bf58,MT-5107925-6BFFA148A3EE4C55BD0C2F4BF72CCB51,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",2 
+app_escadinha_rio_ate_10.b7d5682d-88a7-426c-b8b0-69e7bc3db5f2,MT-5107925-91E90E8D204E4EBE910EB7606092581F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.3f9d22c8-f67b-48e4-9d83-177ccb3cc95a,MT-5107925-6E614234823E41BA8FC2668C5CF64A52,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.db3bc090-6e4a-4b77-83c8-ff1f7dddb976,MT-5107925-6E614234823E41BA8FC2668C5CF64A52,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.df715a5b-666c-4c1c-967c-ce351e8e3544,MT-5107925-6E614234823E41BA8FC2668C5CF64A52,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.3cbd992a-71eb-41ff-8959-2216454d2e99,MT-5107925-6E614234823E41BA8FC2668C5CF64A52,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.9a7bb8b8-8c5e-4150-aa29-3bdad0652808,MT-5107925-E423131CE30C49FCA3F7D475A9C42FB7,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.2d1c112e-2bc8-447f-9497-ea654affae1b,MT-5107925-44D5438CA17B4166B9DF80107BEEB6D2,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.58233488-4d89-4b14-bb09-0e458ad327d1,MT-5107925-8AC1363151134F40865731A8FE4A7F1C,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.47ba2e26-e0cc-4eb7-9993-4c99ede022b2,MT-5107925-C11D3C7EC1E34E03B0DAD527974DFEEC,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e8290e77-d511-4e5b-9fe5-1102998aa435,MT-5107925-FE4838BD2F064556B8BA2F957DC79912,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.56f47594-35c0-4b03-a542-837c98e81860,MT-5107925-2ED33DBC17394D25A005EE2F8A71B2EE,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.b6b93b1d-1f2a-4dfb-88f3-df317f7a8c27,MT-5107925-121A7D08B6CA4DD181E184F9922D9175,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.8cb224af-736d-4197-b8ed-03752e7f23a6,MT-5107925-7774FE7C6CEC44D0957FEB6AAAA15BE9,MT,Sorriso,"Analisado, aguardando atendimento a notificação",1 
+app_escadinha_rio_ate_10.eabf4e41-56ff-4cad-b955-d3241fc3e8a0,MT-5107925-77823B7A89524372813A307F0031BA0E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",11 
+app_escadinha_rio_ate_10.9f76a0b3-136d-4ffd-b211-fd0dd4cbff07,MT-5107925-FB9F1BE7CFCB4B01824AF2B01950FC43,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.56ccf4be-c768-498c-9a0d-292d497786d7,MT-5107925-AFCDAA64BC8540D69728F4AD1D3ABA3F,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.bc532f16-9de4-4e85-9323-5a92dfe2d76b,MT-5107925-789A071253014458A03573F8603E9D97,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.2e93e822-5cb1-4018-99a4-5b83ae52ec65,MT-5107925-7A1C511B1DC046C2809EDF9CB903A2CD,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.1d02847e-e6d0-423d-a9bd-d9bf1c2d3026,MT-5107925-2CDF2199B97C4E5EB4CCAFDF3F2AE272,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.d816e478-202d-41c2-8110-73a4d96e1871,MT-5107925-DC2B937FAC52466BB39A33DB734ED32C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.f6c19774-6d48-4e75-8638-8242e1fcb9c5,MT-5107925-020610C7F544486790DC4A9EB5EE7BE2,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.82f06a63-3961-4db4-abdc-b87cf106c16b,MT-5107925-04857070E1F54E6284233DCAB413CEA6,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.2a69fdda-b0f1-460c-9330-3330ea9ccfab,MT-5107925-060E0946E68141D1A250C822C55FABCA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.7153342c-7540-4728-ab5f-a2c051f39d5a,MT-5107925-088E585C990B4A1B90A3EB2938BB6CC6,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.1d1d8b91-48f0-4406-a9ee-caeb2c981081,MT-5107925-0A3C8A97B4C442AF8661563565AE5C1A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.75c68dfd-ab54-402c-8ec6-9dbaeffb9279,MT-5107925-0FCB394E23D0494290D0D0A01D410B95,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.6e09d078-f694-4632-848c-ae5dfa6942ab,MT-5107925-10C3D9663D2D459E935D880FBA3FEC19,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.046592fe-bcfe-4dc3-9675-cec6132265c1,MT-5107925-118A742D229B4567ADE5BE250BC10086,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.e289ee76-7c32-4361-addf-8491864546ce,MT-5107925-15827B902C894C0AB3DA23F01A66810B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.851a4e6c-c0e8-4ba2-9d2a-457c7df6f62d,MT-5107925-159118EFE5B643E6BDA9646E599D70FE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.aff812a3-0c8c-4aba-8f93-1db63ffd5971,MT-5107925-18F3AB8E6C334B75928668D73913A49C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.0f769b34-95cd-4218-ad6d-f7a69c5acd99,MT-5107925-1A15CECB76ED4C30A75935510B6CF900,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.54d38ab4-142e-488e-ab42-be1a65a4b4c1,MT-5107925-1AE5828ED29D40C597A2777BD9C8663F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.549ad266-868a-457f-b97f-9ed0e2710393,MT-5107925-1B19AF19D9464B379F28EAEAE2E93AA7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.c08da514-5012-48d7-96a4-f5f51e48e399,MT-5107925-1C216ABF6CB0444E9FF17BF181D285D4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.8dc4d168-ca47-4f72-90c3-edadd275145e,MT-5107925-1D8E3176D0A2490AB761EBC0D97E084A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.3addca89-83ce-419a-b970-55b1b938f1ed,MT-5107925-1E97A754788B4FF79EC50CAEF125016B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.aab51e39-435e-47b9-a7ab-a12e624d6137,MT-5107925-1EFDDB84ECB0410F9C6C825951CD0FDC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.56390e9a-e095-4094-bd68-53c7bdb70e61,MT-5107925-23813D8812C94C359CF6B447123A2E71,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.020b856d-4836-4a81-bef6-5b298b2d8165,MT-5107925-238E8E71B8A449ED89330BE1ADBC8E9D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.a0cac3de-171a-4bf3-a180-2d8c1bd9b1b8,MT-5107925-2478D552438748118D4AEB8D5D073C25,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.77516c5c-c003-4b60-9374-49e817586187,MT-5107925-264BA6F6982944B8BBE15828E6BD4923,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.bb60bc3a-ab7e-4d81-a75d-e873224e36c8,MT-5107925-27AD279019494D3789BC00C0FF5446F9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.7ef06980-a150-493b-a242-7895eef502a3,MT-5107925-29DB208435A74397B391445C5F83F8A0,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.a546962c-97a7-4141-a1a1-0c5a313fa2ae,MT-5107925-2C4108012ADB49AC981D9828A7DDD17C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.44a25da9-37b2-4323-9fb1-13b6192b054b,MT-5107925-322C9796DDF24D668F48FB1BC3103C3C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.76a498d8-f285-4e6a-aa68-4c9c446cf182,MT-5107925-32E471FB3A4D44FC9723880C8173EBC9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.ee0d8010-d70e-4b02-a8f4-21c28985ff48,MT-5107925-35986B0C50B1433AAFB22CEFEE2BB741,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.24daed09-fe71-4a86-aed2-ef92aa4368a7,MT-5107925-36D57A8F47E94DB5877D9341097CC621,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.45d6de65-6a69-46c7-b516-d773da293069,MT-5107925-36D5B63D294748ECB682FEA21CBD4769,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.4dffa7e2-533e-46b2-b3c5-80983a974242,MT-5107925-3A2D214D28404B0E908F757CC68B55C7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.04527302-a71f-434e-aa93-77c0ef3cd2f9,MT-5107925-3D6DEE5378914273A91437F8D9B28DB4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.e51aebb3-ec0c-4d4a-949f-5d890515c718,MT-5107925-3FD4AD62BE7A4475BE2F64C8D824AD9C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.f46973cd-22d9-473d-b1cc-f4246f68fde5,MT-5107925-3FF7F79685D04A5B9F8C882EF33DDA2C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.5ff36f38-7480-4443-8827-14a73bce6ccb,MT-5107925-42515A6FC1984B1BBBB4C9F8FF1FEFC6,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.b84ef806-a958-42fc-b059-39acfe82d461,MT-5107925-48BAF102483C490B8C8DF586FD363199,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.c23b3bd3-3234-4768-985c-c1218a0cf69d,MT-5107925-536E3201D7DC43DF976E5680D6AFB75E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.bf7223f9-d811-4353-b2ee-585a4484d72d,MT-5107925-57692C0D451849AF858A28BC0E21F482,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.32d014e1-36a4-4676-8878-ac6a31ddd5eb,MT-5107925-585C9273943141F2A994B82AC342BC24,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.58742849-e67b-4eb7-8983-1b95ff51eca2,MT-5107925-594C2466E7ED47CB89AC96AF691ABB39,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.09bc4831-2e64-4479-b7a7-969d3aa9db79,MT-5107925-5CF74AAD4BB14D4286B312A5798B1A32,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.2434b235-62a5-4cf6-93ab-64a6c5891764,MT-5107925-667D0AF852244E5EB2728E416855AC8D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.5c2ad8fb-bd02-435a-81a9-5448fdd3f93f,MT-5107925-6865122AB5D8411C8341CED64326F547,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.a024ff32-ef76-4444-a6f7-c4e47a834ad4,MT-5107925-6AF810B7464E4651A0CEC941ED15551E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.679c55fd-4555-4da3-8ef8-c15fb301863e,MT-5107925-6C9F70F3975140BA89F750AF68983C29,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.d67ddca3-06d5-4079-9545-35494642341e,MT-5107925-6CF4AE437F184D9DB99D559467105DD8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.c5a36e60-5d8b-464c-90ab-40c6d9d5eb85,MT-5107925-6EF7A64FC11F4DB58AF6052D7B482EEE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.aeb2ff1b-351a-44b2-a0ab-716e27a1af04,MT-5107925-7AFC96DE575D494190831A3E0072D106,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.c02496b6-3492-46b4-8147-1be114053eec,MT-5107925-7CB024BF5B6A4CF99A522FF056F95E20,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.f0589934-90d1-4b5e-9e93-d4e78f5abadf,MT-5107925-81D5C681C74041CBB55F3BF167F4406B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.eb5bfffc-de5e-401a-aec9-17a21331c9b3,MT-5107925-8827F4ED1E044B999FD696F39FC30ECF,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.ea63b5ad-0552-43e1-91ce-58cdccb0fc71,MT-5107925-89EE250B14D6448EA23C525CDA4A51AE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",10 
+app_escadinha_rio_ate_10.cea96ec9-1444-4849-be04-fd9e828fd20b,MT-5107925-9192B279E34B409488EAC326CEB26DEA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.ac4e9ed8-69a2-4943-905e-a5ad56abf951,MT-5107925-93123F8E1D634B54BCD7A35178CFF2FC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.4b3de5a7-7896-4592-8430-705119d306a7,MT-5107925-9B0278AEB64E413885C1B11A9C492B65,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.e0e2847b-e2e8-4bf9-939f-dd5253133ff5,MT-5107925-9B40CB5D60D7447EA3F05D5A2AA14D21,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.71c3f1c1-a300-44e2-8805-c7605becfe89,MT-5107925-9E69C0950907449385B9149BA2B9DEC4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.6a5994a2-1429-4918-ae4f-780877c495a4,MT-5107925-A08BA533AF3C48CAB09E6E7882E43266,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.3b7f6f6a-f366-4ba7-8950-9507c92216f3,MT-5107925-A7AFCC3952CB4267BBFA08EA9BCA5F42,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.61a989da-1b93-4a61-8822-e27030eb7ed0,MT-5107925-A7C1E1A8EDC24DCFA21B7F04B6BFDBD5,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.4bd26f86-45dd-46d4-8282-44a5e44f29fa,MT-5107925-ABB6B8CD6B3948479586D1375523952E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.68072d6d-b20e-4de8-b40a-4001a874e1a2,MT-5107925-B2A3F24DEC2D4393AD0AF2EB9B124770,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.9b797845-3a9c-483a-9a3b-a114cf362831,MT-5107925-B3E76480D9B6402EA65B356E84EB6120,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.32d66572-ed59-409f-a82b-8586a6ae3595,MT-5107925-B7C992012D6A44B88102E3F2CAAB778E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.ee5be8d0-3348-4600-960d-af4ac945b413,MT-5107925-BC8A3B063CA34FFFA97F96DA4BD91178,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.f93835b9-79e1-4d29-bd57-36a961b8112c,MT-5107925-BE4B3988098746AB93CD09925ACB845B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.06ca8551-de40-4b11-8ba4-261e4441b09b,MT-5107925-C1B4A11A602A44E880027A22C24F8912,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.a819cf98-b984-4fca-8a91-77d5054b12dd,MT-5107925-C7F623761FFC4164AEA6A953EB4DCCF8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.6a9053fb-3135-4950-8584-68bff73d6d21,MT-5107925-C859F2C8425B4EA59B922E98EAD5042A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.8f82be0a-87fa-41fe-bd09-3dded52633fe,MT-5107925-CBDA24A5CFA34789B064D3D822BD6DC5,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.79a11d95-9252-42ca-876b-673297b27431,MT-5107925-CCE744581E20474A88BB990CA7C628BB,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.6355b78b-5f63-4418-a85f-bf510c9297ff,MT-5107925-CE7EC54512CC4313B800A72448C5DE6E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.4b410c74-bd80-4165-ab2b-3e014a591d24,MT-5107925-D27F82B8FE0D469093687B906EB3AF22,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.fee832ab-4bb8-4e47-bf79-ae6039bb6f39,MT-5107925-D2ABF5319C0349A2B760A614F706A5A8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.65f01158-4b29-44a7-98f5-715f49bba33d,MT-5107925-DAFEFF9A3C054DA5B3B6F087CE09EA1C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.c2a274a4-6e17-476d-bcde-b40c4dd04217,MT-5107925-DCAE6FC520D14CCC855314EF0661B98A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.76e0386a-90fb-4bc7-b39f-0497ad365234,MT-5107925-DE17F2AF8A70423BA8E9333D149CD7DD,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.2734ba93-67cb-4d19-acd3-72be5d4d2531,MT-5107925-DFBC63B53B174D1AB61695614D076865,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.d40f896a-8581-4687-817a-61980524d8e6,MT-5107925-DFCBDAA29FC6421B8320BBCCD2BE0E26,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.1fe59b2c-f582-4aa7-8ca9-8a242c008e99,MT-5107925-E7CF8D0556ED403A89C1FE3DE2CA5290,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.e5e2e003-e136-464c-8669-bad16224803e,MT-5107925-EB56A729A76F493F81E37831CD3355A7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.6f3ddc1e-c2d6-4a2c-8aa3-3ea40d364405,MT-5107925-F99218AE058E4E01970CC7E09274EF39,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.88c0efd3-0457-456f-9edf-d38c9bc4ee24,MT-5107925-FB6A3E3C3E6B483E86CC6B2D60647F79,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.48a75e72-fd63-4c54-8974-3910c4dac9c2,MT-5107925-FC8DAA4FDF9D43F8BE84A87BCEADDA49,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.009922d8-f8df-4e81-ab24-6495a119d1e4,MT-5107925-E2479E5C80744EE7A22800CB711FF2EF,MT,Sorriso,Aguardando análise,3 
+app_escadinha_rio_ate_10.ba1188be-e979-4727-b1e0-22583fd034a2,MT-5107925-294AD18734364A44B25CBE5942D8ACC9,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e767fb67-b54a-45e7-aafa-093e70300044,MT-5107925-294AD18734364A44B25CBE5942D8ACC9,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.88130c16-5f08-4901-bbfc-85a6b0f49e11,MT-5107925-294AD18734364A44B25CBE5942D8ACC9,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e417057b-9b8a-4975-b56a-e5bca1138740,MT-5107925-5B823F152AE748B59BADC251294C37EA,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.809b12ec-55c3-4476-ae35-f9af14e665c2,MT-5107925-169D2B423F7640A892B36CCEE5A03A13,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.c7de54a8-5059-44d1-9206-5f8056a5ed84,MT-5107925-5C6F53BB38634E168CC03EBE16D94792,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.d9025ab2-0d69-4541-8764-4d1d09fde426,MT-5107925-275F4A9FD77742EDB68AB3FB7A51A060,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.4c63b02c-8349-4ba3-9548-668f25d0671d,MT-5107925-EE153A676C17413E87A20C57326DA82B,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.0606d894-6f64-410b-ab5f-b87cf4a72834,MT-5107925-7BECE40E04F9410C977F1011A6C6ECD9,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.164b500c-fcd5-4018-ac64-c6790914ff2a,MT-5107925-B25AB0DDC66949888C363A3955B07F95,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.7cc4ba5b-5423-4a81-8e9f-46c686253a9b,MT-5107925-81F4F730CCD040B48F71288C5CB288F2,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.732240b0-7e8b-48d5-ba74-84c40433bba9,MT-5107925-4A6A680C0C684E4FADDCF73124918667,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.29bf7b84-c5e3-42d6-a4ad-7e6820c637c3,MT-5107925-A02314638A78467E8DC67D6ABB189FCD,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.cf7658a0-db00-433e-94c2-ac4a3fef849a,MT-5107925-3EAAD0D8A40840EEA7225D5081AAB315,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.a3e4ee04-f736-4ddb-987c-9735a73c3d16,MT-5107925-245865549C0B4ADF9ED738DDEF68A423,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.31f2e573-44bb-4e90-9804-e4ddf7f71f50,MT-5107925-60219890FE64490DA6D32501444C7148,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.d61cdfa1-40aa-45d2-8b49-184a63e0af83,MT-5107925-01F2219D3BEB4AFA95628CFD13E76650,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",10 
+app_escadinha_rio_ate_10.c10aef5b-a278-4414-80fe-929d5455633a,MT-5107925-1ECC5BD00D9E4C5DA9E7CED1226290AC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.f028e11c-8ed9-40b1-8242-2559e0e69cc6,MT-5107925-431BEBF1B9C34DAB99EDFB4FEE6D095A,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.9a8ac716-5012-4e37-aeb6-57a3d3d4f51c,MT-5107925-A0EBAD478669482C8E541565AB2FAC32,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.c665f6a3-baab-456d-bb26-99157a7b62b5,MT-5107925-DCE11019DE2349CD90BB193546B541E8,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.c78be260-890e-4b31-9675-6b05b76dc7d8,MT-5107925-CDED4C8A20B54A70903B4A50A0ADAC5F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.10c2c068-9a3b-4bfd-b3c4-78c5d4fbdf3c,MT-5107925-CDED4C8A20B54A70903B4A50A0ADAC5F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.99a4c297-e1c8-44ee-be96-0048e45d1edf,MT-5107925-CDED4C8A20B54A70903B4A50A0ADAC5F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.5cc553cd-22e6-4eaf-886f-dfa84f2d940c,MT-5107925-CDED4C8A20B54A70903B4A50A0ADAC5F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.61a5abf4-71bc-4fd7-b10b-cb99df96caea,MT-5107925-CDED4C8A20B54A70903B4A50A0ADAC5F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.82365904-149f-42f9-8e7a-06ac2834da3d,MT-5107925-86C0695A126C43B3BEDBA700698AFA9C,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.cb5651bc-78ac-466a-98e5-83265a0aaebe,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.67928229-eaaf-4c11-a19e-33cedb1e9295,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.2e07d557-236a-437d-b338-23722f2df7b8,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.3a4bebea-f61d-4e4a-a6d5-101fe4f58e51,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.cc0acf0c-7f3f-44ce-bcea-af8b28afa489,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.e316716a-76b5-4475-ab25-7c35a5391396,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.fd940f10-e075-449d-ac4d-94ebe0b62d56,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.4ad6a739-c31c-47fc-a30a-a3c43083d1b2,MT-5107925-DBFBE5DBFFC94296A461EB0D2FCC197C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.f6bf7d49-ddd5-4241-bfbe-997766874a13,MT-5107925-4FBD5CA7829246F487EE7C28E9CE8B8E,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e74adcaf-32f3-4d5e-bf21-d197887985ec,MT-5107925-113351842B6D46AB91B5FE93DF428359,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.3df329e2-e01f-42c9-9ad8-90974da59757,MT-5107925-2782F319942D43AC8344ACAFDF1D3745,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.22d2e3ad-bbce-4c0b-85fe-1de06fdc88c5,MT-5107925-661FD0CA44294BC48295B8B6F3AEF0FD,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.70410c99-612f-4dc3-b1a3-8f3d06a45367,MT-5107925-749A77A5EB454E40BA6CB7D698F9E443,MT,Sorriso,Aguardando análise,3 
+app_escadinha_rio_ate_10.19e971e8-f5fa-43a2-92eb-888186b07cac,MT-5107925-8FD094599F424D03AB4C30C0F640033F,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.98228319-22c8-4580-9f47-6a59122dfa1d,MT-5107925-A21C0CDBA9EC41F59077EC1289718F8F,MT,Sorriso,Aguardando análise,10 
+app_escadinha_rio_ate_10.a7dab6cb-2eaf-4ead-b422-188c920fa343,MT-5107925-BC079897D68E488F93DDC55BDF8CA845,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.d26ce38c-dc30-411c-9185-121e2cb3a873,MT-5107925-C0A6B90689E347C084B84CC6B57A80DD,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.699739cf-e700-4506-bd97-8feeb207c289,MT-5107925-D794B9DEE8C04552A9AAAFFB14CDAEDE,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.cdf3234b-50c7-4b58-afac-5bc64777ffa9,MT-5107925-E57871C79E6249FD9E014EDC22F5C73C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.4f9d8abe-fac2-47ed-9a9a-0f01714c82e6,MT-5107925-205D10FD86574531B38A826A1319111B,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",11 
+app_escadinha_rio_ate_10.a76e03fc-eab0-4171-b577-388c82a7e06f,MT-5107925-E1DE6EBD7F714BD5A42C8A98A6A8A925,MT,Sorriso,"Analisado, aguardando atendimento a notificação",0 
+app_escadinha_rio_ate_10.a6fffdd5-9e94-4879-84f3-84a59885398f,MT-5107925-CB6568AF98E142F3A478C968D0DB5F4B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",9 
+app_escadinha_rio_ate_10.5637b400-1162-4c67-af06-c5af68c91452,MT-5107925-5B3CC22B1686406CA9E2BE264E46B5C7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.86bc2d1e-2e4c-42b5-966c-92c241e7d708,MT-5107925-8A5C2532F638417B8128CBFD5DB3D9CA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.d16c0d38-0ffa-42dc-8e19-2b8b5d4c0849,MT-5107925-8ED83BEBF5744533B6640827240E5E8E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.4ab98c3b-19d9-4f9c-ab87-2f3e83dec773,MT-5107925-A90AADFEE24B448F99DB5FC38A3DC46E,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.bdac6e88-15dd-4781-882f-6dd6e2b80605,MT-5107925-B9950A86570B4D42847B07AC5F1965DC,MT,Sorriso,"Analisado, em regularização ambiental (Lei nº 12.651/2012)",0 
+app_escadinha_rio_ate_10.12407da9-550c-4446-b80d-a1a25a2b1e77,MT-5107925-67B4A57EAE7644EAB805885D98B0C993,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.88ad829c-fa71-473f-9f74-26654530a692,MT-5107925-CC0318E5675348B993E056800E8CEE70,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.d0c50f0a-5eff-4084-a613-26d33c902d9e,MT-5107925-5A2DF072134E4D47B4B1C85050B4003A,MT,Sorriso,"Analisado, aguardando atendimento a notificação",0 
+app_escadinha_rio_ate_10.12031995-597b-446b-b1a8-7643830b1c79,MT-5107925-6915B2638CF64D9290D7C11ADE860C83,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.2a5f25d8-5ef7-406b-a756-5d4659eb2735,MT-5107925-F8AB790781BF45AC92E701F8348FB336,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.48c7f49f-98ce-4f64-bbe2-ac8d626f43fb,MT-5107925-97C5343CC5514F9B81A4D67091AC9C94,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.be0ec571-0b01-445e-905f-93f5be671dc9,MT-5107925-FF7CB2411800456CA4054665A3423D54,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.fc762c30-8949-4be5-9a04-ed166aaefe45,MT-5107925-DA353454F5D343649130415F27A6370E,MT,Sorriso,"Analisado, em regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.404aab37-8a57-4530-9b0a-87cd75876b6b,MT-5107925-655A98CD0FC842C9BAF385694D117689,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.7291b162-93b5-412e-ab02-7c818ef18674,MT-5107925-E21AD75B8BB04D1CA0E95733DAEDC216,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",0 
+app_escadinha_rio_ate_10.2b0c4d61-6bb6-4066-a4f9-333badf55def,MT-5107925-B42AC82FA038429784D951181704FC1A,MT,Sorriso,"Analisado, aguardando atendimento a notificação",1 
+app_escadinha_rio_ate_10.cee37237-3259-457e-b2fb-540ba38e0245,MT-5107925-0162D99D478443F090C159149F6527F7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.7ebd87bb-243b-4f80-a9bf-97bcfda769d6,MT-5107925-7C034CB58DC4407A91EF811130AE1E8E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",12 
+app_escadinha_rio_ate_10.c1cf9863-6bbf-45e4-94b7-97eae0f66a9e,MT-5107925-97F19F4CE9774A42A5012A3A5EDBE20D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.3a5adcc3-d8ab-442a-b695-f69ce7fa6229,MT-5107925-C3106F7A55CF4AD28B2A69F211A9D5EA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.8d18827e-3d73-4933-a067-deda4f6488c4,MT-5107925-E88BEA54E686400C8ABE7AC9C8FA88AA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.176df754-936e-4281-a9af-a14d699de1bc,MT-5107925-43034E89908143CA9C3CE9806A34CB7B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.ce445aaa-4adf-44f7-837f-cae38df6b4c4,MT-5107925-26D97894D343424AA8B06810264097E7,MT,Sorriso,Aguardando análise,3 
+app_escadinha_rio_ate_10.c44671b1-a246-4d56-a8e6-2e6e641c4c65,MT-5107925-184CF023C67D4B43B0997867BDAAE8FC,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.e2d08def-9644-4d83-a684-2acc04035c15,MT-5107925-167D10471939433EBF4C086A41C5595D,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.e832b2b7-1e68-4fdd-8e8f-dba52be77a11,MT-5107925-BF5447A2A38C41019B44222290C91D2D,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.c50782db-020b-4c7e-902d-770e804dd9ab,MT-5107925-DA331045026A4AD79403C27774F6F0C1,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",3 
+app_escadinha_rio_ate_10.0674786e-fc18-48c6-9ba9-8efc8de2373b,MT-5107925-D07A6631468C48F6A1DB00904F9D51C5,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",10 
+app_escadinha_rio_ate_10.493e0a42-fa13-4b71-8287-92307daea6dd,MT-5107925-B0F4B6AF62E845F780B09DE206E59609,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.8ceac6c1-9cc7-41a2-bb80-5e44ff56d5c9,MT-5107925-39A81E79D7A84DC7A6BAC0D3EC5D82D7,MT,Sorriso,Aguardando análise,7 
+app_escadinha_rio_ate_10.f44c26f0-8a29-4677-9115-5c7278b1ca8a,MT-5107925-3CFCAB4B55D648199CC5D19784B9613F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.06613f99-e691-43e1-a465-9dbf219e59e1,MT-5107925-62068A29987E47FDBF1EF7162C6CDB33,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.d3767a1d-b327-46fc-89a9-a0a80fce017e,MT-5107925-62068A29987E47FDBF1EF7162C6CDB33,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.30680b25-5a40-463a-83b7-da81f0405ef6,MT-5107925-62068A29987E47FDBF1EF7162C6CDB33,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.9a7c07c0-7e4e-40b3-956a-298704f711fd,MT-5107925-62068A29987E47FDBF1EF7162C6CDB33,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.2f1e626c-726a-4560-9d94-cb9b65d57a9b,MT-5107925-EBE244A7D7DE4AC9A83C8517C7A8AC63,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.56eb80f7-1573-4177-a682-a776be4772be,MT-5107925-ECCF966A4B1E49E19B76E44C6B162E6D,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.354242d7-f8ca-4767-93cd-db7372f60961,MT-5107925-39F5DFD1CA11489ABFC4A089D299BD1C,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.eacd154b-2a4e-4ef3-9e0a-907cdbf8348b,MT-5107925-5E21E718A46C406E8578A9F47B711674,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",0 
+app_escadinha_rio_ate_10.2a874ad4-65a5-4ff6-b6ee-56a6390adfc4,MT-5107925-6CA0175019C5400F8FA1C8F81ED08CF6,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.60e5f7a6-69c3-4313-ac53-4baf00c7977a,MT-5107925-720BDB069DA54B86A144233402FBAC4F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",0 
+app_escadinha_rio_ate_10.c3f3f41c-6490-4346-a39c-18e15d2d2929,MT-5107925-532D5273A9F14FC59929138B78B107E1,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",12 
+app_escadinha_rio_ate_10.4bf82a2f-d0f3-4850-a0cc-f3b9a1537674,MT-5107925-2127813251374C2887B47AC95C8A482F,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e17f4d1d-6ca1-4231-8eab-10f639899a65,MT-5107925-0F6608DD645D4B8ABE5037AA07DDDF93,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.9bf7734e-dd0b-47b1-9b0c-a333d8f5c753,MT-5107925-1DCAA586D274434F8F85ED3115187453,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.f2388720-6364-4b6b-bd09-6709ef713fa8,MT-5107925-9ED52B1692244C539088BD5AA77DBE7A,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.5466987a-dbec-4d25-a240-f227a314e623,MT-5107925-ACE66D8F50CF4B2CAC80B588105994BB,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.58784abf-4499-47ba-b84c-86fa8baed403,MT-5107925-ACE66D8F50CF4B2CAC80B588105994BB,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.1129aa08-69a8-4db5-855a-6be49a0830cc,MT-5107925-C15AEA9D09604BA7926E45BA1EE70AB3,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.9dfb1fb5-568e-42bc-b091-52c594d15f60,MT-5107925-BE50BD052A004EBABDE4042B076AB9D3,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.f84226c2-116e-445a-a2c1-53d8b38a374d,MT-5107925-61609BD7338A4E5782661DCB25D1846F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.aa0e7a87-296c-4a54-a210-872ed61029b0,MT-5107925-C87FAA6B479740B7BDCE7482AC90E9CE,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.2c085d37-c966-49b9-88f8-19186c0a8bc5,MT-5107925-CBB0E1C8B931439F8B8E2E4F039DE682,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.7ee4269c-b301-46b7-972c-ac4232ef0f7e,MT-5107925-6D764828C2034F3289627220DCA4E6B7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.21e12675-a134-4265-8b85-32f898114c67,MT-5107925-A2975EEB262E47CAAA80F990BC0EA00A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.53d26468-3a9e-442d-84c1-955195eb54cc,MT-5107925-D8AA182C26194DCFA7210746DFA2A5CD,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.83f493aa-b15e-4a89-8c9c-0624fb96ff94,MT-5107925-97438FAD45E44109B8B2173D2FFDBB81,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.19009a72-92f5-44a6-8c29-7d4a8c66011c,MT-5107925-D99577625DC54C0389CA533B0747F9C3,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.d481ba17-3cd7-407d-85c7-62367ca80b89,MT-5107925-B5FE562591F94942B17F85D36A74B60E,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.4cd0082e-bbd4-4816-9387-8daa458ad693,MT-5107925-3E755D5D183048E2968BB0A941ED961B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.4d77eef5-6017-4d61-95dc-5e4d915f48f6,MT-5107925-1356F64010814A3ABB0B97DEF1F8976C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.e46a4522-de5c-46e7-a94e-629218ccfc11,MT-5107925-F814D030CBCA48A59C039F60C3077B64,MT,Sorriso,"Analisado, aguardando atendimento a notificação",0 
+app_escadinha_rio_ate_10.6aa6a597-c20e-4831-81ed-3c7af273287b,MT-5107925-A2CB5784F5524BFCA661F268A90AA67E,MT,Sorriso,"Analisado, aguardando atendimento a notificação",0 
+app_escadinha_rio_ate_10.ba137fd7-c6e0-436c-99ff-d17a73115062,MT-5107925-05854E2B656B43FBBA9F8A0F6C98C7CA,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.9400f64a-fd10-483d-8b77-b13be762032a,MT-5107925-086DC3395E114744BF60379FB543AF4E,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.34c93b91-3cfd-499d-97bd-c08fe9c962ba,MT-5107925-AB214EABACDA4B5099EBDEC507FA1A92,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.f9d22720-bf54-4278-8824-5e6fefa8ddef,MT-5107925-B3A18E7AA7FD47C4A8EC0959FCAC1F04,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.dc363e9f-a71b-4943-9531-91318ff09b17,MT-5107925-D62E3867C9E84BAA82433F255F617BA1,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.865d8faa-d645-428b-9d68-3e4ce51db313,MT-5107925-277496C8991346729ACFCBCD21991B3F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.a6fdcaac-36f3-42d9-95eb-07be6b9e72a6,MT-5107925-4D318D94CFE741889551697CBF5DE45C,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",10 
+app_escadinha_rio_ate_10.162e53c6-5149-429f-aadb-c20c36ff4382,MT-5107925-949A8FDB0EDF4F9AA846F3D01FAFCAB7,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 
+app_escadinha_rio_ate_10.faddf6e7-7ebb-44f5-9643-9df487c28936,MT-5107925-A834E9457407441998C644F8EA586B96,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.265f9f0b-55f1-443a-96df-22ccde56ade0,MT-5107925-5FA4147D31C341939D223542132D1CDB,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",0 
+app_escadinha_rio_ate_10.6eca285b-8b26-4b33-bde7-f0b97ad2d171,MT-5107925-0B44C3D64D0F4EC48E54A4F37B68851D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.92312b1e-92d5-4254-b344-4b918a9d2275,MT-5107925-584097F10F374928BD6CB400243120CF,MT,Sorriso,Aguardando análise,3 
+app_escadinha_rio_ate_10.384d4ff9-5840-489b-af9d-ca73ffb6d0a3,MT-5107925-DA1D419667AC4FD9A76B9F3A3490DBAC,MT,Sorriso,"Analisado, aguardando atendimento a notificação",6 
+app_escadinha_rio_ate_10.2dac4ace-3789-41e5-904b-a910800356ae,MT-5107925-0D6A1C1FE5484359A14D44E8188737E5,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",5 
+app_escadinha_rio_ate_10.d3a5deeb-dabf-4fc8-a2ec-cbc7f5794097,MT-5107925-8084C422FC0E4670A5036A2FAB37B24D,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.9af3fd19-4518-4297-a938-4f5e147ee682,MT-5107925-2553B2B7091D4804AEFF01CD5AFBEEF0,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.878a77a3-e2a3-4a1c-aaa7-8b0768fec9ea,MT-5107925-2553B2B7091D4804AEFF01CD5AFBEEF0,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.04df60b4-671d-4d8d-8ac9-51685200359e,MT-5107925-2553B2B7091D4804AEFF01CD5AFBEEF0,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.34d69a8f-df65-49bc-8e3a-f1873c31f191,MT-5107925-2553B2B7091D4804AEFF01CD5AFBEEF0,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.5ee85b98-2a53-4e49-87d2-ea5500babfda,MT-5107925-2553B2B7091D4804AEFF01CD5AFBEEF0,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.707e3f56-a494-4acd-8bf8-5eaa49c66eb0,MT-5107925-0EF19503C83D4E17A0B3DD89F0D37D2D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.0ba97eaf-df88-429c-936f-37443d5f7b09,MT-5107925-4278D4CD2ED242A992713247533F3ABE,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.a2d48e76-2212-4033-97c4-6a22b1b9eda6,MT-5105903-E41ACB34868E46478FBA5311C0BD51BF,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.62ca40b9-65b8-433c-831c-e734853cc4a6,MT-5107925-7E27CE7F3EB4459D939443CE5685E3E4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.0d15483e-d086-479f-aaca-d532fc58ee20,MT-5107925-9B7A955A29E0487BA58908BC23BECA10,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",2 
+app_escadinha_rio_ate_10.83d5e506-005b-4238-9c39-aaa3b84e871c,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.068f7418-3cf9-4074-ae87-cf5866c41f95,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.f1d97e9b-f5e4-41fc-81a2-427bf539ad6e,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.d9a875a5-d6bc-4125-b941-8052a19adcca,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.5fce5c94-a1ae-4927-bf84-bb80cec7a5df,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.47b3c052-5ad8-4767-9142-346e19c71789,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.aafa4e77-92d1-4569-a094-5a318a4b7f2c,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.4ceaee4f-db5e-4b87-91dc-abacf44f7ecd,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.e0dfb13b-f069-413a-9d52-88662a6494ce,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.7f2b81d6-8ec3-40e1-92ac-7d5241e8fad9,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.307f2d44-f162-4546-9cd5-3e3394076b9d,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.135dce0e-411d-4b41-a2d0-cad7719fbdad,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.be21e8c3-e0f6-4d47-a252-5a35a4d2b670,MT-5107925-857A3B6580AC48C28EC293A903831036,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.4328c107-a40e-44b7-9284-2fbffe4ac2cd,MT-5107925-A641FEEB7CA6412D843E2C4803369FC1,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.2942e79c-5de7-4955-bab2-fd615bd751e6,MT-5107925-FD0D0022B718496EB636036590587277,MT,Sorriso,Aguardando análise,6 
+app_escadinha_rio_ate_10.e96b005c-7389-456f-b816-87a141660c3f,MT-5107925-0E8C28355EC54E1C958B33116FFA813A,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.d0fdc7ae-e2de-4294-804e-4fc265a8621a,MT-5107925-C43A74D989154E379683187CE938AAC0,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.e19fa213-fb22-4ab7-b132-d92c6c0e729b,MT-5107925-9A27C022413C4046A696BF4549CE8C24,MT,Sorriso,"Analisado, aguardando atendimento a notificação",4 
+app_escadinha_rio_ate_10.6e592dd7-c0b6-4fd1-9b82-88eb0322afda,MT-5107925-BC03C75325494AC295A3702FB6DEC958,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.8b161c31-ec2f-47cc-88f5-4139418a0616,MT-5107925-E533CC42763B4FEAA54C201BD665342D,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.7d610339-19ed-4cf9-b96e-259c29851aed,MT-5107925-F4AE192034604416A635575F25415716,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.b57763b8-a89e-4345-98ff-26316269cc7b,MT-5107925-91ACA25C20444B75918BA74699C2F5FD,MT,Sorriso,"Analisado, aguardando atendimento a notificação",1 
+app_escadinha_rio_ate_10.ef72bd3e-333f-4ade-a037-f494d428d022,MT-5107925-1047FED0A0BF416A9811298E64816D35,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.286aa3b0-a866-44f5-a195-572d0fb5446b,MT-5107925-1C8ECEC13B134A96B994029CDD199B9F,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.33dded63-24ec-405c-971b-93422e3f2b3c,MT-5107925-7CBC77A610E246E1B1B3AD29D1087A2B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",6 
+app_escadinha_rio_ate_10.c73e5f8e-61a8-49ee-9943-e294b5ff776a,MT-5107925-A27FEF30D34046C3AB55AFC81CED5C3B,MT,Sorriso,Aguardando análise,13 
+app_escadinha_rio_ate_10.ac01d625-929b-4d76-961e-f52fdbad5f20,MT-5107925-F115C8138DE8436F9BB0FDC0C83CD6AA,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.3add2329-6a61-4176-ae02-7caaa76f88e5,MT-5107925-4766312E6F194F0CACE05BAC071BB779,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",8 
+app_escadinha_rio_ate_10.c61e253e-5ab5-4f25-8f15-567fcbb1526c,MT-5107925-A84F7A0332254BD7A936BEF452BD053B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.438fb279-032b-4d0b-9ea4-8f6a2b37b4b2,MT-5107925-86C43C94C58746748DDCD405577F33F4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.31d62894-80df-46ad-9bb7-1a2bbbd537da,MT-5107925-35417D9CEA4E4F7D846496FC9AC58B87,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",16 
+app_escadinha_rio_ate_10.34fc559c-cdaf-4cfb-a485-82af694859e4,MT-5107925-A9883D220F7E4DAF9C41DEDEDB906482,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.ba642a17-b2d3-47d0-b042-3b0b6447bab1,MT-5107925-C394D1AEA93D44218F383A7386D9E307,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.46d60b82-0f86-4c1e-992f-d1a8455a2cc5,MT-5107925-5A736568EFA644D8A8463B56EBCB21BF,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",2 
+app_escadinha_rio_ate_10.8000aafe-2d63-4910-b0e1-1a38f44e493b,MT-5107925-9508A31568C04068B5640626F5A6862C,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",6 
+app_escadinha_rio_ate_10.e0a2ff91-eb46-4685-b68f-895c2228aa87,MT-5107925-80AD213B96BF4AE89704E5E3F3968944,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.e88f296b-0f28-40b5-9ae7-3daaa4bdbb59,MT-5107925-5E335E3B94144E31974DD13DF886EA5A,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.cc645497-276d-4664-856e-7ce7786b1cc2,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.4deb1ab8-f33f-4ab3-aa5a-a5f21ac203c2,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.be0b44e6-e0ab-4679-be83-d10763435c32,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.93412194-5359-4f24-978b-4131127ab6f7,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.7f8fd7f9-1a1e-42c2-9548-751b3b463483,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.4512ce77-b8de-4b07-a0f0-c248fb27af44,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.431ac926-e2f0-43d5-b7a1-b1749f01dbbb,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.336954e1-40f6-4fa1-a918-48c426c3319b,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.ad92e9bf-96a2-43ec-8d7a-b3bbac631f3d,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.ae5adfd8-42a0-4981-9ce4-19aa94be1b5f,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.9117719f-e3e2-4369-b99a-008073af6792,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.2b7df999-5a0a-4732-b762-1d8d61e6645b,MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.73ef7c8f-4aa6-48ca-bf09-0adfc2500e85,MT-5107925-629B5CCCF2A54B359A87C3C99F83ECA1,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",1 
+app_escadinha_rio_ate_10.63c349b6-2a7e-44d5-a2b3-c2490cac6df1,MT-5107925-994D0BD061624BD4B46A0941FF620686,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.47f1ae49-9a65-4797-863f-d8361eaace63,MT-5107925-8324FEB510BD440095C9F044237B4A5D,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",9 
+app_escadinha_rio_ate_10.3f578290-1e2a-4e91-a987-1ff3e6332dde,MT-5107925-8C5E809618194D25B86D40512DF001D9,MT,Sorriso,Aguardando análise,2 
+app_escadinha_rio_ate_10.0a38f7f4-213c-4b46-9d35-13ea620f1676,MT-5107925-72D5B6B485B14B429F1B5906F95F968B,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.a9886185-6e75-49f2-afb6-ea3552286619,MT-5107925-A6220383931C4DA086606ED6FFB12920,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.69b0fd28-1b8b-4517-955c-a0df6fd0bafd,MT-5107925-2C93A764F1904917AD3806A91C326680,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.1ebffb41-0df4-4852-9a7f-a1f89d7ef6f4,MT-5107925-2C93A764F1904917AD3806A91C326680,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.7973bcc6-5d3b-45df-8947-52eca0ca159f,MT-5107925-95CC01D3B89645C8A13BFC5492F14C41,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.00f4a20d-f058-41f9-89c2-f8a095d931cb,MT-5107925-0EB2510B399A4C3DBB02016527AA32D9,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",4 
+app_escadinha_rio_ate_10.4ca27e36-af3e-46cb-8fc9-edbe09c336b4,MT-5107925-57A742D0BC344A9FAC7E730AD187DC94,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.9fff5769-0ca6-4fb8-aacc-ba5e2a5a87f1,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.3e2689ad-f3dd-4875-a439-24cf50919ecf,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.bdd4db73-5392-45b9-b9a2-6463690c1f63,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.279ae613-a03a-459c-8fd9-1e37dd7b4169,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.63046443-1151-4763-a2a6-ee8485e463f5,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.011f8759-22e4-4734-91bf-0bf8b2288615,MT-5107925-A5B92D2618304CE2807B502BBC3CEC09,MT,Sorriso,Aguardando análise,0 
+app_escadinha_rio_ate_10.9f5bad26-ffa2-43bb-8d43-c2f8c74307f1,MT-5107925-2C13F2AB7AEA450CA39AB04BA20AD4E4,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",3 
+app_escadinha_rio_ate_10.6a27671f-682b-48cf-a6f5-e3ea789b71c4,MT-5107925-E8C02CB029D344AF811C75981A574B09,MT,Sorriso,Aguardando análise,1 
+app_escadinha_rio_ate_10.60ee551d-b2d8-4dae-90f8-fd66c3b3dad1,MT-5107925-016EC7CFE5704BA4A23DCFE5EE2CE6BB,MT,Sorriso,Aguardando análise,4 
+app_escadinha_rio_ate_10.e74da637-91fc-46d3-92b9-7a79f423f2df,MT-5107925-B80DDD1A73544D8A9221B84D7D87201C,MT,Sorriso,"Analisado, em conformidade com a Lei nº 12.651/2012",7 
+app_escadinha_rio_ate_10.f6e9d980-071c-488d-ba1f-2bb0868ceb0f,MT-5107925-4CDEC584B8F047D19E68CB333C7E21BF,MT,Sorriso,Aguardando análise,11 
+app_escadinha_rio_ate_10.3b523619-ed28-4287-8a66-0a0c57d7e7fa,MT-5107925-819F5D92ABFD43C4BB4F23F0AF811B87,MT,Sorriso,"Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)",7 

@@ -1,0 +1,10 @@
+# Snapshots imutáveis: não converter fim de linha (senão o SHA256 muda).
+# -text em todo data/snapshots/ (CSV, JSON, GeoJSON, SHA256SUMS, manifest, WFS).
+data/snapshots/** -text
+data/snapshots/**/* -text
+*.geojson -text
+*.duckdb -text
+
+# Scripts shell na VM (shellcheck / bash) precisam de LF.
+*.sh text eol=lf
+scripts/*.sh text eol=lf

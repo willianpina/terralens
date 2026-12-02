@@ -1,0 +1,30 @@
+{
+  "snapshot_id": "2026-11-18",
+  "municipio": {
+    "nome": "Sorriso",
+    "uf": "MT",
+    "cod_municipio_ibge": "5107925"
+  },
+  "srid_padrao_suposto": 4674,
+  "arquivos": [
+    "sorriso_imoveis.geojson",
+    "sorriso_temas.csv",
+    "sorriso_sobrep.csv",
+    "ibama_embargos_sorriso_lista_permitida.json",
+    "tb_yearly_deforestation.geojson",
+    "tb_prodes-cerrado-nb.geojson",
+    "tb_deter_amz.geojson",
+    "tb_deter-cerrado-nb.geojson",
+    "tb_mun.geojson",
+    "wfs/b42ac82f_temas.geojson",
+    "wfs/app_escadinha_rio_ate_10_sorriso_attrs.txt",
+    "wfs/app_recompor_por_imovel.csv",
+    "metricas.json",
+    "triagem-publica.csv"
+  ],
+  "proibidos": [
+    "ibama_termo_embargo.csv",
+    "ibama_embargos_sorriso_sem_pii.json"
+  ],
+  "nota": "Lista explícita lida por montar_snapshot.sh e verificar_snapshot.sh. snapshot.json em si não entra no SHA256SUMS."
+}

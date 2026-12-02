@@ -1,0 +1,39 @@
+# Textos de alertas da ficha (telas-celular-spec.md v2). Não inventar além da spec.
+- id: alerta.terras_da_uniao
+  titulo: Área sobre terras da União
+  texto_simples: >
+    O cadastro indica que {cobertura} ({area_ha} ha) está sobre terras da União.
+  texto_todo_imovel: >
+    O cadastro indica que todo o imóvel ({area_ha} ha) está sobre terras da União.
+  ressalva: Isso ainda não é uma decisão.
+  fonte: dados.gov.br, Sobreposição
+  # CSV Sobreposição — não é R10 (R10 = UC de outra UF).
+  regra: null
+- id: alerta.outro_car
+  titulo: Desenho dentro de outro CAR
+  # D3: placeholder «ativo ou pendente» → situação real do CAR que cobre.
+  # Na B42 o cobridor é AT → «outro CAR ativo» (Bloco 10.4 / s05-r5).
+  texto_simples: >
+    Comparando os desenhos públicos do SICAR, o desenho deste imóvel fica todo
+    dentro de outro CAR ativo.
+  ressalva: Isso ainda não é uma decisão.
+  fonte: Cálculo do Prumo Rural sobre os desenhos do SICAR
+  regra: R4
+- id: alerta.embargo_sicar
+  titulo: Área embargada no cadastro
+  texto_simples: >
+    O cadastro indica sobreposição com áreas embargadas ({area_ha} ha).
+  ressalva: Isso ainda não é uma decisão.
+  fonte: dados.gov.br, Sobreposição
+  # CSV Sobreposição — não misturar com IBAMA (R8) nem R12.
+  regra: null
+# Texto longo não aprovado — pendente Georgia (docs/textos-faltando.md).
+# Ficha exibe só o rótulo neutro R10 já aprovado: «a conferir».
+- id: alerta.uc_a_conferir
+  titulo: Unidade de conservação
+  texto_simples: a conferir
+  ressalva: Isso ainda não é uma decisão.
+  fonte: dados.gov.br, Sobreposição
+  regra: R10
+  status: pendente
+  dono: Georgia

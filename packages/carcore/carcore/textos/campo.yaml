@@ -1,0 +1,74 @@
+# Textos da conferência de limite (M4) — linguagem simples.
+# Fonte: docs/sprints/sprint-04-prumo-rural.md tarefa 3.
+# status: ok só com fonte_url oficial específica (não inventar).
+# r6: rebaixados a pendente até haver fonte_url; UI usa texto_simples + rotulo.
+
+- id: campo.resumo_dentro
+  rotulo_oficial: Trajeto dentro da margem
+  texto_simples: O trajeto acompanhou o desenho oficial dentro da margem do GPS.
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.resumo_divergencia
+  rotulo_oficial: Indício de divergência
+  texto_simples: Há diferença acima da margem do GPS. É um indício; não substitui levantamento topográfico.
+  acao: A correção é feita no SICAR ou no Meu Imóvel Rural.
+  fonte_url: null
+  status: pendente
+
+- id: campo.aviso_indicio
+  rotulo_oficial: Indício de divergência
+  texto_simples: Indício de divergência. Não substitui levantamento topográfico nem georreferenciamento certificado. A correção é feita no SICAR ou no Meu Imóvel Rural.
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.aviso_orgao
+  rotulo_oficial: Não é decisão do órgão ambiental
+  texto_simples: Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.classe.dentro_da_margem
+  rotulo_oficial: dentro_da_margem
+  texto_simples: Dentro da margem
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.classe.desenho_para_dentro
+  rotulo_oficial: desenho_para_dentro
+  texto_simples: Desenho para dentro
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.classe.desenho_para_fora
+  rotulo_oficial: desenho_para_fora
+  texto_simples: Desenho para fora
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.classe.encosta_no_vizinho
+  rotulo_oficial: encosta_no_vizinho
+  texto_simples: Encosta no vizinho
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.classe.sem_registro
+  rotulo_oficial: sem_registro
+  texto_simples: Sem registro
+  acao: null
+  fonte_url: null
+  status: pendente
+
+- id: campo.erro_base_car
+  rotulo_oficial: Erro de base do CAR
+  texto_simples: Cerca de 10 m de erro de base do CAR somados à margem do GPS (estimativa; CAR autodeclarado).
+  acao: null
+  fonte_url: null
+  status: pendente

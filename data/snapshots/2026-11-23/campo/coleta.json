@@ -1,0 +1,164 @@
+{
+  "snapshot_id": "2026-11-23",
+  "cod_imovel": "DF-5300108-46133B985A88430BBA4A31DAF019F83E",
+  "tolerancia_m": 25.0,
+  "raio_ap_m": 2000.0,
+  "nota_arquiteto": "tolerancia_m=25 é provisória (~11 vizinhos esperados no Capão Comprido); confirmar na revisão do Arquiteto.",
+  "epsg_utm": 31983,
+  "consultas": [
+    {
+      "fonte": "SICAR_WFS",
+      "url": "https://geoserver.car.gov.br/geoserver/sicar/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar%3Asicar_imoveis_df&outputFormat=application%2Fjson&srsName=EPSG%3A4674&cql_filter=cod_imovel%3D%27DF-5300108-46133B985A88430BBA4A31DAF019F83E%27",
+      "consultado_em": "2026-11-23T20:06:38.089715-03:00",
+      "http_status": 200,
+      "features": 1
+    },
+    {
+      "fonte": "SICAR_WFS_BBOX",
+      "url": "https://geoserver.car.gov.br/geoserver/sicar/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar%3Asicar_imoveis_df&outputFormat=application%2Fjson&srsName=EPSG%3A4674&cql_filter=BBOX%28geo_area_imovel%2C-47.72402762614774%2C-15.916235199490051%2C-47.71530905929687%2C-15.910619678518097%2C%27EPSG%3A4674%27%29",
+      "consultado_em": "2026-11-23T20:06:39.022036-03:00",
+      "http_status": 200,
+      "features": 21,
+      "bbox": [
+        -47.72402762614774,
+        -15.916235199490051,
+        -47.71530905929687,
+        -15.910619678518097
+      ],
+      "buffer_bbox_m": 100.0
+    },
+    {
+      "fonte": "IBRAM_FeatureServer",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer?f=json",
+      "consultado_em": "2026-11-23T20:06:40.069142-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Areas Especiais de Protecao - AEP",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/2/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:40.565553-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Parque - PQ",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/3/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:42.468481-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Reserva Ecologica - RESECO",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/4/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:43.119011-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Area de Protecao Ambiental - APA",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/6/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:43.686822-03:00",
+      "http_status": 200,
+      "features": 1
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Area de Relevante Interesse Ecologico - ARIE",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/7/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:45.630449-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Floresta Nacional - FLONA",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/8/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:46.250559-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Floresta Distrital - FLORD",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/9/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:46.813512-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Parque Ecologico - PAREC",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/10/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:47.386401-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Reserva Particular do Patrimonio Natural - RPPN",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/11/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:48.040957-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Estacao Ecologica - ESEC",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/13/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:48.546902-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Monumento Natural - MONA",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/14/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:49.183235-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Parque Distrital - PARD",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/15/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:49.767634-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Parque Nacional - PARNA",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/16/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:50.466930-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Reserva Biologica - REBIO",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/17/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:51.027837-03:00",
+      "http_status": 200,
+      "features": 0
+    },
+    {
+      "fonte": "IBRAM_layer",
+      "camada": "Refugio de Vida Silvestre - REVIS",
+      "url": "https://onda.ibram.df.gov.br/server/rest/services/IDE_Brasilia_Ambiental/Areas_Protegidas_DF_2025_Publico/FeatureServer/18/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4674&geometryType=esriGeometryEnvelope&geometry=%7B%22xmin%22%3A-47.73827343609993%2C%22ymin%22%3A-15.931613769722128%2C%22xmax%22%3A-47.70045958050366%2C%22ymax%22%3A-15.895022379164217%2C%22spatialReference%22%3A%7B%22wkid%22%3A4674%7D%7D&spatialRel=esriSpatialRelIntersects&returnGeometry=true",
+      "consultado_em": "2026-11-23T20:06:52.995425-03:00",
+      "http_status": 200,
+      "features": 0
+    }
+  ],
+  "contagens": {
+    "imovel": 1,
+    "vizinhos_bbox_brutos": 21,
+    "vizinhos_filtrados": 11,
+    "areas_protegidas": 1
+  }
+}

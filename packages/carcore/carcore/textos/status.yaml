@@ -1,0 +1,25 @@
+# Nomes oficiais do SICAR (Portaria MAPA 121/2021 / campo status_imovel).
+- id: status.AT
+  rotulo_oficial: Ativo
+  texto_simples: null
+  acao: null
+  fonte_url: https://www.car.gov.br/
+  status: pendente
+- id: status.PE
+  rotulo_oficial: Pendente
+  texto_simples: null
+  acao: null
+  fonte_url: https://www.car.gov.br/
+  status: pendente
+- id: status.SU
+  rotulo_oficial: Suspenso
+  texto_simples: null
+  acao: null
+  fonte_url: https://www.car.gov.br/
+  status: pendente
+- id: status.CA
+  rotulo_oficial: Cancelado
+  texto_simples: null
+  acao: null
+  fonte_url: https://www.car.gov.br/
+  status: pendente

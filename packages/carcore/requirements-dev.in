@@ -1,0 +1,6 @@
+# Ferramentas de CI/dev (N7) — transitivas com hashes via pip-compile.
+# Separado do runtime para não misturar com o lock de produção.
+pytest==9.0.3
+pytest-timeout==2.4.0
+ruff==0.11.2
+pip-audit==2.8.0

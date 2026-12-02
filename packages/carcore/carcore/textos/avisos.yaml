@@ -1,0 +1,24 @@
+- id: aviso.leitura_bases_publicas
+  rotulo_oficial: Leitura das bases públicas
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: aviso.divergencia_fontes
+  rotulo_oficial: As bases oficiais não concordam
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: aviso.sem_dados_temas
+  rotulo_oficial: sem dados no CSV Temas
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente
+- id: aviso.nao_informado
+  rotulo_oficial: não informado
+  texto_simples: null
+  acao: null
+  fonte_url: null
+  status: pendente

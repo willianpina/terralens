@@ -1,0 +1,8 @@
+﻿registro_car;condicao_wfs;situacao_wfs;sobreposicoes_csv;embargo_sicar_area_ha;termos_ibama_relacao_geometrica;prodes_2020_2025_poligonos_intersectantes;deter_2024_2026_desmatamento_intersectante;app_a_recompor_ha;fonte;data_extracao
+MT-5107925-B42AC82FA038429784D951181704FC1A;Analisado, aguardando atendimento a notificação;SU;TERRAS DA UNIÃO: 86.5891 ha;0;;0;0;0.0044;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D;Aguardando análise;PE;ÁREAS EMBARGADAS SOBREPOSIÇÃO: 8.5891 ha;8.5891;512072-C poligono;0;0;0;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-87ABFE7D6B3044B9B7678C556B570C79;Analisado, aguardando regularização ambiental (Lei nº 12.651/2012);SU;ÁREAS EMBARGADAS SOBREPOSIÇÃO: 2.7571 ha;2.7571;447798-C ponto | 447799-C poligono;0;0;0;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873;Aguardando análise;AT;ÁREAS EMBARGADAS SOBREPOSIÇÃO: 12.9562 ha | ASSENTAMENTOS: 7244.0507 ha;12.9562;739613-E ponto | 305451-C ponto;9;2;0.7294;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-15CB2D5A861C4808B62546AE61626BDA;Aguardando análise;AT;;0;681524-E poligono;8;0;0;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-02BBF8AF54C744149E7EC886BD95155B;Aguardando análise;AT;TERRAS DA UNIÃO: 991.5942 ha;0;;0;1;0;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026
+MT-5107925-08338C11913346EBBD2DC0FCC1F4C5DA;Aguardando análise;AT;UNIDADE DE CONSERVAÇÃO: 86.0565 ha | ASSENTAMENTOS: 98.3056 ha;0;;0;0;0;SICAR/WFS + dados.gov.br/CAR + IBAMA + INPE;18/11/2026

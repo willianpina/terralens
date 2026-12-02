@@ -1,0 +1,39 @@
+# Palavras do CAR — textos da spec (telas-celular-spec.md v2). A equipe valida a redação.
+- id: dicionario.modulo_fiscal
+  rotulo_oficial: Módulo fiscal
+  texto_simples: >
+    Medida de tamanho que muda de município para município.
+    Até 4 módulos, a lei trata o imóvel como pequeno.
+  fonte: Lei 12.651/2012, art. 3º, V
+  status: ok
+- id: dicionario.reserva_legal_aprovada_nao_averbada
+  rotulo_oficial: arl_aprovada_nao_averbada
+  nome_simples: Reserva legal (aprovada, não averbada)
+  texto_simples: >
+    Parte do imóvel que deve ficar com mata. Aprovada, ainda não registrada no cartório.
+  fonte: SICAR / Consulta Pública
+  status: ok
+- id: dicionario.reserva_legal_averbada
+  rotulo_oficial: arl_averbada
+  nome_simples: Reserva legal (averbada)
+  texto_simples: null
+  fonte: SICAR / Consulta Pública
+  status: pendente
+- id: dicionario.reserva_legal_proposta
+  rotulo_oficial: arl_proposta
+  nome_simples: Reserva legal (proposta)
+  texto_simples: null
+  fonte: SICAR / Consulta Pública
+  status: pendente
+- id: dicionario.vegetacao_nativa
+  rotulo_oficial: Remanescente de Vegetação Nativa
+  nome_simples: Vegetação nativa
+  texto_simples: Mata ou cerrado original que ainda existe.
+  fonte: SICAR / Consulta Pública
+  status: ok
+- id: dicionario.app
+  rotulo_oficial: Área de Preservação Permanente
+  nome_simples: APP
+  texto_simples: Beira de rio e nascente que deve ficar com mata.
+  fonte: SICAR / Consulta Pública
+  status: ok

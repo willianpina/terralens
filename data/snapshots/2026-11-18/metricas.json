@@ -1,0 +1,57 @@
+{
+  "query_count": 94,
+  "query_area_ha": 9111.692400000002,
+  "query_modules": [
+    89,
+    3,
+    2
+  ],
+  "municipal_wfs_count": 2897,
+  "municipal_temas_count": 2260,
+  "municipal_temas_area_ha": 835861.7215999999,
+  "municipal_conditions": {
+    "Aguardando análise": 1138,
+    "Em análise": 62,
+    "Analisado, aguardando atendimento a notificação": 229,
+    "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)": 893,
+    "Cancelado por decisão judicial": 6,
+    "Cancelado por decisão administrativa": 202,
+    "Analisado, em conformidade com a Lei nº 12.651/2012": 346,
+    "Analisado, em regularização ambiental (Lei nº 12.651/2012)": 21
+  },
+  "timeline_2026": {
+    "JAN": 60,
+    "FEV": 18,
+    "MAR": 29,
+    "ABR": 188,
+    "MAI": 60,
+    "JUN": 52,
+    "JUL": 42,
+    "AGO": 40,
+    "SET": 45,
+    "OUT": 41,
+    "NOV": 37
+  },
+  "timeline_pending_2026": {
+    "JAN": 0,
+    "FEV": 0,
+    "MAR": 0,
+    "ABR": 69,
+    "MAI": 0,
+    "JUN": 6,
+    "JUL": 3,
+    "AGO": 3,
+    "SET": 4,
+    "OUT": 2,
+    "NOV": 7
+  },
+  "triage_codes": [
+    "MT-5107925-B42AC82FA038429784D951181704FC1A",
+    "MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D",
+    "MT-5107925-87ABFE7D6B3044B9B7678C556B570C79",
+    "MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873",
+    "MT-5107925-15CB2D5A861C4808B62546AE61626BDA",
+    "MT-5107925-02BBF8AF54C744149E7EC886BD95155B",
+    "MT-5107925-08338C11913346EBBD2DC0FCC1F4C5DA"
+  ]
+}
