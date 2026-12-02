@@ -281,6 +281,55 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         contexto[chave] = int(n)
     contexto["total"] = sum(contexto.values())
 
+    # Painel municipal (tela d3-3): distribuição completa da condição no
+    # WFS e série mensal da última mudança de condição em 2026, para o
+    # dashboard em linha do tempo do briefing do Desafio 3.
+    distribuicao = [
+        {"condicao": str(rotulo), "imoveis": int(n)}
+        for rotulo, n in con.execute(
+            "SELECT condicao, count(*) FROM imovel "
+            "WHERE cod_municipio_ibge = ? GROUP BY condicao ORDER BY count(*) DESC",
+            [cod_ibge],
+        ).fetchall()
+    ]
+    rotulos_pend = list(GRUPO_PARA_TEMAS["analisado_com_pendencias"])
+    placeholders_pend = ", ".join("?" for _ in rotulos_pend)
+    mensal_total = {
+        int(mes): int(n)
+        for mes, n in con.execute(
+            "SELECT CAST(extract(month FROM CAST(t.data_alteracao_condicao AS DATE)) AS INT), "
+            "count(DISTINCT t.registro_car) FROM imovel_temas t "
+            "JOIN imovel i ON i.cod_imovel = t.registro_car "
+            "WHERE i.cod_municipio_ibge = ? "
+            "AND CAST(t.data_alteracao_condicao AS DATE) >= CAST('2026-01-01' AS DATE) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) <= CAST('2026-12-31' AS DATE) "
+            "GROUP BY 1",
+            [cod_ibge],
+        ).fetchall()
+    }
+    mensal_pend = {
+        int(mes): int(n)
+        for mes, n in con.execute(
+            "SELECT CAST(extract(month FROM CAST(t.data_alteracao_condicao AS DATE)) AS INT), "
+            "count(DISTINCT t.registro_car) FROM imovel_temas t "
+            "JOIN imovel i ON i.cod_imovel = t.registro_car "
+            "WHERE i.cod_municipio_ibge = ? "
+            f"AND t.condicao_cadastro_normalizada IN ({placeholders_pend}) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) >= CAST('2026-01-01' AS DATE) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) <= CAST('2026-12-31' AS DATE) "
+            "GROUP BY 1",
+            [cod_ibge, *rotulos_pend],
+        ).fetchall()
+    }
+    serie_mensal = [
+        {
+            "mes": mes,
+            "total": mensal_total.get(mes, 0),
+            "com_pendencias": mensal_pend.get(mes, 0),
+        }
+        for mes in range(1, 13)
+    ]
+
     resultado: dict[str, Any] = {
         "cod_municipio_ibge": cod_ibge,
         "wfs_imoveis": int(wfs),
@@ -288,6 +337,8 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         "sobreposicao_origem": sobrep,
         "tem_app_a_recompor": int(app_n),
         "contexto_2026": contexto,
+        "condicao_distribuicao": distribuicao,
+        "ultima_mudanca_mensal_2026": serie_mensal,
         "fontes": _fontes(con),
         "avisos": [AVISO_NAO_PARECER],
         "ms": int((time.perf_counter() - inicio) * 1000),

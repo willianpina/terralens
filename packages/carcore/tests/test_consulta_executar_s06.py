@@ -368,3 +368,30 @@ def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
     assert resumo["mapbiomas"]["imoveis_com_alerta"] == len(esperado_imoveis) == 63
     assert "alertas_unicos" not in resumo["mapbiomas"]
     assert "MapBiomas Alerta, CC BY 4.0" in resumo["mapbiomas"]["citacao"]
+
+
+def test_resumo_distribuicao_e_serie_mensal(con_exec) -> None:
+    """Painel d3-3: distribuição completa (2.897) e série mensal de 2026.
+
+    Esperados conferidos contra `metricas.json` do planejamento, que
+    veio das mesmas amostras reais do snapshot de 18/11.
+    """
+    resumo = resumo_municipio(con_exec, "5107925")
+    distribuicao = {d["condicao"]: d["imoveis"] for d in resumo["condicao_distribuicao"]}
+    assert distribuicao == {
+        "Aguardando análise": 1138,
+        "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)": 893,
+        "Analisado, em conformidade com a Lei nº 12.651/2012": 346,
+        "Analisado, aguardando atendimento a notificação": 229,
+        "Cancelado por decisão administrativa": 202,
+        "Em análise": 62,
+        "Analisado, em regularização ambiental (Lei nº 12.651/2012)": 21,
+        "Cancelado por decisão judicial": 6,
+    }
+    assert sum(distribuicao.values()) == resumo["wfs_imoveis"] == 2897
+    serie = resumo["ultima_mudanca_mensal_2026"]
+    assert [s["mes"] for s in serie] == list(range(1, 13))
+    assert [s["total"] for s in serie] == [60, 18, 29, 188, 60, 52, 42, 40, 45, 41, 37, 0]
+    assert [s["com_pendencias"] for s in serie] == [0, 0, 0, 69, 0, 6, 3, 3, 4, 2, 7, 0]
+    assert sum(s["total"] for s in serie) == 612
+    assert sum(s["com_pendencias"] for s in serie) == 94
