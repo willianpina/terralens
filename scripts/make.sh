@@ -29,6 +29,8 @@ SNAP_ID="${SNAP_ID:-2026-11-18}"
 SNAP="${ROOT}/data/snapshots/${SNAP_ID}"
 # CAMPO_ID opcional: pasta data/snapshots/<CAMPO_ID> com subpasta campo/
 CAMPO_ID="${CAMPO_ID:-}"
+# MAPBIOMAS_ID opcional: pasta data/snapshots/<MAPBIOMAS_ID> (snapshot R13 congelado)
+MAPBIOMAS_ID="${MAPBIOMAS_ID:-}"
 
 case "${TARGET}" in
   snapshot-verificar)
@@ -39,6 +41,10 @@ case "${TARGET}" in
     if [[ -n "${CAMPO_ID}" ]]; then
       CAMPO_ARGS=(--campo "${ROOT}/data/snapshots/${CAMPO_ID}")
     fi
+    MAPBIOMAS_ARGS=()
+    if [[ -n "${MAPBIOMAS_ID}" ]]; then
+      MAPBIOMAS_ARGS=(--mapbiomas "${ROOT}/data/snapshots/${MAPBIOMAS_ID}")
+    fi
     # Banner imediato (a ingestão municipal é longa; o resumo só sai no fim).
     if [[ -n "${CAMPO_ID}" ]]; then
       echo "Ingest: snapshot=${SNAP_ID} saida=${ROOT}/data/duckdb campo=${CAMPO_ID}"
@@ -46,7 +52,7 @@ case "${TARGET}" in
       echo "Ingest: snapshot=${SNAP_ID} saida=${ROOT}/data/duckdb"
     fi
     # Sem redirecionar stdout/stderr — o resumo do CLI precisa aparecer.
-    (cd "${ROOT}/packages/carcore" && ${PY} -m carcore.cli ingest "${SNAP}" --saida "${ROOT}/data/duckdb" "${CAMPO_ARGS[@]}")
+    (cd "${ROOT}/packages/carcore" && ${PY} -m carcore.cli ingest "${SNAP}" --saida "${ROOT}/data/duckdb" "${CAMPO_ARGS[@]}" "${MAPBIOMAS_ARGS[@]}")
     ;;
   textos)
     (cd "${ROOT}" && ${PY} -m carcore.cli textos build)

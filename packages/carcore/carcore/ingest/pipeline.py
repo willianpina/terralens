@@ -9,7 +9,9 @@ from typing import Any
 
 import duckdb
 
+from carcore.codigo import CAR_RE
 from carcore.db import assert_duckdb_version, connect
+from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
 from carcore.ingest.preview_html import escrever_previews
 from carcore.fatos.imovel_fato import materializar_imovel_fato
 from carcore.fatos.r3_equivalencia import _calcular_um, materializar_r3
@@ -81,6 +83,162 @@ def _registrar_manifest(con: Any, snap_dir: Path, snapshot_id: str) -> None:
                 snapshot_id,
             ],
         )
+
+
+_DDL_MAPBIOMAS = """
+CREATE TABLE IF NOT EXISTS fonte_snapshot (
+  id VARCHAR PRIMARY KEY, fonte VARCHAR NOT NULL, url VARCHAR,
+  baixado_em TIMESTAMP, sha256 VARCHAR, bytes BIGINT, linhas BIGINT,
+  http_status INTEGER, parametros VARCHAR, licenca VARCHAR, etag VARCHAR,
+  last_modified VARCHAR, data_referencia_publicador VARCHAR,
+  modo VARCHAR NOT NULL, versao_pipeline VARCHAR, tamanho_bytes BIGINT,
+  snapshot_id VARCHAR NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerta_mapbiomas (
+  alert_code BIGINT PRIMARY KEY, detected_at DATE, published_at DATE,
+  status_at DATE, area_ha DOUBLE, sources VARCHAR, status_name VARCHAR,
+  deforestation_classes VARCHAR, republished BOOLEAN, datum VARCHAR,
+  snapshot_id VARCHAR NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerta_mapbiomas_imovel (
+  cod_imovel VARCHAR NOT NULL, alert_code BIGINT NOT NULL,
+  alert_area_in_car_ha DOUBLE, snapshot_id VARCHAR NOT NULL,
+  PRIMARY KEY (cod_imovel, alert_code)
+);
+CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
+  cod_municipio_ibge VARCHAR, territory_id BIGINT, cod_imovel VARCHAR,
+  resposta_api VARCHAR, snapshot_id VARCHAR NOT NULL, data_acesso VARCHAR
+);
+"""
+
+
+def _ler_json_utf8(path: Path) -> Any:
+    return json.loads(path.read_bytes().decode("utf-8"))
+
+
+def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
+    """Carrega o snapshot MapBiomas Alerta (R13) sem ``spatial`` e sem rede.
+
+    Lê só os JSON do snapshot congelado (UTF-8, bytes crus). Guarda alertas
+    ``published`` uma vez por ``alert_code`` (união do ficheiro do município
+    com o dos imóveis de referência), os pares imóvel-alerta de
+    ``crossedRuralProperties`` sem duplicar e a cobertura real. A geometria
+    (``geometryWkt``) nunca é carregada.
+    """
+    snap_dir = Path(snap_dir)
+    snapshot_id = snap_dir.name
+    manifest = _ler_json_utf8(snap_dir / "manifest.json")
+    con.execute(_DDL_MAPBIOMAS)
+    _registrar_manifest(con, snap_dir, snapshot_id)
+    municipio_files = sorted(snap_dir.glob("mapbiomas_alerta_municipio_*.json"))
+    referencia_files = sorted(snap_dir.glob("mapbiomas_alerta_imoveis_referencia.json"))
+    if not municipio_files:
+        raise FileNotFoundError(f"JSON do município MapBiomas ausente em {snap_dir}")
+    descartados = 0
+    alertas_municipio = 0
+
+    def _gravar(alerta: dict[str, Any]) -> bool:
+        nonlocal descartados
+        if alerta.get("statusName") != "published":
+            return False
+        codigo_alerta = int(alerta["alertCode"])
+        con.execute(
+            "INSERT OR REPLACE INTO alerta_mapbiomas (alert_code, detected_at, published_at, status_at, area_ha, sources, status_name, deforestation_classes, republished, datum, snapshot_id) VALUES "
+            "(?, CAST(? AS DATE), CAST(? AS DATE), CAST(? AS DATE), ?, ?, ?, ?, ?, ?, ?)",
+            [
+                codigo_alerta,
+                alerta.get("detectedAt"),
+                alerta.get("publishedAt"),
+                alerta.get("statusAt"),
+                alerta.get("areaHa"),
+                json.dumps(alerta.get("sources") or [], ensure_ascii=False),
+                alerta.get("statusName"),
+                json.dumps(alerta.get("deforestationClasses") or [], ensure_ascii=False),
+                alerta.get("republished"),
+                alerta.get("datum"),
+                snapshot_id,
+            ],
+        )
+        for cruz in alerta.get("crossedRuralProperties") or []:
+            cod = cruz.get("code")
+            if not isinstance(cod, str) or not CAR_RE.fullmatch(cod):
+                descartados += 1
+                continue
+            con.execute(
+                "INSERT OR REPLACE INTO alerta_mapbiomas_imovel (cod_imovel, alert_code, alert_area_in_car_ha, snapshot_id) VALUES (?, ?, ?, ?)",
+                [cod, codigo_alerta, cruz.get("alertAreaInCar"), snapshot_id],
+            )
+        return True
+
+    for path in municipio_files:
+        for alerta in _ler_json_utf8(path):
+            if _gravar(alerta):
+                alertas_municipio += 1
+    for path in referencia_files:
+        for imovel_ref in _ler_json_utf8(path):
+            for alerta in imovel_ref.get("alerts") or []:
+                _gravar(alerta)
+
+    con.execute("DELETE FROM mapbiomas_cobertura WHERE snapshot_id = ?", [snapshot_id])
+    municipio = manifest.get("municipio") or {}
+    territorio = manifest.get("territorio_confirmacao") or {}
+    territory_id = territorio.get("code")
+    if territory_id is None and manifest.get("territoryIds"):
+        territory_id = manifest["territoryIds"][0]
+    data_acesso = manifest.get("data_acesso") or manifest.get("coletado_em")
+    con.execute(
+        "INSERT INTO mapbiomas_cobertura (cod_municipio_ibge, territory_id, cod_imovel, resposta_api, snapshot_id, data_acesso) VALUES (?, ?, ?, ?, ?, ?)",
+        [str(municipio.get("cod_municipio_ibge")), territory_id, None, None, snapshot_id, data_acesso],
+    )
+    n_ref = 0
+    for item in manifest.get("resultados_por_codigo") or []:
+        con.execute(
+            "INSERT INTO mapbiomas_cobertura (cod_municipio_ibge, territory_id, cod_imovel, resposta_api, snapshot_id, data_acesso) VALUES (?, ?, ?, ?, ?, ?)",
+            [None, None, item.get("codigo"), item.get("resposta_api"), snapshot_id, data_acesso],
+        )
+        n_ref += 1
+    total = con.execute(
+        "SELECT count(*) FROM alerta_mapbiomas WHERE snapshot_id = ?", [snapshot_id]
+    ).fetchone()[0]
+    desde = con.execute(
+        "SELECT count(*) FROM alerta_mapbiomas WHERE snapshot_id = ? AND detected_at >= ?",
+        [snapshot_id, DATA_CORTE_DETER_PADRAO],
+    ).fetchone()[0]
+    pares = con.execute(
+        "SELECT count(*) FROM alerta_mapbiomas_imovel WHERE snapshot_id = ?", [snapshot_id]
+    ).fetchone()[0]
+    return {
+        "alertas": int(total),
+        "alertas_municipio": int(alertas_municipio),
+        "alertas_desde_corte": int(desde),
+        "pares_imovel_alerta": int(pares),
+        "codigos_descartados": int(descartados),
+        "cobertura_imoveis_referencia": int(n_ref),
+    }
+
+
+def _inserir_app_recompor(con: Any, snap_dir: Path, snapshot_id: str) -> int:
+    """R9: carrega ``wfs/app_recompor_por_imovel.csv`` (sem geometria)."""
+    path = snap_dir / "wfs" / "app_recompor_por_imovel.csv"
+    if not path.is_file():
+        return 0
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS app_recompor "
+        "(cod_imovel VARCHAR PRIMARY KEY, area_ha DOUBLE, feicoes DOUBLE, "
+        "snapshot_id VARCHAR NOT NULL)"
+    )
+    n = 0
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            cod = (row.get("cod") or "").strip()
+            if not cod:
+                continue
+            con.execute(
+                "INSERT OR REPLACE INTO app_recompor VALUES (?, ?, ?, ?)",
+                [cod, _to_float(row.get("a")), _to_float(row.get("n")), snapshot_id],
+            )
+            n += 1
+    return n
 
 
 def _inserir_imoveis(
@@ -517,6 +675,7 @@ def ingerir_snapshot(
     *,
     cod_municipio_ibge: str = "5107925",
     campo_dir: Path | None = None,
+    mapbiomas_dir: Path | None = None,
     stats_out: dict[str, int] | None = None,
 ) -> Path:
     """Normaliza, valida referência básica e grava .duckdb + GeoParquet.
@@ -552,6 +711,10 @@ def ingerir_snapshot(
     n_temas = _inserir_temas(con, snap_dir, snapshot_id)
     _inserir_embargos(con, snap_dir, snapshot_id)
     _inserir_sobrep(con, snap_dir, snapshot_id)
+    _inserir_app_recompor(con, snap_dir, snapshot_id)
+    mapbiomas_stats: dict[str, int] = {}
+    if mapbiomas_dir is not None:
+        mapbiomas_stats = carregar_mapbiomas(con, Path(mapbiomas_dir))
 
     # INPE: registra contagem de feições no snapshot (geoms na sprint-02 fatos)
     for nome, produto in (
@@ -668,6 +831,7 @@ def ingerir_snapshot(
                 "campo_imovel": int(n_c_im),
                 "campo_vizinhos": int(n_c_viz),
                 "campo_areas_protegidas": int(n_c_ap),
+                "mapbiomas_alertas": int(mapbiomas_stats.get("alertas", 0)),
             }
         )
     return db_path
