@@ -17,7 +17,7 @@ repositório) não se edita.
 | `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas` | **Servível já.** "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`, que a API já devolve |
 | `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Quase.** Ver deltas abaixo |
 | `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de 7 imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | — (S07) | **Por construir.** Depende dos dados por imóvel R8–R12, que hoje só existem para os 7 códigos da triagem em `imovel_fato` — o ecrã já nasce limitado a esse lote |
-| `c-m1`–`c-m4` + `telas-celular-spec.md` | Versões de celular das superfícies | as mesmas | **Desenho pronto.** A spec (v2) governa; o telefone é só o ecrã — quem traduz e calcula é o servidor |
+| Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
 
 ## Deltas a reconciliar (por tela)
 
@@ -83,5 +83,36 @@ alternativa em tabela.
 1. `d3-3` Painel municipal (com a extensão do resumo e o bloco
    MapBiomas).
 2. `d3-1` Consulta (estruturada primeiro; pergunta com Ollama a seguir).
-3. Celular (`c-m*`) sobre a spec v2.
+3. Versão responsiva das telas `d3-*` (celular do Desafio 3, por
+   desenhar; a spec de celular existente é do Desafio 1).
 4. `d3-2` Triagem, com a S07.
+
+## Aderência ao Desafio 3 (briefing oficial, Ciclo 1)
+
+Desafio 3 — "Ampliando o acesso aos dados do CAR": acesso interoperável,
+com alta performance, transparente e seguro, para diferentes perfis,
+**sem comprometer a infraestrutura do Sicar**. Conferência das
+características de solução citadas no briefing:
+
+- **Código aberto** — repositório Apache-2.0. ✔
+- **APIs para consultas pontuais, eliminando o download completo** — a
+  API de filtros sobre snapshots locais congelados; carga zero nos
+  servidores do Sicar. ✔
+- **Filtros avançados pré-download** — os dois exemplos do briefing
+  estão literalmente no `Filtro`: recorte por última mudança de
+  condição (`condicao_alterada_de/ate`) e imóveis com área a recompor
+  (`tem_app_a_recompor`). ✔
+- **Chatbot com processamento de linguagem natural** — `POST
+  /v1/perguntar` (Ollama local na demonstração; W5 registada). ✔
+- **Dashboard em linha do tempo do ciclo de vida do registo** — a tela
+  `d3-3` desenha a série mensal de 2026 e a condição dos perímetros; a
+  API ainda não serve a série mensal nem a distribuição completa
+  (delta 1 do painel). ◐
+- **Classificação/qualificação automática de imóveis** — grupos de
+  condição e perfil por módulos fiscais existem; a triagem (`d3-2`) é
+  a S07, por construir. ◐
+- **Hub de conhecimento do Sicar** — fora do âmbito desta solução
+  (tipologia possível, não requisito). —
+- O que o briefing diz **não querer**: proposta só normativa (temos
+  software funcional e testado) e redesign visual sem reestruturação
+  técnica (a ordem foi motor → API → tela). ✔
