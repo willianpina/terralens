@@ -1,0 +1,88 @@
+{
+ "d3_1": {
+  "resultado": 94,
+  "area_ha": 9111.69,
+  "ate_4_mf": 89,
+  "de_4_a_15_mf": 3,
+  "acima_15_mf": 2,
+  "contexto_2026": {
+   "total": 525,
+   "aguardando_regularizacao": 372,
+   "com_pendencias": 94,
+   "em_conformidade": 53,
+   "em_regularizacao": 6,
+   "rotulos": {
+    "ANALISADO  AGUARDANDO REGULARIZAÇÃO AMBIENTAL (LEI Nº 12.651/2012)": 372,
+    "ANALISADO COM PENDÊNCIAS  AGUARDANDO RETIFICAÇÃO E/OU APRESENTAÇÃO DE DOCUMENTOS": 94,
+    "ANALISADO  EM CONFORMIDADE COM A LEI Nº 12.651/2012": 53,
+    "ANALISADO  EM REGULARIZAÇÃO AMBIENTAL (LEI Nº 12.651/2012)": 6
+   }
+  }
+ },
+ "d3_3": {
+  "wfs_imoveis": 2897,
+  "temas_codigos": 2260,
+  "temas_area_ha": 835861.72,
+  "condicoes_wfs": {
+   "Aguardando análise": 1138,
+   "Em análise": 62,
+   "Analisado, aguardando atendimento a notificação": 229,
+   "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)": 893,
+   "Cancelado por decisão judicial": 6,
+   "Cancelado por decisão administrativa": 202,
+   "Analisado, em conformidade com a Lei nº 12.651/2012": 346,
+   "Analisado, em regularização ambiental (Lei nº 12.651/2012)": 21
+  },
+  "sobreposicao_imoveis": {
+   "ASSENTAMENTOS": 279,
+   "TERRAS DA UNIÃO": 484,
+   "UNIDADE DE CONSERVAÇÃO": 17,
+   "ÁREAS EMBARGADAS SOBREPOSIÇÃO": 3
+  },
+  "app_a_recompor": {
+   "imoveis": 369,
+   "feicoes": 422,
+   "area_ha": 88.3967
+  },
+  "ibama": {
+   "termos": 84,
+   "vigentes": 27,
+   "vigentes_com_poligono": 10
+  },
+  "deter_2026": {
+   "alertas": 12,
+   "area_ha_uniao": 97.74
+  },
+  "prodes_2025": {
+   "area_ha_no_limite": 28.7
+  },
+  "serie_2026": {
+   "1": 60,
+   "2": 18,
+   "3": 29,
+   "4": 188,
+   "5": 60,
+   "6": 52,
+   "7": 42,
+   "8": 40,
+   "9": 45,
+   "10": 41,
+   "11": 37
+  },
+  "serie_2026_pendencias": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 69,
+   "5": 0,
+   "6": 6,
+   "7": 3,
+   "8": 3,
+   "9": 4,
+   "10": 2,
+   "11": 7
+  },
+  "serie_total": 612
+ },
+ "versao_do_dado": "snapshot 2026-11-18 (coletado em 18/11/2026)"
+}

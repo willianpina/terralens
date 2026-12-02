@@ -27,8 +27,17 @@ def ingest_cmd(
         dir_okay=True,
         readable=True,
     ),
+    mapbiomas: Path | None = typer.Option(
+        None,
+        "--mapbiomas",
+        help="Pasta do snapshot MapBiomas Alerta (R13, congelado); sem rede.",
+        exists=True,
+        file_okay=False,
+        dir_okay=True,
+        readable=True,
+    ),
 ) -> None:
-    """Snapshot → DuckDB + GeoParquet. Opcional: --campo <snap_campo>."""
+    """Snapshot → DuckDB + GeoParquet. Opcionais: --campo e --mapbiomas."""
     from carcore.ingest.pipeline import ingerir_snapshot
 
     if not snapshot.is_dir():
@@ -37,10 +46,16 @@ def ingest_cmd(
     typer.echo(f"Iniciando ingestão: {snapshot}", err=False)
     if campo is not None:
         typer.echo(f"  campo: {campo}", err=False)
+    if mapbiomas is not None:
+        typer.echo(f"  mapbiomas: {mapbiomas}", err=False)
     stats: dict[str, int] = {}
-    caminho = ingerir_snapshot(snapshot, saida, campo_dir=campo, stats_out=stats)
+    caminho = ingerir_snapshot(
+        snapshot, saida, campo_dir=campo, mapbiomas_dir=mapbiomas, stats_out=stats
+    )
     typer.echo(f"OK ingestão: {caminho}")
     typer.echo(f"  imóveis: {stats.get('imoveis', 0)}")
+    if mapbiomas is not None:
+        typer.echo(f"  mapbiomas alertas: {stats.get('mapbiomas_alertas', 0)}")
     if campo is not None:
         typer.echo(
             "  campo: "

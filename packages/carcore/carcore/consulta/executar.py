@@ -1,0 +1,325 @@
+"""Execução da consulta sobre o DuckDB (só snapshot local, sem rede)."""
+
+from __future__ import annotations
+
+import time
+from datetime import date, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from carcore.consulta.filtros import GRUPO_PARA_TEMAS, Filtro
+from carcore.consulta.sql import EXPR_MODULOS_FISCAIS, montar_fragmentos
+from carcore.util import AVISO_NAO_PARECER, campo_ausente
+
+AVISO_DATA_CONDICAO = (
+    "A data usada é a da última mudança de condição, não a data exata da análise."
+)
+
+
+def _tabela_existe(con: Any, nome: str) -> bool:
+    row = con.execute(
+        "SELECT count(*) FROM information_schema.tables WHERE table_name = ?",
+        [nome],
+    ).fetchone()
+    return bool(row and row[0])
+
+
+def _fmt_data(valor: Any) -> str:
+    if valor is None:
+        return "não informado"
+    if isinstance(valor, datetime):
+        return valor.strftime("%d/%m/%Y %H:%M")
+    if isinstance(valor, date):
+        return valor.strftime("%d/%m/%Y")
+    texto = str(valor)
+    try:
+        return date.fromisoformat(texto[:10]).strftime("%d/%m/%Y")
+    except ValueError:
+        return texto
+
+
+def _fmt_coletado(valor: Any) -> str:
+    """Data de coleta sem hora inventada.
+
+    Só há hora no rótulo quando o registo a tem de verdade; uma data
+    convertida para timestamp (meia-noite) mostra só ``dd/mm/aaaa``.
+    Com fuso, a hora é mostrada em America/Sao_Paulo.
+    """
+    if valor is None:
+        return "não informado"
+    if isinstance(valor, datetime):
+        if (valor.hour, valor.minute, valor.second) == (0, 0, 0):
+            return valor.strftime("%d/%m/%Y")
+        if valor.tzinfo is not None:
+            valor = valor.astimezone(ZoneInfo("America/Sao_Paulo"))
+        return valor.strftime("%d/%m/%Y %H:%M")
+    return _fmt_data(valor)
+
+
+def _fontes(con: Any) -> list[dict[str, Any]]:
+    fontes: list[dict[str, Any]] = []
+    if not _tabela_existe(con, "fonte_snapshot"):
+        return fontes
+    rows = con.execute(
+        "SELECT snapshot_id, fonte, min(baixado_em) FROM fonte_snapshot "
+        "GROUP BY snapshot_id, fonte ORDER BY snapshot_id, fonte"
+    ).fetchall()
+    for snapshot_id, fonte, baixado in rows:
+        fontes.append(
+            {
+                "nome": str(fonte) if fonte else str(snapshot_id),
+                "coletado_em": _fmt_coletado(baixado),
+                "versao_do_dado": str(snapshot_id),
+            }
+        )
+    return fontes
+
+
+def _cobertura_mapbiomas(con: Any) -> dict[str, Any]:
+    if not _tabela_existe(con, "mapbiomas_cobertura"):
+        return {}
+    municipios = [
+        str(r[0])
+        for r in con.execute(
+            "SELECT DISTINCT cod_municipio_ibge FROM mapbiomas_cobertura "
+            "WHERE cod_municipio_ibge IS NOT NULL"
+        ).fetchall()
+    ]
+    row = con.execute(
+        "SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura "
+        "WHERE data_acesso IS NOT NULL LIMIT 1"
+    ).fetchone()
+    n_ref = con.execute(
+        "SELECT count(*) FROM mapbiomas_cobertura WHERE cod_imovel IS NOT NULL"
+    ).fetchone()[0]
+    return {
+        "municipios": municipios,
+        "data_acesso": row[0] if row else None,
+        "snapshot_id": row[1] if row else None,
+        "imoveis_referencia": int(n_ref),
+    }
+
+
+def _cobertura_app_recompor(con: Any) -> list[str]:
+    """Municípios que alimentaram `app_recompor` (derivados dos dados)."""
+    if not _tabela_existe(con, "app_recompor") or not _tabela_existe(con, "imovel"):
+        return []
+    return [
+        str(r[0])
+        for r in con.execute(
+            "SELECT DISTINCT i.cod_municipio_ibge FROM app_recompor a "
+            "JOIN imovel i ON i.cod_imovel = a.cod_imovel"
+        ).fetchall()
+    ]
+
+
+def _avisos(con: Any, filtro: Filtro) -> list[str]:
+    avisos = [AVISO_NAO_PARECER]
+    if filtro.condicao_alterada_de is not None or filtro.condicao_alterada_ate is not None:
+        avisos.append(AVISO_DATA_CONDICAO)
+    if filtro.tem_app_a_recompor is not None:
+        cobertos = _cobertura_app_recompor(con)
+        cobertura_txt = ", ".join(cobertos) if cobertos else "nenhuma"
+        pedidos = filtro.cod_municipio_ibge or []
+        if not pedidos:
+            # Sem município no filtro, o recorte não está contido na
+            # cobertura: não pode parecer cobertura nacional.
+            avisos.append(
+                "APP a recompor só foi consultada para o(s) município(s) "
+                f"coberto(s): {cobertura_txt}; fora deles o dado não foi "
+                "consultado, e a ausência de APP a recompor não é certeza "
+                "de que não exista APP a recompor"
+            )
+        else:
+            fora = [c for c in pedidos if c not in set(cobertos)]
+            if fora:
+                avisos.append(
+                    "APP a recompor não foi consultada para o(s) município(s) "
+                    + ", ".join(fora)
+                    + " (a cobertura carregada é só: "
+                    + cobertura_txt
+                    + "); a ausência de APP a recompor nesses municípios não é "
+                    "certeza de que não exista APP a recompor"
+                )
+    if filtro.tem_alerta_mapbiomas_desde is not None:
+        cobertura = _cobertura_mapbiomas(con)
+        data_br = _fmt_data(cobertura.get("data_acesso"))
+        avisos.append(f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}")
+        avisos.append(
+            "Cobertura MapBiomas Alerta: só Sorriso-MT e "
+            f"{cobertura.get('imoveis_referencia', 0)} imóveis de referência "
+            f"no snapshot de {data_br}; fora disso o dado não foi consultado, "
+            "e isso não significa ausência de alerta"
+        )
+        pedidos = filtro.cod_municipio_ibge or []
+        fora = [c for c in pedidos if c not in set(cobertura.get("municipios", []))]
+        if fora:
+            avisos.append(
+                "Município(s) fora da cobertura MapBiomas Alerta: "
+                + ", ".join(fora)
+                + "; ausência de alerta nestes municípios não é certeza de "
+                "que não exista alerta"
+            )
+    return avisos
+
+
+def _valor(campo_valor: Any) -> Any:
+    valor = campo_ausente(campo_valor)
+    if valor is None or isinstance(valor, str):
+        return valor
+    if isinstance(valor, datetime):
+        return valor.isoformat()
+    if isinstance(valor, date):
+        return valor.isoformat()
+    return valor
+
+
+def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
+    """Executa o filtro e devolve resultados, resumo e proveniência."""
+    inicio = time.perf_counter()
+    frag_pagina = montar_fragmentos(filtro)
+    explicada = list(frag_pagina.explicada)
+
+    # Contagem e agregados sobre o mesmo FROM/WHERE, sem o cursor da
+    # página e sem o LIMIT: fragmentos explícitos, sem fatiar texto SQL.
+    frag_total = montar_fragmentos(filtro.model_copy(update={"cursor": None}))
+    expr = EXPR_MODULOS_FISCAIS
+    sql_contagem = (
+        "SELECT count(*) AS n, coalesce(sum(i.area_ha), 0) AS area, "
+        f"sum(CASE WHEN {expr} <= 4 THEN 1 ELSE 0 END) AS ate_4, "
+        f"sum(CASE WHEN {expr} > 4 AND {expr} <= 15 THEN 1 ELSE 0 END) AS de_4_a_15, "
+        f"sum(CASE WHEN {expr} > 15 THEN 1 ELSE 0 END) AS acima_15, "
+        f"sum(CASE WHEN {expr} IS NULL THEN 1 ELSE 0 END) AS nao_info "
+        f"{frag_total.from_where}"
+    )
+    n_total, area, ate_4, de_4_a_15, acima_15, nao_info = con.execute(
+        sql_contagem, list(frag_total.parametros_filtro)
+    ).fetchone()
+
+    cur = con.execute(frag_pagina.texto_sql, frag_pagina.parametros)
+    colunas = [d[0] for d in cur.description]
+    linhas = [
+        {col: _valor(val) for col, val in zip(colunas, row, strict=True)}
+        for row in cur.fetchall()
+    ]
+    proximo = None
+    if len(linhas) == filtro.limite and "cod_imovel" in colunas and linhas:
+        proximo = linhas[-1]["cod_imovel"]
+
+    ms = int((time.perf_counter() - inicio) * 1000)
+    return {
+        "filtro_normalizado": filtro.model_dump(mode="json"),
+        "consulta_explicada": explicada,
+        "n_resultados": int(n_total),
+        "area_declarada_ha": round(float(area or 0), 2),
+        "area_declarada_rotulo": "soma das áreas declaradas",
+        "perfil_modulos_fiscais": {
+            "ate_4": int(ate_4 or 0),
+            "de_4_a_15": int(de_4_a_15 or 0),
+            "acima_de_15": int(acima_15 or 0),
+            "nao_informado": int(nao_info or 0),
+        },
+        "linhas": linhas,
+        "proximo_cursor": proximo,
+        "fontes": _fontes(con),
+        "avisos": _avisos(con, filtro),
+        "ms": ms,
+    }
+
+
+def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
+    """Resumo de um município: WFS, Temas, sobreposição, APP e contexto 2026."""
+    inicio = time.perf_counter()
+    wfs = con.execute(
+        "SELECT count(*) FROM imovel WHERE cod_municipio_ibge = ?", [cod_ibge]
+    ).fetchone()[0]
+    temas = con.execute(
+        "SELECT count(DISTINCT t.registro_car) FROM imovel_temas t "
+        "JOIN imovel i ON i.cod_imovel = t.registro_car "
+        "WHERE i.cod_municipio_ibge = ?",
+        [cod_ibge],
+    ).fetchone()[0]
+    sobrep: dict[str, int] = {}
+    if _tabela_existe(con, "sobreposicao"):
+        for origem, n in con.execute(
+            "SELECT s.origem, count(DISTINCT s.registro_car) FROM sobreposicao s "
+            "JOIN imovel i ON i.cod_imovel = s.registro_car "
+            "WHERE i.cod_municipio_ibge = ? AND s.origem <> '' GROUP BY s.origem",
+            [cod_ibge],
+        ).fetchall():
+            sobrep[str(origem)] = int(n)
+    app_n = 0
+    if _tabela_existe(con, "app_recompor"):
+        app_n = con.execute(
+            "SELECT count(DISTINCT a.cod_imovel) FROM app_recompor a "
+            "JOIN imovel i ON i.cod_imovel = a.cod_imovel "
+            "WHERE i.cod_municipio_ibge = ?",
+            [cod_ibge],
+        ).fetchone()[0]
+
+    grupos_contexto = {
+        "aguardando_regularizacao": "analisado_aguardando_regularizacao",
+        "com_pendencias": "analisado_com_pendencias",
+        "em_conformidade": "analisado_em_conformidade",
+        "em_regularizacao": "em_regularizacao",
+    }
+    contexto: dict[str, int] = {}
+    for chave, grupo in grupos_contexto.items():
+        rotulos = list(GRUPO_PARA_TEMAS[grupo])
+        placeholders = ", ".join("?" for _ in rotulos)
+        n = con.execute(
+            "SELECT count(DISTINCT t.registro_car) FROM imovel_temas t "
+            "JOIN imovel i ON i.cod_imovel = t.registro_car "
+            "WHERE i.cod_municipio_ibge = ? "
+            f"AND t.condicao_cadastro_normalizada IN ({placeholders}) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) >= CAST('2026-01-01' AS DATE) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) <= CAST('2026-12-31' AS DATE)",
+            [cod_ibge, *rotulos],
+        ).fetchone()[0]
+        contexto[chave] = int(n)
+    contexto["total"] = sum(contexto.values())
+
+    resultado: dict[str, Any] = {
+        "cod_municipio_ibge": cod_ibge,
+        "wfs_imoveis": int(wfs),
+        "temas_codigos": int(temas),
+        "sobreposicao_origem": sobrep,
+        "tem_app_a_recompor": int(app_n),
+        "contexto_2026": contexto,
+        "fontes": _fontes(con),
+        "avisos": [AVISO_NAO_PARECER],
+        "ms": int((time.perf_counter() - inicio) * 1000),
+    }
+
+    cobertura = _cobertura_mapbiomas(con)
+    if cod_ibge in set(cobertura.get("municipios", [])):
+        # Totais públicos do resumo: só a FONTE DO MUNICÍPIO. Alertas que
+        # só existem no ficheiro de referência (ex.: 1039437) nunca entram
+        # aqui; a união 81 é o acervo da R13 por imóvel, não total público.
+        total_municipio = 0
+        cruzados, imoveis_com = 0, 0
+        if _tabela_existe(con, "alerta_mapbiomas_municipio"):
+            total_municipio = con.execute(
+                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+            ).fetchone()[0]
+            cruzados, imoveis_com = con.execute(
+                "SELECT count(DISTINCT ami.alert_code), "
+                "count(DISTINCT ami.cod_imovel) "
+                "FROM alerta_mapbiomas_imovel ami "
+                "JOIN alerta_mapbiomas_municipio amm "
+                "ON amm.alert_code = ami.alert_code "
+                "JOIN imovel i ON i.cod_imovel = ami.cod_imovel "
+                "WHERE i.cod_municipio_ibge = ?",
+                [cod_ibge],
+            ).fetchone()
+        data_br = _fmt_data(cobertura.get("data_acesso"))
+        resultado["mapbiomas"] = {
+            "alertas_municipio_total": int(total_municipio),
+            "alertas_cruzados_imoveis": int(cruzados),
+            "imoveis_com_alerta": int(imoveis_com),
+            "citacao": f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}",
+        }
+        resultado["avisos"].append(
+            f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}"
+        )
+    return resultado
