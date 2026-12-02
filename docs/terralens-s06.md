@@ -34,10 +34,10 @@ que o expõe, sobre os snapshots reais do repositório:
   cobertura), não está escrito à mão.
 
 Fora de âmbito (não entregue): tela `/terralens`, `POST /v1/perguntar`,
-tradutor de linguagem natural e as 30 perguntas de avaliação. A parte de
-linguagem natural depende da decisão W5 (modelo e teto de gasto),
-pendente: nada de IA foi escrito. Também fora: CORS (nenhuma origem foi
-decidida), rate-limit (sem política definida) e deploy.
+tradutor de linguagem natural e as 30 perguntas de avaliação. A decisão
+W5 foi tomada em 02/12/2026 (ver "Decisão W5" abaixo); a IA ainda não
+foi construída. Também fora: CORS (nenhuma origem foi decidida),
+rate-limit (sem política definida) e deploy.
 
 ## Decisões registadas
 
@@ -62,6 +62,19 @@ decidida), rate-limit (sem política definida) e deploy.
   campos da lista fechada sem geometria.
 - **`formato` (json/csv) fora do `Filtro`.** Pertence à camada HTTP e
   entra junto com a exportação CSV.
+- **Decisão W5 — modelo de linguagem (02/12/2026).** A IA só traduz a
+  pergunta em português para o `Filtro` fechado; nunca toca nos dados,
+  nunca escreve SQL e a pergunta nunca é registada (só o filtro
+  traduzido, que a resposta já expõe como `filtro_normalizado`). Para
+  testes e demonstração: **Ollama local** com modelo aberto (Qwen2.5
+  Instruct 14B/7B) — custo zero, sem conta, sem internet. Como
+  alternativa **medida**, o Grok 4.3 (API paga, ~US$5 de crédito único)
+  corre apenas sobre as 30 perguntas de avaliação, para comparar
+  acertos com o modelo local; a API da xAI não tem tier gratuito
+  (confirmado na documentação oficial em 02/12/2026). A camada de
+  tradução é trocável (um adaptador por fornecedor): Maritaca AI fica
+  como evolução pós-demonstração na proposta (fornecedor brasileiro),
+  sem dependência na demo.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar
@@ -134,7 +147,9 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
    `GET /v1/municipios/{ibge}/resumo`, CSV com colunas de proveniência
    e `aviso` e proteção contra fórmula, OpenAPI~~ — entregue na etapa 3
    (`services/api`, 16 testes HTTP contra os snapshots reais).
-2. Depois, a Parte 2 (pergunta em português), que espera a decisão W5.
+2. A Parte 2 (pergunta em português): decisão W5 tomada (abaixo);
+   falta construir o `POST /v1/perguntar` e as 30 perguntas de
+   avaliação (história desenhada no fim deste documento).
 3. A coluna `alertas_mapbiomas_validados` da triagem é da S07; a função
    de contagem desta rodada (`contar_alertas_validados`) é a que ela vai
    chamar. A triagem não foi construída agora.
@@ -155,3 +170,51 @@ credenciais de utilizador, ou usar "Run workflow" quando o push for por
 token. As actions foram atualizadas para `actions/checkout@v7` e
 `actions/setup-python@v7` (Node 24) e o CI passou a instalar, verificar
 com ruff, testar e auditar (`pip-audit`) também a API.
+
+## História pronta a construir — `POST /v1/perguntar`
+
+**Objetivo.** Receber uma pergunta em português e devolver o mesmo
+resultado de `POST /v1/consultas`, com o filtro traduzido visível
+(`filtro_normalizado`/`consulta_explicada`) para o utilizador
+confirmar. É o pilar "consulta em linguagem natural" do Desafio 03.
+
+**Âmbito.**
+- Endpoint `POST /v1/perguntar` em `services/api`, com corpo
+  `{"pergunta": "...", "formato": "json"|"csv"}` (formato continua na
+  camada HTTP).
+- Camada de tradução trocável em `services/api` (fora do `Filtro` e
+  fora do motor): adaptador **Ollama** por defeito (modelo aberto
+  local, configurável por variável de ambiente) e adaptador **Grok**
+  (xAI, só para medição). O prompt é construído a partir do esquema
+  fechado do `Filtro`; a saída do modelo é validada pelo próprio
+  `Filtro` (Pydantic strict) antes de qualquer execução.
+- Ficheiro de avaliação versionado com **30 perguntas** e o filtro
+  esperado de cada uma, derivado dos números de referência aprovados
+  (94 imóveis, 11 com alerta desde 2024, perfil 89-3-2, etc.), mais um
+  script de medição que corre as 30 contra Ollama e Grok e produz a
+  tabela de acertos (filtro exato / divergente / inválido).
+
+**Fora de âmbito.** Tela, conversa multi-turno, streaming, cache de
+perguntas, registar perguntas (proibido: só o filtro traduzido circula).
+
+**Critérios de aceitação (testáveis, sem rede nos testes).**
+1. Com um tradutor falso determinístico, `POST /v1/perguntar` devolve
+   200 e exatamente o resultado de `POST /v1/consultas` com o filtro
+   equivalente.
+2. Tradução com campo desconhecido ou valor inválido → 422 com
+   detalhe em PT-BR e o motor **não** executa (prova: banco intacto /
+   espião de execução).
+3. Ollama indisponível → 503 com mensagem em PT-BR ("tradutor
+   indisponível"), sem exceção não tratada; `GET /v1/imoveis` e
+   `POST /v1/consultas` continuam a funcionar.
+4. Nenhum teste acede à rede nem a modelo real: tradutor falso injetado
+   como nos testes atuais da API; a medição Ollama × Grok é manual,
+   pelo script, fora da suíte.
+5. O texto da pergunta não é escrito em log nem persistido (teste
+   verifica ausência nos registos capturados).
+6. Mutação obrigatória: validar com um modelo permissivo
+   (`extra="allow"`) tem de fazer o critério 2 falhar.
+
+**Nota de produto.** A demonstração corre 100% local (Ollama + motor +
+snapshots). O Grok só entra na medição das 30 perguntas (~US$5, uma
+vez); a decisão final de modelo é tomada com essa tabela, não antes.
