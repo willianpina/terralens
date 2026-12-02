@@ -525,3 +525,21 @@ def test_mapbiomas_gitignore_protege_sem_esconder_snapshot() -> None:
     assert not ignorado(
         "data/snapshots/2999-01-01/mapbiomas_alerta_imoveis_referencia.json"
     )
+
+
+def test_codigos_referencia_le_csv_com_bom(tmp_path: Path) -> None:
+    """O triagem-publica.csv real tem BOM; os códigos não podem sumir."""
+    a = "MT-5107925-B42AC82FA038429784D951181704FC1A"
+    b = "MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D"
+    csv_bom = tmp_path / "triagem-publica.csv"
+    csv_bom.write_bytes(
+        ("\ufeffregistro_car;fonte\n" + f"{a};x\n{b};y\n{a};z\n").encode("utf-8")
+    )
+    assert baixar.codigos_referencia(csv_bom) == [a, b, baixar.CODIGO_CAMPO_DF]
+
+
+def test_codigos_referencia_para_sem_coluna(tmp_path: Path) -> None:
+    csv_ruim = tmp_path / "triagem-publica.csv"
+    csv_ruim.write_text("outra_coluna;fonte\nx;y\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        baixar.codigos_referencia(csv_ruim)

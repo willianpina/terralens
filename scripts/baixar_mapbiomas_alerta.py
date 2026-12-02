@@ -39,8 +39,13 @@ CITACAO_MODELO = (
 def codigos_referencia(triagem: Path) -> list[str]:
     """7 códigos de triagem-publica.csv + imóvel de campo DF, sem duplicar."""
     codigos: list[str] = []
-    with triagem.open(encoding="utf-8", newline="") as fh:
-        for linha in csv.DictReader(fh, delimiter=";"):
+    # utf-8-sig: o triagem-publica.csv real começa com BOM; sem isso a coluna
+    # vira "\ufeffregistro_car" e os 7 códigos somem sem aviso.
+    with triagem.open(encoding="utf-8-sig", newline="") as fh:
+        leitor = csv.DictReader(fh, delimiter=";")
+        if "registro_car" not in (leitor.fieldnames or []):
+            raise SystemExit(f"{triagem}: coluna registro_car ausente")
+        for linha in leitor:
             codigo = (linha.get("registro_car") or "").strip()
             if CAR_RE.fullmatch(codigo) and codigo not in codigos:
                 codigos.append(codigo)
