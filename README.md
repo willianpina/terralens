@@ -27,6 +27,12 @@ Lint e testes (na raiz):
 No Windows sem GNU make, use `bash scripts/make.sh test` (Git Bash).
 Alvos: `snapshot-verificar`, `ingest`, `textos`, `test`, `lint`.
 
+O motor de consulta da Terralens é `carcore.consulta` (`Filtro` fechado,
+`montar_consulta` e `consultar`/`resumo_municipio` sobre o DuckDB, sem
+HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
+`--mapbiomas <pasta>` (ou `MAPBIOMAS_ID=2026-12-02` no `make.sh`/
+`Makefile`), sem rede. Ver `docs/terralens-s06.md`.
+
 ## Licença
 
 Apache License 2.0. Ver [LICENSE](LICENSE).
