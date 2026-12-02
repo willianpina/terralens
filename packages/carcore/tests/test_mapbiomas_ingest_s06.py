@@ -75,11 +75,12 @@ def test_mapbiomas_total_municipio_e_desde_corte(con_mapbiomas) -> None:
     # lá (cruza BAFA0A74 e um CAR de outro município); por isso a tabela
     # tem 81 linhas, não 80. Diff registado em docs/terralens-s06.md.
     assert stats["alertas"] == 81
-    n_desde = con.execute(
-        "SELECT count(*) FROM alerta_mapbiomas WHERE detected_at >= CAST(? AS DATE)",
-        [CORTE],
-    ).fetchone()[0]
-    assert n_desde == 10
+    # Origem persistida: os 80 códigos do ficheiro do município.
+    assert (
+        con.execute("SELECT count(*) FROM alerta_mapbiomas_municipio").fetchone()[0]
+        == 80
+    )
+    # O 10 vem de stats (fonte do município), nunca de COUNT na união.
 
 
 def test_mapbiomas_conferencia_cruzada_8_imoveis(con_mapbiomas) -> None:
@@ -179,6 +180,43 @@ def test_mapbiomas_so_publicados_copia_temporaria(tmp_path: Path) -> None:
             == 0
         )
         assert stats["alertas_municipio"] == 79
+    finally:
+        con.close()
+
+
+def test_mapbiomas_desde_corte_so_fonte_municipio_copia(tmp_path: Path) -> None:
+    """Correção 2, item 1: o 10 é do município, não da união.
+
+    Cópia temporária fora do repo: no ficheiro de referência, o alerta
+    1039437 (só existe lá) passa a ter detectedAt em 2024. A contagem da
+    fonte do município tem de continuar 80/10; um COUNT na tabela da
+    união daria 11 — é esse o erro que esta correção fecha.
+    """
+    copia = tmp_path / "2026-12-02"
+    shutil.copytree(SNAP, copia)
+    alvo = copia / "mapbiomas_alerta_imoveis_referencia.json"
+    refs = json.loads(alvo.read_bytes().decode("utf-8"))
+    achou = False
+    for imovel_ref in refs:
+        for alerta in imovel_ref.get("alerts") or []:
+            if alerta["alertCode"] == 1039437:
+                alerta["detectedAt"] = "2024-06-01"
+                achou = True
+    assert achou
+    alvo.write_bytes(json.dumps(refs, ensure_ascii=False).encode("utf-8"))
+
+    con = duckdb.connect(":memory:")
+    try:
+        stats = carregar_mapbiomas(con, copia)
+        assert stats["alertas_municipio"] == 80
+        assert stats["alertas_desde_corte"] == 10
+        assert stats["alertas"] == 81
+        uniao_desde = con.execute(
+            "SELECT count(*) FROM alerta_mapbiomas "
+            "WHERE detected_at >= CAST(? AS DATE)",
+            [CORTE],
+        ).fetchone()[0]
+        assert uniao_desde == 11
     finally:
         con.close()
 

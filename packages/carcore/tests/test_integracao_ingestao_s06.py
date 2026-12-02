@@ -55,6 +55,7 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
         for tabela in (
             "alerta_mapbiomas",
             "alerta_mapbiomas_imovel",
+            "alerta_mapbiomas_municipio",
             "mapbiomas_cobertura",
             "app_recompor",
         ):
@@ -71,13 +72,22 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
         )
         assert len(municipio) == 80
         assert manifest["alertas_total_publicados"] == 80
+        assert manifest["alertas_desde_corte_r7"] == 10
         assert (
             con.execute("SELECT count(*) FROM alerta_mapbiomas").fetchone()[0] == 81
         )
+        # 80 e 10 pela fonte do município (origem persistida), não pela união.
         assert (
             con.execute(
-                "SELECT count(*) FROM alerta_mapbiomas "
-                "WHERE detected_at >= CAST('2024-01-01' AS DATE)"
+                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+            ).fetchone()[0]
+            == 80
+        )
+        assert (
+            con.execute(
+                "SELECT count(*) FROM alerta_mapbiomas_municipio amm "
+                "JOIN alerta_mapbiomas am ON am.alert_code = amm.alert_code "
+                "WHERE am.detected_at >= CAST('2024-01-01' AS DATE)"
             ).fetchone()[0]
             == 10
         )
@@ -116,5 +126,8 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
         assert resumo["sobreposicao_origem"]["ÁREAS EMBARGADAS SOBREPOSIÇÃO"] == 3
         assert resumo["tem_app_a_recompor"] == 369
         assert resumo["contexto_2026"]["total"] == 525
+        # Resumo MapBiomas: 80 da fonte do município; 69 município ∩ WFS.
+        assert resumo["mapbiomas"]["alertas_municipio_total"] == 80
+        assert resumo["mapbiomas"]["alertas_cruzados_imoveis"] == 69
     finally:
         con.close()

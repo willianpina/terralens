@@ -277,27 +277,41 @@ def test_app_fora_da_cobertura_aviso(con_exec) -> None:
     assert not any(
         "APP a recompor não foi consultada" in a for a in dentro["avisos"]
     )
+    assert not any("só foi consultada" in a for a in dentro["avisos"])
+
+    # Correção 2, item 3: sem município no filtro, o aviso também sai,
+    # citando a cobertura (5107925), para False e para True.
+    for valor in (False, True):
+        sem_municipio = consultar(con_exec, Filtro(tem_app_a_recompor=valor))
+        assert any(
+            "só foi consultada" in a and "5107925" in a
+            for a in sem_municipio["avisos"]
+        ), (valor, sem_municipio["avisos"])
 
 
-def test_resumo_mapbiomas_unicos(con_exec) -> None:
+def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
+    """Correção 2, item 2: resumo publica 80 (fonte) e 69 (município ∩ WFS).
+
+    Esperado em Python puro, só do ficheiro do município e do WFS de
+    18/11 — o alerta 1039437, que só existe no ficheiro de referência,
+    não entra em nenhum total público do resumo.
+    """
     resumo = resumo_municipio(con_exec, "5107925")
-    # Contagem por alertCode único sobre a união dos imóveis do município.
-    esperado_alertas: set[int] = set()
     wfs = json.loads((SNAP18 / "sorriso_imoveis.geojson").read_bytes().decode("utf-8"))
     wfs_codes = {f["properties"]["cod_imovel"] for f in wfs["features"]}
-    alertas: dict[int, dict] = {}
+    esperado_alertas: set[int] = set()
+    esperado_imoveis: set[str] = set()
     for a in json.loads(
         (SNAP_MB / "mapbiomas_alerta_municipio_5107925.json").read_bytes().decode("utf-8")
     ):
-        alertas[a["alertCode"]] = a
-    for imovel in json.loads(
-        (SNAP_MB / "mapbiomas_alerta_imoveis_referencia.json").read_bytes().decode("utf-8")
-    ):
-        for a in imovel.get("alerts") or []:
-            alertas.setdefault(a["alertCode"], a)
-    for a in alertas.values():
         for c in a.get("crossedRuralProperties") or []:
             if c["code"] in wfs_codes:
                 esperado_alertas.add(a["alertCode"])
-    assert resumo["mapbiomas"]["alertas_unicos"] == len(esperado_alertas)
+                esperado_imoveis.add(c["code"])
+    assert 1039437 not in esperado_alertas
+    assert len(esperado_alertas) == 69
+    assert resumo["mapbiomas"]["alertas_municipio_total"] == 80
+    assert resumo["mapbiomas"]["alertas_cruzados_imoveis"] == len(esperado_alertas)
+    assert resumo["mapbiomas"]["imoveis_com_alerta"] == len(esperado_imoveis) == 63
+    assert "alertas_unicos" not in resumo["mapbiomas"]
     assert "MapBiomas Alerta, CC BY 4.0" in resumo["mapbiomas"]["citacao"]

@@ -72,6 +72,20 @@ o número aprovado de referência — só bate com a união. Os testes
 `test_mapbiomas_conferencia_municipio_sozinho_diff_bafa` provam os três
 números (80 da fonte do município, 81 da união, 8 só pelo município).
 
+Correção 2 (parecer do Arquiteto): os totais públicos contam **sempre na
+fonte do município**, nunca na união. `stats["alertas_desde_corte"]` é
+contado alerta a alerta do ficheiro do município (10), e a origem de
+cada `alertCode` fica persistida em `alerta_mapbiomas_municipio`
+(«está no ficheiro do município»). O resumo do município publica dois
+números rotulados: `alertas_municipio_total` = 80 (fonte do município /
+manifest) e `alertas_cruzados_imoveis` = 69 (alertas do ficheiro do
+município que cruzam pelo menos um imóvel do WFS de 18/11; 11 alertas
+do município não cruzam nenhum CAR desse WFS, fato registado). O alerta
+1039437, que só existe no ficheiro de referência, **não entra em nenhum
+total público do resumo** — ele só vive no acervo da união (81) que
+alimenta a R13 por imóvel (BAFA0A74 9/1, pelo alerta 1593503 desde o
+corte; 15CB2D5A 3/0).
+
 Dos códigos cruzados pelos alertas (desde 2019-01-01), 28 não existem no
 WFS de 18/11; com `detectedAt` desde 2024-01-01, o filtro em Sorriso
 devolve 11 imóveis do WFS. Isto é um fato do cruzamento das duas datas

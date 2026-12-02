@@ -119,18 +119,28 @@ def _avisos(con: Any, filtro: Filtro) -> list[str]:
         avisos.append(AVISO_DATA_CONDICAO)
     if filtro.tem_app_a_recompor is not None:
         cobertos = _cobertura_app_recompor(con)
-        fora = [
-            c for c in (filtro.cod_municipio_ibge or []) if c not in set(cobertos)
-        ]
-        if fora:
+        cobertura_txt = ", ".join(cobertos) if cobertos else "nenhuma"
+        pedidos = filtro.cod_municipio_ibge or []
+        if not pedidos:
+            # Sem município no filtro, o recorte não está contido na
+            # cobertura: não pode parecer cobertura nacional.
             avisos.append(
-                "APP a recompor não foi consultada para o(s) município(s) "
-                + ", ".join(fora)
-                + " (a cobertura carregada é só: "
-                + (", ".join(cobertos) if cobertos else "nenhuma")
-                + "); a ausência de APP a recompor nesses municípios não é "
-                "certeza de que não exista APP a recompor"
+                "APP a recompor só foi consultada para o(s) município(s) "
+                f"coberto(s): {cobertura_txt}; fora deles o dado não foi "
+                "consultado, e a ausência de APP a recompor não é certeza "
+                "de que não exista APP a recompor"
             )
+        else:
+            fora = [c for c in pedidos if c not in set(cobertos)]
+            if fora:
+                avisos.append(
+                    "APP a recompor não foi consultada para o(s) município(s) "
+                    + ", ".join(fora)
+                    + " (a cobertura carregada é só: "
+                    + cobertura_txt
+                    + "); a ausência de APP a recompor nesses municípios não é "
+                    "certeza de que não exista APP a recompor"
+                )
     if filtro.tem_alerta_mapbiomas_desde is not None:
         cobertura = _cobertura_mapbiomas(con)
         data_br = _fmt_data(cobertura.get("data_acesso"))
@@ -283,16 +293,29 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
 
     cobertura = _cobertura_mapbiomas(con)
     if cod_ibge in set(cobertura.get("municipios", [])):
-        alertas_unicos, imoveis_com = con.execute(
-            "SELECT count(DISTINCT ami.alert_code), count(DISTINCT ami.cod_imovel) "
-            "FROM alerta_mapbiomas_imovel ami "
-            "JOIN imovel i ON i.cod_imovel = ami.cod_imovel "
-            "WHERE i.cod_municipio_ibge = ?",
-            [cod_ibge],
-        ).fetchone()
+        # Totais públicos do resumo: só a FONTE DO MUNICÍPIO. Alertas que
+        # só existem no ficheiro de referência (ex.: 1039437) nunca entram
+        # aqui; a união 81 é o acervo da R13 por imóvel, não total público.
+        total_municipio = 0
+        cruzados, imoveis_com = 0, 0
+        if _tabela_existe(con, "alerta_mapbiomas_municipio"):
+            total_municipio = con.execute(
+                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+            ).fetchone()[0]
+            cruzados, imoveis_com = con.execute(
+                "SELECT count(DISTINCT ami.alert_code), "
+                "count(DISTINCT ami.cod_imovel) "
+                "FROM alerta_mapbiomas_imovel ami "
+                "JOIN alerta_mapbiomas_municipio amm "
+                "ON amm.alert_code = ami.alert_code "
+                "JOIN imovel i ON i.cod_imovel = ami.cod_imovel "
+                "WHERE i.cod_municipio_ibge = ?",
+                [cod_ibge],
+            ).fetchone()
         data_br = _fmt_data(cobertura.get("data_acesso"))
         resultado["mapbiomas"] = {
-            "alertas_unicos": int(alertas_unicos),
+            "alertas_municipio_total": int(total_municipio),
+            "alertas_cruzados_imoveis": int(cruzados),
             "imoveis_com_alerta": int(imoveis_com),
             "citacao": f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}",
         }

@@ -180,6 +180,14 @@ CREATE TABLE IF NOT EXISTS alerta_mapbiomas_imovel (
   PRIMARY KEY (cod_imovel, alert_code)
 );
 
+-- Origem «ficheiro do município»: alert_code que estão em
+-- mapbiomas_alerta_municipio_*.json (um alerta pode estar nos dois
+-- ficheiros; estar aqui é o que conta, não a ausência no de referência).
+CREATE TABLE IF NOT EXISTS alerta_mapbiomas_municipio (
+  alert_code BIGINT PRIMARY KEY,
+  snapshot_id VARCHAR NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
   cod_municipio_ibge VARCHAR,
   territory_id BIGINT,

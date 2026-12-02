@@ -24,6 +24,7 @@ SNAP_MB = ROOT / "data" / "snapshots" / "2026-12-02"
 TABELAS = (
     "alerta_mapbiomas",
     "alerta_mapbiomas_imovel",
+    "alerta_mapbiomas_municipio",
     "mapbiomas_cobertura",
     "app_recompor",
 )

@@ -105,6 +105,9 @@ CREATE TABLE IF NOT EXISTS alerta_mapbiomas_imovel (
   alert_area_in_car_ha DOUBLE, snapshot_id VARCHAR NOT NULL,
   PRIMARY KEY (cod_imovel, alert_code)
 );
+CREATE TABLE IF NOT EXISTS alerta_mapbiomas_municipio (
+  alert_code BIGINT PRIMARY KEY, snapshot_id VARCHAR NOT NULL
+);
 CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
   cod_municipio_ibge VARCHAR, territory_id BIGINT, cod_imovel VARCHAR,
   resposta_api VARCHAR, snapshot_id VARCHAR NOT NULL, data_acesso VARCHAR
@@ -136,12 +139,22 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
         raise FileNotFoundError(f"JSON do município MapBiomas ausente em {snap_dir}")
     descartados = 0
     alertas_municipio = 0
+    alertas_desde_corte_municipio = 0
+    codigos_municipio: set[int] = set()
+    corte_iso = DATA_CORTE_DETER_PADRAO.isoformat()
 
-    def _gravar(alerta: dict[str, Any]) -> bool:
+    def _gravar(alerta: dict[str, Any], *, do_municipio: bool = False) -> bool:
         nonlocal descartados
         if alerta.get("statusName") != "published":
             return False
         codigo_alerta = int(alerta["alertCode"])
+        if do_municipio:
+            # Origem fechada: «está no ficheiro do município».
+            con.execute(
+                "INSERT OR IGNORE INTO alerta_mapbiomas_municipio "
+                "(alert_code, snapshot_id) VALUES (?, ?)",
+                [codigo_alerta, snapshot_id],
+            )
         con.execute(
             "INSERT OR REPLACE INTO alerta_mapbiomas (alert_code, detected_at, published_at, status_at, area_ha, sources, status_name, deforestation_classes, republished, datum, snapshot_id) VALUES "
             "(?, CAST(? AS DATE), CAST(? AS DATE), CAST(? AS DATE), ?, ?, ?, ?, ?, ?, ?)",
@@ -172,8 +185,13 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
 
     for path in municipio_files:
         for alerta in _ler_json_utf8(path):
-            if _gravar(alerta):
+            if _gravar(alerta, do_municipio=True):
                 alertas_municipio += 1
+                codigo = int(alerta["alertCode"])
+                if codigo not in codigos_municipio:
+                    codigos_municipio.add(codigo)
+                    if str(alerta.get("detectedAt") or "")[:10] >= corte_iso:
+                        alertas_desde_corte_municipio += 1
     for path in referencia_files:
         for imovel_ref in _ler_json_utf8(path):
             for alerta in imovel_ref.get("alerts") or []:
@@ -200,10 +218,11 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
     total = con.execute(
         "SELECT count(*) FROM alerta_mapbiomas WHERE snapshot_id = ?", [snapshot_id]
     ).fetchone()[0]
-    desde = con.execute(
-        "SELECT count(*) FROM alerta_mapbiomas WHERE snapshot_id = ? AND detected_at >= ?",
-        [snapshot_id, DATA_CORTE_DETER_PADRAO],
-    ).fetchone()[0]
+    # O 10 desde o corte é da FONTE DO MUNICÍPIO (contado acima, alerta a
+    # alerta do ficheiro do município), nunca um COUNT sobre a tabela da
+    # união: a união inclui alertas que só existem no ficheiro de
+    # referência e mudaria o número se as datas deles mudassem.
+    desde = alertas_desde_corte_municipio
     pares = con.execute(
         "SELECT count(*) FROM alerta_mapbiomas_imovel WHERE snapshot_id = ?", [snapshot_id]
     ).fetchone()[0]
