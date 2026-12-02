@@ -18,9 +18,12 @@ import re
 from datetime import date
 from typing import Any, Literal
 
+from pathlib import Path
+
 import duckdb
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from carcore.consulta.executar import _fontes, consultar, resumo_municipio
@@ -217,6 +220,14 @@ def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> Fast
     )
     app.state.con = con
     app.state.tradutor = tradutor if tradutor is not None else criar_tradutor()
+
+    # A tela é servida pela própria API (mesma origem; sem CORS): os
+    # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
+    _estatico = Path(__file__).parent / "static"
+    if _estatico.is_dir():
+        app.mount(
+            "/terralens", StaticFiles(directory=_estatico, html=True), name="terralens"
+        )
 
     @app.get("/v1/imoveis")
     def listar_imoveis(request: Request) -> Response:

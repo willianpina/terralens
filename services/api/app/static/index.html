@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terralens · Painel municipal</title>
+<style>
+  :root{
+    --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
+    --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
+    --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
+    --chip:#16222d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+    font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:10px 20px;
+    border-bottom:1px solid var(--linha);background:var(--painel2)}
+  .logo{font-weight:700;letter-spacing:.14em}
+  .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
+  .trilha{color:var(--fraco);font-size:12.5px}
+  .trilha b{color:var(--suave);font-weight:600}
+  header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
+    font-size:12px;color:var(--suave);background:var(--chip)}
+  .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--verde);margin-right:6px}
+  main{padding:18px 20px 8px;max-width:1560px;margin:0 auto}
+  .aviso{border:1px solid var(--linha);border-left:3px solid var(--ambar);
+    background:var(--painel);padding:8px 12px;border-radius:6px;color:var(--suave);
+    font-size:12.5px;margin-bottom:14px}
+  h1{font-size:20px;margin:2px 0 2px}
+  .sub{color:var(--fraco);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:12px 14px}
+  .kpi .rot{color:var(--fraco);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .kpi .val{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .nota{color:var(--suave);font-size:12px;margin-top:2px}
+  .grade{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+  .cartao{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:14px}
+  .cartao h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--suave);margin:0 0 12px;font-weight:600}
+  .barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}
+  .barra .nome{color:var(--texto);font-size:12.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .barra .num{font-variant-numeric:tabular-nums;color:var(--suave);font-size:12.5px}
+  .barra .trilho{grid-column:1/3;height:5px;background:#16222d;border-radius:3px}
+  .barra .enche{height:5px;border-radius:3px;background:var(--azul)}
+  .barra.pend .enche{background:var(--ambar)} .barra.conf .enche{background:var(--verde)}
+  .barra.canc .enche{background:var(--vermelho)}
+  svg{width:100%;height:auto;display:block}
+  .legenda{display:flex;gap:16px;color:var(--suave);font-size:12px;margin-top:8px}
+  .legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .mb .linha{display:flex;gap:12px}
+  .mb .n{flex:1;text-align:left}
+  .mb .n .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+  .mb .n .r{color:var(--fraco);font-size:11.5px}
+  .citacao{color:var(--suave);font-size:12px;margin-top:10px}
+  .mapa{color:var(--fraco);border:1px dashed var(--linha);border-radius:6px;
+    padding:26px 16px;text-align:center;font-size:13px}
+  footer{max-width:1560px;margin:0 auto;padding:10px 20px 22px;color:var(--fraco);
+    font-size:12px;border-top:1px solid var(--linha)}
+  footer b{color:var(--suave);font-weight:600}
+  .erro{color:var(--vermelho)}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
+    .grade{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
+  <div class="trilha">InovaCAR / Desafio 3 / <b>Painel municipal</b></div>
+  <div class="dir">
+    <span class="pill"><span class="dot"></span>Dados públicos reais</span>
+    <span class="pill" id="pill-municipio">Município —</span>
+  </div>
+</header>
+<main>
+  <div class="sub">Observatório / Recorte municipal</div>
+  <h1 id="titulo">Painel municipal</h1>
+  <div class="aviso" id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="rot">Imóveis no WFS</div><div class="val" id="k-wfs">—</div><div class="nota">Perímetros no recorte (SICAR)</div></div>
+    <div class="kpi"><div class="rot">Códigos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Registos únicos por código CAR</div></div>
+    <div class="kpi"><div class="rot">APP a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com APP a recompor</div></div>
+    <div class="kpi"><div class="rot">Alertas MapBiomas</div><div class="val" id="k-mb">—</div><div class="nota">No município (fonte MapBiomas)</div></div>
+  </section>
+
+  <section class="grade">
+    <div class="cartao">
+      <h2>Condição dos perímetros (WFS)</h2>
+      <div id="distribuicao"></div>
+    </div>
+    <div class="cartao">
+      <h2>Sobreposições e contexto 2026</h2>
+      <div id="sobreposicao"></div>
+      <div id="contexto" style="margin-top:14px"></div>
+    </div>
+    <div class="cartao mb">
+      <h2>MapBiomas Alerta</h2>
+      <div class="linha">
+        <div class="n"><div class="v" id="mb-total">—</div><div class="r">alertas no município</div></div>
+        <div class="n"><div class="v" id="mb-cruz">—</div><div class="r">cruzam imóveis do WFS</div></div>
+        <div class="n"><div class="v" id="mb-imov">—</div><div class="r">imóveis com alerta</div></div>
+      </div>
+      <div class="citacao" id="mb-citacao"></div>
+      <div class="citacao" id="mb-aviso"></div>
+    </div>
+  </section>
+
+  <section class="cartao" style="margin-top:12px">
+    <h2>Última mudança de condição por mês · 2026</h2>
+    <svg id="serie" viewBox="0 0 720 190" role="img" aria-label="Série mensal de mudanças de condição em 2026"></svg>
+    <div class="legenda">
+      <span><i style="background:var(--azul)"></i>Todos</span>
+      <span><i style="background:var(--ambar)"></i>Com pendências</span>
+      <span id="serie-nota"></span>
+    </div>
+  </section>
+
+  <section class="cartao" style="margin-top:12px">
+    <h2>Mapa dos perímetros</h2>
+    <div class="mapa">Mapa com a geometria dos perímetros entra na fase seguinte (endpoint de geometria local do snapshot). Os números acima já são os reais da API.</div>
+  </section>
+</main>
+<footer id="fontes">Fontes: —</footer>
+
+<script>
+const fmt = new Intl.NumberFormat("pt-BR");
+const $ = (id) => document.getElementById(id);
+
+function barras(el, itens, maximo, classeFn) {
+  el.innerHTML = itens.map(([nome, n]) => `
+    <div class="barra ${classeFn ? classeFn(nome) : ""}">
+      <div class="nome" title="${nome}">${nome}</div>
+      <div class="num">${fmt.format(n)}</div>
+      <div class="trilho"><div class="enche" style="width:${maximo ? (100*n/maximo).toFixed(1) : 0}%"></div></div>
+    </div>`).join("");
+}
+
+function classeCondicao(nome) {
+  if (nome.includes("pendên") || nome.includes("notificação")) return "pend";
+  if (nome.includes("conformidade")) return "conf";
+  if (nome.includes("Cancelado")) return "canc";
+  return "";
+}
+
+function desenharSerie(serie) {
+  const max = Math.max(...serie.map(s => s.total), 1);
+  const L = 660, base = 160, topo = 12, bw = L/12;
+  let g = "";
+  serie.forEach((s, i) => {
+    const x = 30 + i*bw + 6, w = bw - 12;
+    const hT = (base-topo) * s.total / max, hP = (base-topo) * s.com_pendencias / max;
+    g += `<rect x="${x}" y="${base-hT}" width="${w}" height="${hT}" fill="#4da3ff" rx="2"/>`;
+    if (s.com_pendencias) g += `<rect x="${x}" y="${base-hP}" width="${w}" height="${hP}" fill="#e8a33d" rx="2"/>`;
+    g += `<text x="${x+w/2}" y="${base+16}" fill="#5f7484" font-size="10" text-anchor="middle">${["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"][s.mes-1]}</text>`;
+    if (s.total) g += `<text x="${x+w/2}" y="${base-hT-4}" fill="#8fa3b3" font-size="10" text-anchor="middle">${s.total}</text>`;
+  });
+  g += `<line x1="24" y1="${base}" x2="700" y2="${base}" stroke="#1d2a36"/>`;
+  $("serie").innerHTML = g;
+  const tot = serie.reduce((a,s)=>a+s.total,0), pend = serie.reduce((a,s)=>a+s.com_pendencias,0);
+  $("serie-nota").textContent = `Total 2026: ${fmt.format(tot)} · com pendências: ${fmt.format(pend)}`;
+}
+
+async function carregar() {
+  try {
+    const r = await fetch("/v1/municipios/5107925/resumo");
+    if (!r.ok) throw new Error("resumo " + r.status);
+    const d = await r.json();
+    $("pill-municipio").textContent = "Município " + d.cod_municipio_ibge;
+    $("titulo").textContent = "Painel municipal · " + d.cod_municipio_ibge;
+    $("k-wfs").textContent = fmt.format(d.wfs_imoveis);
+    $("k-temas").textContent = fmt.format(d.temas_codigos);
+    $("k-app").textContent = fmt.format(d.tem_app_a_recompor);
+    const dist = (d.condicao_distribuicao || []).map(x => [x.condicao, x.imoveis]);
+    barras($("distribuicao"), dist, Math.max(...dist.map(x=>x[1]), 1), classeCondicao);
+    const sob = Object.entries(d.sobreposicao_origem || {});
+    barras($("sobreposicao"), sob, Math.max(...sob.map(x=>x[1]), 1), null);
+    const ctx = d.contexto_2026 || {};
+    const ctxItens = [["Aguardando regularização", ctx.aguardando_regularizacao||0],
+      ["Com pendências", ctx.com_pendencias||0], ["Em conformidade", ctx.em_conformidade||0],
+      ["Em regularização", ctx.em_regularizacao||0]];
+    $("contexto").innerHTML = "<h2 style='margin-top:4px'>Contexto · mudou em 2026 (" + fmt.format(ctx.total||0) + ")</h2>";
+    const div = document.createElement("div");
+    barras(div, ctxItens, Math.max(...ctxItens.map(x=>x[1]), 1), null);
+    $("contexto").appendChild(div);
+    if (d.mapbiomas) {
+      $("k-mb").textContent = fmt.format(d.mapbiomas.alertas_municipio_total);
+      $("mb-total").textContent = fmt.format(d.mapbiomas.alertas_municipio_total);
+      $("mb-cruz").textContent = fmt.format(d.mapbiomas.alertas_cruzados_imoveis);
+      $("mb-imov").textContent = fmt.format(d.mapbiomas.imoveis_com_alerta);
+      $("mb-citacao").textContent = d.mapbiomas.citacao || "";
+    }
+    if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
+    desenharSerie(d.ultima_mudanca_mensal_2026 || []);
+    const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
+    $("fontes").innerHTML = "<b>Fontes:</b> " + (f || "não informado");
+  } catch (e) {
+    $("aviso").innerHTML = "<span class='erro'>Não consegui carregar o resumo do município.</span> " + e.message;
+  }
+}
+carregar();
+</script>
+</body>
+</html>
