@@ -21,10 +21,18 @@ from typing import Any, Literal
 import duckdb
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from carcore.consulta.executar import _fontes, consultar, resumo_municipio
 from carcore.consulta.filtros import Filtro
+
+from app.tradutor import (
+    TraducaoInvalida,
+    Tradutor,
+    TradutorIndisponivel,
+    criar_tradutor,
+    filtro_da_traducao,
+)
 
 # Caminho do .duckdb lido pela API (sem segredo; só um caminho local).
 ENV_DUCKDB = "TERRALENS_DUCKDB_PATH"
@@ -79,6 +87,13 @@ class ConsultaHTTP(Filtro):
 
     def como_filtro(self) -> Filtro:
         return Filtro(**self.model_dump(exclude={"formato"}))
+
+
+class PerguntaHTTP(BaseModel):
+    """Corpo do POST /v1/perguntar: a pergunta e o `formato` da camada HTTP."""
+
+    pergunta: str = Field(min_length=1, max_length=500)
+    formato: Literal["json", "csv"] = "json"
 
 
 def escapar_formula(valor: Any) -> str:
@@ -177,8 +192,12 @@ def _filtro_da_query(request: Request) -> tuple[Filtro, str]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def create_app(con: Any | None = None) -> FastAPI:
-    """Cria a app. Sem conexão injetada, lê ``TERRALENS_DUCKDB_PATH`` só-leitura."""
+def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> FastAPI:
+    """Cria a app. Sem conexão injetada, lê ``TERRALENS_DUCKDB_PATH`` só-leitura.
+
+    O tradutor (W5) é injetável para os testes correrem sem rede nem
+    modelo real; sem injeção, vem de `criar_tradutor()` (Ollama local).
+    """
     if con is None:
         caminho = os.environ.get(ENV_DUCKDB)
         if not caminho:
@@ -197,6 +216,7 @@ def create_app(con: Any | None = None) -> FastAPI:
         version="0.1.0",
     )
     app.state.con = con
+    app.state.tradutor = tradutor if tradutor is not None else criar_tradutor()
 
     @app.get("/v1/imoveis")
     def listar_imoveis(request: Request) -> Response:
@@ -218,6 +238,35 @@ def create_app(con: Any | None = None) -> FastAPI:
         ),
     ) -> Response:
         resultado = consultar(request.app.state.con, pedido.como_filtro())
+        return _resposta(resultado, pedido.formato)
+
+    @app.post("/v1/perguntar")
+    def perguntar(request: Request, pedido: PerguntaHTTP) -> Response:
+        # A pergunta nunca é registada: só o filtro traduzido circula, e
+        # ele só executa depois de validado pelo Filtro fechado do motor.
+        try:
+            bruto = request.app.state.tradutor.traduzir(pedido.pergunta)
+            filtro = filtro_da_traducao(bruto)
+        except TradutorIndisponivel as exc:
+            raise HTTPException(
+                status_code=503, detail=f"tradutor indisponível: {exc}"
+            ) from exc
+        except TraducaoInvalida as exc:
+            raise HTTPException(
+                status_code=422, detail=f"não consegui traduzir a pergunta: {exc}"
+            ) from exc
+        except ValidationError as exc:
+            campos = sorted(
+                {".".join(str(p) for p in erro["loc"]) for erro in exc.errors()}
+            )
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "não consegui traduzir a pergunta para um filtro válido "
+                    f"(campos: {', '.join(campos)})"
+                ),
+            ) from exc
+        resultado = consultar(request.app.state.con, filtro)
         return _resposta(resultado, pedido.formato)
 
     @app.get("/v1/municipios/{ibge}/resumo")

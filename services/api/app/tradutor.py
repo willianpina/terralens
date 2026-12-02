@@ -1,0 +1,218 @@
+"""Tradução português -> `Filtro` (decisão W5; camada HTTP, fora do motor).
+
+O modelo só propõe um dicionário; quem valida é o `Filtro` fechado do
+motor (`filtro_da_traducao`). A pergunta nunca é registada nem
+persistida: só o filtro traduzido circula, e a resposta já o expõe como
+``filtro_normalizado``.
+
+Fornecedores (um adaptador por fornecedor, trocável por ambiente):
+``OllamaTradutor`` (modelo aberto local; defeito, custo zero, sem rede
+externa) e ``GrokTradutor`` (xAI; só para a medição das 30 perguntas).
+Sem dependências novas: HTTP com ``urllib`` da biblioteca padrão.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.request
+from datetime import date
+from typing import Any, Protocol
+
+from pydantic import ValidationError
+
+from carcore.consulta.filtros import Filtro
+
+ENV_TRADUTOR = "TERRALENS_TRADUTOR"
+ENV_OLLAMA_URL = "TERRALENS_OLLAMA_URL"
+ENV_OLLAMA_MODELO = "TERRALENS_OLLAMA_MODELO"
+ENV_GROK_MODELO = "TERRALENS_GROK_MODELO"
+ENV_XAI_API_KEY = "XAI_API_KEY"
+ENV_TIMEOUT = "TERRALENS_TRADUTOR_TIMEOUT"
+
+OLLAMA_PADRAO_URL = "http://127.0.0.1:11434"
+OLLAMA_PADRAO_MODELO = "qwen2.5:14b"
+GROK_PADRAO_MODELO = "grok-4.3"
+GROK_URL = "https://api.x.ai/v1/chat/completions"
+
+# Campos de data do Filtro: o modelo devolve texto ISO; a conversão
+# texto -> date acontece nesta camada (o motor é strict).
+_CAMPOS_DATA = frozenset(
+    {
+        "condicao_alterada_de",
+        "condicao_alterada_ate",
+        "retificado_de",
+        "retificado_ate",
+        "inscrito_de",
+        "inscrito_ate",
+        "tem_alerta_mapbiomas_desde",
+    }
+)
+
+_INSTRUCOES = """Você traduz perguntas em português sobre imóveis rurais \
+(CAR) para um filtro JSON fechado. Responda APENAS com um objeto JSON, \
+sem texto antes ou depois.
+
+Regras:
+- Use somente os campos do esquema; nunca invente campos.
+- Omita os campos que a pergunta não pede.
+- Datas no formato AAAA-MM-DD. "desde 2024" vira "2024-01-01"; um ano \
+inteiro vira de "AAAA-01-01" até "AAAA-12-31".
+- cod_municipio_ibge é uma lista de códigos IBGE de 7 dígitos \
+(Sorriso-MT = "5107925").
+- "pendentes" = condicao_grupo "analisado_com_pendencias"; \
+"em conformidade" = "analisado_em_conformidade"; "aguardando \
+regularização" = "analisado_aguardando_regularizacao"; "em \
+regularização" = "em_regularizacao"; "aguardando análise" = \
+"aguardando_analise"; "em análise" = "em_analise"; "cancelados" = \
+"cancelado".
+- "com APP a recompor" = tem_app_a_recompor true.
+- "alerta MapBiomas desde AAAA" = tem_alerta_mapbiomas_desde \
+"AAAA-01-01".
+- Módulos fiscais e hectares são números (modulos_fiscais_min/max, \
+area_ha_min/max).
+
+Esquema dos campos (JSON Schema):
+"""
+
+
+class TradutorIndisponivel(Exception):
+    """O fornecedor não respondeu (serviço em baixo, sem chave, timeout)."""
+
+
+class TraducaoInvalida(Exception):
+    """A saída do modelo não é um objeto JSON aproveitável."""
+
+
+class Tradutor(Protocol):
+    def traduzir(self, pergunta: str) -> dict[str, Any]:
+        """Pergunta em português -> dicionário candidato a `Filtro`."""
+        ...
+
+
+def _mensagens(pergunta: str) -> list[dict[str, str]]:
+    esquema = json.dumps(Filtro.model_json_schema(), ensure_ascii=False)
+    return [
+        {"role": "system", "content": _INSTRUCOES + esquema},
+        {"role": "user", "content": pergunta},
+    ]
+
+
+def _post_json(
+    url: str, corpo: dict[str, Any], timeout: float, cabecalhos: dict[str, str] | None = None
+) -> dict[str, Any]:
+    pedido = urllib.request.Request(
+        url,
+        data=json.dumps(corpo).encode("utf-8"),
+        headers={"Content-Type": "application/json", **(cabecalhos or {})},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(pedido, timeout=timeout) as resposta:
+            return json.loads(resposta.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise TradutorIndisponivel(f"fornecedor de tradução não respondeu: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise TraducaoInvalida("o fornecedor devolveu uma resposta que não é JSON") from exc
+
+
+def _extrair_json(texto: str) -> dict[str, Any]:
+    try:
+        dados = json.loads(texto)
+    except json.JSONDecodeError as exc:
+        raise TraducaoInvalida("o modelo não devolveu JSON válido") from exc
+    if not isinstance(dados, dict):
+        raise TraducaoInvalida("o modelo não devolveu um objeto JSON")
+    return dados
+
+
+class OllamaTradutor:
+    """Modelo aberto servido pelo Ollama local (demonstração; custo zero)."""
+
+    def __init__(self, base_url: str | None = None, modelo: str | None = None) -> None:
+        self.base_url = (base_url or os.environ.get(ENV_OLLAMA_URL) or OLLAMA_PADRAO_URL).rstrip("/")
+        self.modelo = modelo or os.environ.get(ENV_OLLAMA_MODELO) or OLLAMA_PADRAO_MODELO
+        self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
+
+    def traduzir(self, pergunta: str) -> dict[str, Any]:
+        resposta = _post_json(
+            f"{self.base_url}/api/chat",
+            {
+                "model": self.modelo,
+                "messages": _mensagens(pergunta),
+                "stream": False,
+                "format": Filtro.model_json_schema(),
+            },
+            timeout=self.timeout,
+        )
+        conteudo = ((resposta.get("message") or {}).get("content")) or ""
+        return _extrair_json(conteudo)
+
+
+class GrokTradutor:
+    """xAI Grok (só para a medição das 30 perguntas; API paga, sem tier gratuito)."""
+
+    def __init__(self, modelo: str | None = None) -> None:
+        self.modelo = modelo or os.environ.get(ENV_GROK_MODELO) or GROK_PADRAO_MODELO
+        self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
+
+    def traduzir(self, pergunta: str) -> dict[str, Any]:
+        chave = os.environ.get(ENV_XAI_API_KEY)
+        if not chave:
+            raise TradutorIndisponivel(
+                f"defina {ENV_XAI_API_KEY} para usar o Grok na medição"
+            )
+        resposta = _post_json(
+            GROK_URL,
+            {
+                "model": self.modelo,
+                "messages": _mensagens(pergunta),
+                "response_format": {"type": "json_object"},
+            },
+            timeout=self.timeout,
+            cabecalhos={"Authorization": f"Bearer {chave}"},
+        )
+        escolhas = resposta.get("choices") or []
+        conteudo = ((escolhas[0].get("message") or {}).get("content")) if escolhas else ""
+        return _extrair_json(conteudo or "")
+
+
+def criar_tradutor() -> Tradutor:
+    """Fábrica por ambiente: ``TERRALENS_TRADUTOR`` = ollama (defeito) ou grok."""
+    nome = (os.environ.get(ENV_TRADUTOR) or "ollama").lower()
+    if nome == "ollama":
+        return OllamaTradutor()
+    if nome == "grok":
+        return GrokTradutor()
+    raise ValueError(f"{ENV_TRADUTOR} deve ser 'ollama' ou 'grok' (veio '{nome}')")
+
+
+def filtro_da_traducao(bruto: Any) -> Filtro:
+    """Dicionário do modelo -> `Filtro` validado (a rede de segurança da W5).
+
+    Datas ISO em texto são convertidas aqui; tudo o resto é o Pydantic
+    strict do motor que decide (`ValidationError` propaga para a camada
+    HTTP virar 422).
+    """
+    if not isinstance(bruto, dict):
+        raise TraducaoInvalida("o modelo não devolveu um objeto JSON")
+    dados = dict(bruto)
+    for campo in _CAMPOS_DATA:
+        valor = dados.get(campo)
+        if isinstance(valor, str):
+            try:
+                dados[campo] = date.fromisoformat(valor)
+            except ValueError as exc:
+                raise TraducaoInvalida(f"data inválida em {campo}: {valor}") from exc
+    return Filtro(**dados)
+
+
+def comparar_traducao(esperado: dict[str, Any], bruto: Any) -> str:
+    """Classifica uma tradução na medição: exato, divergente ou invalido."""
+    try:
+        obtido = filtro_da_traducao(bruto)
+    except (TraducaoInvalida, ValidationError):
+        return "invalido"
+    referencia = filtro_da_traducao(esperado)
+    return "exato" if obtido == referencia else "divergente"
