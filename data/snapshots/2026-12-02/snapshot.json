@@ -1,0 +1,17 @@
+{
+  "snapshot_id": "2026-12-02",
+  "municipio": {
+    "nome": "Sorriso",
+    "uf": "MT",
+    "cod_municipio_ibge": "5107925"
+  },
+  "fonte": "MapBiomas Alerta (API v2)",
+  "licenca": "CC BY 4.0",
+  "data_acesso": "2026-12-02",
+  "arquivos": [
+    "mapbiomas_alerta_municipio_5107925.json",
+    "mapbiomas_alerta_imoveis_referencia.json"
+  ],
+  "proibidos": [],
+  "nota": "Snapshot MapBiomas Alerta (R13): só a lista fechada de campos; snapshot.json e manifest.json não entram no SHA256SUMS."
+}

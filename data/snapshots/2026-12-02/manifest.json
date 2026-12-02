@@ -1,0 +1,201 @@
+{
+  "snapshot_id": "2026-12-02",
+  "coletado_em": "2026-12-02",
+  "fuso": "America/Sao_Paulo",
+  "gerado_em": "2026-12-02T12:13:34.290968-03:00",
+  "municipio": {
+    "nome": "Sorriso",
+    "uf": "MT",
+    "cod_municipio_ibge": "5107925"
+  },
+  "fonte": "MapBiomas Alerta (API v2)",
+  "url": "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+  "licenca": "CC BY 4.0",
+  "citacao": "MapBiomas Alerta – Sistema de Validação e Refinamento de Alertas de Desmatamento com Imagens de Alta Resolução: acessado em 2026-12-02 através do link: https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+  "data_acesso": "2026-12-02",
+  "consultas": [
+    {
+      "nome": "signIn",
+      "texto": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { token } }",
+      "variaveis": [
+        "email",
+        "password"
+      ]
+    },
+    {
+      "nome": "territoryOptions",
+      "texto": "query Territorios { territoryOptions { category categoryName territories { code name } } }",
+      "variaveis": {}
+    },
+    {
+      "nome": "lastAlertPublication",
+      "texto": "query UltimaPublicacao { lastAlertPublication { publishedAt total } }",
+      "variaveis": {}
+    },
+    {
+      "nome": "alerts_municipio",
+      "texto": "query AlertasMunicipio($territoryIds: [Int!], $dateType: DateTypes, $sortField: AlertSortField, $sortDirection: SortDirection, $limit: Int, $page: Int, $startDate: BaseDate, $statusName: String) { alerts(territoryIds: $territoryIds, dateType: $dateType, sortField: $sortField, sortDirection: $sortDirection, limit: $limit, page: $page, startDate: $startDate, statusName: $statusName) { collection { alertCode detectedAt publishedAt statusAt areaHa sources statusName deforestationClasses republished geometryWkt datum crossedRuralProperties { code alertAreaInCar } } metadata { currentPage limitValue totalCount totalPages } } }",
+      "variaveis": {
+        "territoryIds": [
+          16758
+        ],
+        "dateType": "PublishedAt",
+        "sortField": "ALERT_CODE",
+        "sortDirection": "ASC",
+        "limit": 100,
+        "page": "1..metadata.totalPages",
+        "startDate": "2019-01-01",
+        "statusName": "published"
+      }
+    },
+    {
+      "nome": "ruralProperty",
+      "texto": "query ImovelReferencia($carCode: String!) { ruralProperty(carCode: $carCode) { propertyCode propertyType stateAcronym areaHa carUpdatedAt version enabled alerts { alertCode detectedAt publishedAt statusAt areaHa sources statusName deforestationClasses republished geometryWkt datum crossedRuralProperties { code alertAreaInCar } } } }",
+      "variaveis": {
+        "carCode": [
+          "MT-5107925-B42AC82FA038429784D951181704FC1A",
+          "MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D",
+          "MT-5107925-87ABFE7D6B3044B9B7678C556B570C79",
+          "MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873",
+          "MT-5107925-15CB2D5A861C4808B62546AE61626BDA",
+          "MT-5107925-02BBF8AF54C744149E7EC886BD95155B",
+          "MT-5107925-08338C11913346EBBD2DC0FCC1F4C5DA",
+          "DF-5300108-46133B985A88430BBA4A31DAF019F83E"
+        ]
+      }
+    },
+    {
+      "nome": "signOut",
+      "texto": "mutation SignOut($sessionToken: String!) { signOut(sessionToken: $sessionToken) { message status } }",
+      "variaveis": [
+        "sessionToken"
+      ]
+    }
+  ],
+  "territoryIds": [
+    16758
+  ],
+  "territorio_confirmacao": {
+    "category": "municipality",
+    "categoryName": "Município",
+    "code": 16758,
+    "name": "Sorriso"
+  },
+  "startDate": "2019-01-01",
+  "data_corte_r7": "2024-01-01",
+  "lastAlertPublication": {
+    "publishedAt": "2026-12-01T00:00:00Z",
+    "total": 2240
+  },
+  "totalCount": 80,
+  "metadata": {
+    "currentPage": 1,
+    "limitValue": 100,
+    "totalCount": 80,
+    "totalPages": 1
+  },
+  "alertas_total_publicados": 80,
+  "alertas_desde_corte_r7": 10,
+  "alertas_por_imovel_referencia": {
+    "MT-5107925-B42AC82FA038429784D951181704FC1A": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    "MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    "MT-5107925-87ABFE7D6B3044B9B7678C556B570C79": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    "MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873": {
+      "alertas_total_publicados": 9,
+      "alertas_desde_corte_r7": 1
+    },
+    "MT-5107925-15CB2D5A861C4808B62546AE61626BDA": {
+      "alertas_total_publicados": 3,
+      "alertas_desde_corte_r7": 0
+    },
+    "MT-5107925-02BBF8AF54C744149E7EC886BD95155B": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    "MT-5107925-08338C11913346EBBD2DC0FCC1F4C5DA": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    "DF-5300108-46133B985A88430BBA4A31DAF019F83E": {
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    }
+  },
+  "resultados_por_codigo": [
+    {
+      "codigo": "MT-5107925-B42AC82FA038429784D951181704FC1A",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "MT-5107925-1F4C3847B6234DB084D1C7A2789FC79D",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "MT-5107925-87ABFE7D6B3044B9B7678C556B570C79",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "MT-5107925-BAFA0A74CB244561BFB0B4C47E16E873",
+      "resposta_api": "achou",
+      "alertas_total_publicados": 9,
+      "alertas_desde_corte_r7": 1
+    },
+    {
+      "codigo": "MT-5107925-15CB2D5A861C4808B62546AE61626BDA",
+      "resposta_api": "achou",
+      "alertas_total_publicados": 3,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "MT-5107925-02BBF8AF54C744149E7EC886BD95155B",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "MT-5107925-08338C11913346EBBD2DC0FCC1F4C5DA",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    },
+    {
+      "codigo": "DF-5300108-46133B985A88430BBA4A31DAF019F83E",
+      "resposta_api": "achou_sem_alertas",
+      "alertas_total_publicados": 0,
+      "alertas_desde_corte_r7": 0
+    }
+  ],
+  "arquivos": [
+    {
+      "caminho": "mapbiomas_alerta_municipio_5107925.json",
+      "sha256": "8f9efb1cc08a43eaab6e0efe42d00f6b13ff2a83b2f2d975b2034b14fb44bb4f",
+      "tamanho_bytes": 313563,
+      "fonte": "MapBiomas Alerta (API v2)",
+      "url": "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+      "licenca": "CC BY 4.0"
+    },
+    {
+      "caminho": "mapbiomas_alerta_imoveis_referencia.json",
+      "sha256": "97e46aa35fbd091ee93522e19ac7acdbbe7b86a028541c788340368b801dc436",
+      "tamanho_bytes": 91781,
+      "fonte": "MapBiomas Alerta (API v2)",
+      "url": "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+      "licenca": "CC BY 4.0"
+    }
+  ]
+}
