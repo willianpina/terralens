@@ -79,7 +79,9 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
         # 80 e 10 pela fonte do município (origem persistida), não pela união.
         assert (
             con.execute(
-                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+                "SELECT count(*) FROM alerta_mapbiomas_municipio "
+                "WHERE cod_municipio_ibge = '5107925' "
+                "AND snapshot_id = '2026-12-02'"
             ).fetchone()[0]
             == 80
         )
@@ -87,7 +89,9 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
             con.execute(
                 "SELECT count(*) FROM alerta_mapbiomas_municipio amm "
                 "JOIN alerta_mapbiomas am ON am.alert_code = amm.alert_code "
-                "WHERE am.detected_at >= CAST('2024-01-01' AS DATE)"
+                "WHERE amm.cod_municipio_ibge = '5107925' "
+                "AND amm.snapshot_id = '2026-12-02' "
+                "AND am.detected_at >= CAST('2024-01-01' AS DATE)"
             ).fetchone()[0]
             == 10
         )

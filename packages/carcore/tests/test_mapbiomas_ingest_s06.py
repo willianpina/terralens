@@ -75,9 +75,12 @@ def test_mapbiomas_total_municipio_e_desde_corte(con_mapbiomas) -> None:
     # lá (cruza BAFA0A74 e um CAR de outro município); por isso a tabela
     # tem 81 linhas, não 80. Diff registado em docs/terralens-s06.md.
     assert stats["alertas"] == 81
-    # Origem persistida: os 80 códigos do ficheiro do município.
+    # Origem persistida, por recorte: os 80 códigos do ficheiro do município.
     assert (
-        con.execute("SELECT count(*) FROM alerta_mapbiomas_municipio").fetchone()[0]
+        con.execute(
+            "SELECT count(*) FROM alerta_mapbiomas_municipio "
+            "WHERE cod_municipio_ibge = '5107925' AND snapshot_id = '2026-12-02'"
+        ).fetchone()[0]
         == 80
     )
     # O 10 vem de stats (fonte do município), nunca de COUNT na união.

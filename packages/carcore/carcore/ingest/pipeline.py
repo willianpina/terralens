@@ -106,7 +106,9 @@ CREATE TABLE IF NOT EXISTS alerta_mapbiomas_imovel (
   PRIMARY KEY (cod_imovel, alert_code)
 );
 CREATE TABLE IF NOT EXISTS alerta_mapbiomas_municipio (
-  alert_code BIGINT PRIMARY KEY, snapshot_id VARCHAR NOT NULL
+  alert_code BIGINT NOT NULL, cod_municipio_ibge VARCHAR NOT NULL,
+  snapshot_id VARCHAR NOT NULL,
+  PRIMARY KEY (snapshot_id, cod_municipio_ibge, alert_code)
 );
 CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
   cod_municipio_ibge VARCHAR, territory_id BIGINT, cod_imovel VARCHAR,
@@ -131,6 +133,9 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
     snap_dir = Path(snap_dir)
     snapshot_id = snap_dir.name
     manifest = _ler_json_utf8(snap_dir / "manifest.json")
+    cod_municipio_recorte = str(
+        (manifest.get("municipio") or {}).get("cod_municipio_ibge")
+    )
     con.execute(_DDL_MAPBIOMAS)
     _registrar_manifest(con, snap_dir, snapshot_id)
     municipio_files = sorted(snap_dir.glob("mapbiomas_alerta_municipio_*.json"))
@@ -149,11 +154,12 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
             return False
         codigo_alerta = int(alerta["alertCode"])
         if do_municipio:
-            # Origem fechada: «está no ficheiro do município».
+            # Origem fechada: «está no ficheiro do município», gravada
+            # com o recorte (município e snapshot) a que pertence.
             con.execute(
                 "INSERT OR IGNORE INTO alerta_mapbiomas_municipio "
-                "(alert_code, snapshot_id) VALUES (?, ?)",
-                [codigo_alerta, snapshot_id],
+                "(alert_code, cod_municipio_ibge, snapshot_id) VALUES (?, ?, ?)",
+                [codigo_alerta, cod_municipio_recorte, snapshot_id],
             )
         con.execute(
             "INSERT OR REPLACE INTO alerta_mapbiomas (alert_code, detected_at, published_at, status_at, area_ha, sources, status_name, deforestation_classes, republished, datum, snapshot_id) VALUES "

@@ -289,6 +289,59 @@ def test_app_fora_da_cobertura_aviso(con_exec) -> None:
         ), (valor, sem_municipio["avisos"])
 
 
+def test_resumo_mapbiomas_filtra_por_municipio_e_snapshot(con_exec) -> None:
+    """Etapa 3, resíduo 1: recorte extra no acervo não muda o 80 de Sorriso.
+
+    Mecânica: INSERT de um alerta real (1039437) com outro município e
+    com outro snapshot numa cópia viva do banco de teste (o snapshot em
+    disco não é tocado). Sem o WHERE de recorte, o total seria 82.
+    """
+    con_exec.execute(
+        "INSERT INTO alerta_mapbiomas_municipio VALUES (1039437, '5300108', '2026-12-02')"
+    )
+    con_exec.execute(
+        "INSERT INTO alerta_mapbiomas_municipio VALUES (1039437, '5107925', '2099-01-01')"
+    )
+    try:
+        assert (
+            con_exec.execute(
+                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+            ).fetchone()[0]
+            == 82
+        )
+        resumo = resumo_municipio(con_exec, "5107925")
+        assert resumo["mapbiomas"]["alertas_municipio_total"] == 80
+        assert resumo["mapbiomas"]["alertas_cruzados_imoveis"] == 69
+        assert resumo["mapbiomas"]["imoveis_com_alerta"] == 63
+    finally:
+        con_exec.execute(
+            "DELETE FROM alerta_mapbiomas_municipio "
+            "WHERE alert_code = 1039437 AND cod_municipio_ibge = '5300108'"
+        )
+        con_exec.execute(
+            "DELETE FROM alerta_mapbiomas_municipio "
+            "WHERE alert_code = 1039437 AND snapshot_id = '2099-01-01'"
+        )
+
+
+def test_aviso_cobertura_mapbiomas_derivado_dos_dados(con_exec) -> None:
+    """Etapa 3, resíduo 2: aviso cita o código IBGE do dado, sem literal."""
+    r = consultar(
+        con_exec,
+        Filtro(
+            cod_municipio_ibge=["5107925"],
+            tem_alerta_mapbiomas_desde=date(2024, 1, 1),
+        ),
+    )
+    cobertura = [a for a in r["avisos"] if a.startswith("Cobertura MapBiomas")]
+    assert len(cobertura) == 1
+    assert "5107925" in cobertura[0]
+    fonte = (
+        Path(__file__).resolve().parents[1] / "carcore" / "consulta" / "executar.py"
+    ).read_text(encoding="utf-8")
+    assert "Sorriso-MT" not in fonte
+
+
 def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
     """Correção 2, item 2: resumo publica 80 (fonte) e 69 (município ∩ WFS).
 

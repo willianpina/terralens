@@ -145,8 +145,10 @@ def _avisos(con: Any, filtro: Filtro) -> list[str]:
         cobertura = _cobertura_mapbiomas(con)
         data_br = _fmt_data(cobertura.get("data_acesso"))
         avisos.append(f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}")
+        municipios_cobertos = ", ".join(cobertura.get("municipios", []))
         avisos.append(
-            "Cobertura MapBiomas Alerta: só Sorriso-MT e "
+            "Cobertura MapBiomas Alerta: só o(s) município(s) "
+            f"{municipios_cobertos} e "
             f"{cobertura.get('imoveis_referencia', 0)} imóveis de referência "
             f"no snapshot de {data_br}; fora disso o dado não foi consultado, "
             "e isso não significa ausência de alerta"
@@ -299,8 +301,14 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         total_municipio = 0
         cruzados, imoveis_com = 0, 0
         if _tabela_existe(con, "alerta_mapbiomas_municipio"):
+            # Sempre por recorte (município + snapshot MapBiomas da
+            # cobertura): outro município ou outro snapshot no acervo
+            # não pode mexer nestes totais.
+            snap_mb = cobertura.get("snapshot_id")
             total_municipio = con.execute(
-                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+                "SELECT count(*) FROM alerta_mapbiomas_municipio "
+                "WHERE cod_municipio_ibge = ? AND snapshot_id = ?",
+                [cod_ibge, snap_mb],
             ).fetchone()[0]
             cruzados, imoveis_com = con.execute(
                 "SELECT count(DISTINCT ami.alert_code), "
@@ -308,9 +316,10 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
                 "FROM alerta_mapbiomas_imovel ami "
                 "JOIN alerta_mapbiomas_municipio amm "
                 "ON amm.alert_code = ami.alert_code "
+                "AND amm.cod_municipio_ibge = ? AND amm.snapshot_id = ? "
                 "JOIN imovel i ON i.cod_imovel = ami.cod_imovel "
                 "WHERE i.cod_municipio_ibge = ?",
-                [cod_ibge],
+                [cod_ibge, snap_mb, cod_ibge],
             ).fetchone()
         data_br = _fmt_data(cobertura.get("data_acesso"))
         resultado["mapbiomas"] = {
