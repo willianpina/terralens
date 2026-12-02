@@ -1,9 +1,9 @@
-# Terralens S06 — motor de consulta (esta rodada)
+# Terralens S06 — motor de consulta e API
 
-## O que esta rodada entregou
+## O que estas rodadas entregaram
 
-Motor de consulta em Python puro (sem HTTP) que a API e a tela vão usar
-nas próximas rodadas, sobre os snapshots reais do repositório:
+Motor de consulta em Python puro (sem HTTP) e, na etapa 3, a API FastAPI
+que o expõe, sobre os snapshots reais do repositório:
 
 - Ingestão MapBiomas Alerta (R13) no DuckDB: tabelas `alerta_mapbiomas`,
   `alerta_mapbiomas_imovel` e `mapbiomas_cobertura`, carregadas de
@@ -20,17 +20,42 @@ nas próximas rodadas, sobre os snapshots reais do repositório:
   `tests/test_referencias_video.py` contra
   `design/telas/referencias-video.json` (cópia sem edição do planejamento).
 
-Fora desta rodada (não entregue): FastAPI e endpoints, exportação CSV,
-OpenAPI, tela `/terralens`, `POST /v1/perguntar`, tradutor de linguagem
-natural e as 30 perguntas de avaliação. A parte de linguagem natural
-depende da decisão W5 (modelo e teto de gasto), pendente: nada de IA foi
-escrito nesta rodada.
+- API FastAPI em `services/api` (etapa 3): `GET /v1/imoveis`,
+  `POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo` e
+  `GET /v1/fontes`, com exportação CSV (colunas de proveniência
+  `fonte`/`coletado_em`/`versao_dado`, coluna `aviso` e proteção contra
+  injeção de fórmula) e OpenAPI com o aviso fixo e um exemplo real de
+  pedido. A API abre o DuckDB **só em leitura** a partir da variável de
+  ambiente `TERRALENS_DUCKDB_PATH` e não faz nenhuma chamada de rede.
+- Origem MapBiomas por município e snapshot: `alerta_mapbiomas_municipio`
+  guarda `cod_municipio_ibge` e a chave primária inclui o snapshot; o
+  resumo do município filtra os totais por esse recorte. O aviso de
+  cobertura do MapBiomas é derivado dos dados (códigos de município da
+  cobertura), não está escrito à mão.
+
+Fora de âmbito (não entregue): tela `/terralens`, `POST /v1/perguntar`,
+tradutor de linguagem natural e as 30 perguntas de avaliação. A parte de
+linguagem natural depende da decisão W5 (modelo e teto de gasto),
+pendente: nada de IA foi escrito. Também fora: CORS (nenhuma origem foi
+decidida), rate-limit (sem política definida) e deploy.
 
 ## Decisões registadas
 
-- **Motor no `carcore`.** O plano cita `services/api/app/terralens/filtros.py`,
-  mas este repositório não tem `services/api`; o motor fica em
-  `carcore.consulta` e a API futura só o importa.
+- **Motor no `carcore`, API fina em `services/api`.** O plano cita
+  `services/api/app/terralens/filtros.py`; o motor fica em
+  `carcore.consulta` e a camada HTTP em `services/api/app/main.py` só o
+  importa, sem duplicar regra. A abertura do banco é só-leitura
+  (`duckdb.connect(..., read_only=True)`) a partir de
+  `TERRALENS_DUCKDB_PATH`; sem essa variável, `create_app` recebe a
+  ligação injetada (é assim que os testes correm, sem rede e sem
+  ficheiro em disco).
+- **Listas na query string.** Em `GET /v1/imoveis`, cada campo-lista do
+  `Filtro` aceita a chave repetida (`?cod_municipio_ibge=5107925&
+  cod_municipio_ibge=5108501`) ou valores separados por vírgula; os
+  testes provam que o GET devolve o mesmo resultado que o POST
+  equivalente. `formato` continua fora do `Filtro` do motor: vive só na
+  camada HTTP (`ConsultaHTTP`) e um teste prova que `json` e `csv`
+  geram exatamente o mesmo SQL.
 - **Tabelas MapBiomas sem geometria.** A geometria (`geometryWkt`) fica
   no arquivo do snapshot; nenhum filtro, contagem ou painel desta sprint
   precisa dela, por isso ela não é carregada. As tabelas guardam só os
@@ -105,9 +130,10 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
 
 ## O que falta da S06 e em que ordem
 
-1. Rodada seguinte: FastAPI com `GET /v1/imoveis`,
-   `POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo`, CSV com
-   colunas de proveniência e `aviso` e proteção contra fórmula, OpenAPI.
+1. ~~FastAPI com `GET /v1/imoveis`, `POST /v1/consultas`,
+   `GET /v1/municipios/{ibge}/resumo`, CSV com colunas de proveniência
+   e `aviso` e proteção contra fórmula, OpenAPI~~ — entregue na etapa 3
+   (`services/api`, 16 testes HTTP contra os snapshots reais).
 2. Depois, a Parte 2 (pergunta em português), que espera a decisão W5.
 3. A coluna `alertas_mapbiomas_validados` da triagem é da S07; a função
    de contagem desta rodada (`contar_alertas_validados`) é a que ela vai
@@ -116,3 +142,16 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
    (diferir mais de 1% → indício de outra versão do CAR) **ainda não
    está implementada**: é da S07, quando a comparação de áreas entrar.
    Ver `docs/regra-r13.md`.
+
+## CI
+
+O workflow `.github/workflows/ci.yml` corre em `push` para `sprint-*` e
+por `workflow_dispatch`. Na sprint 06 o `push` não criou run: pela
+documentação oficial do GitHub, eventos criados com token de automação
+(`GITHUB_TOKEN`) não disparam workflows em `push`, e `workflow_dispatch`
+é a exceção — foi assim que a branch foi validada (run manual verde). A
+regra prática fica registada no próprio `ci.yml`: empurrar com
+credenciais de utilizador, ou usar "Run workflow" quando o push for por
+token. As actions foram atualizadas para `actions/checkout@v7` e
+`actions/setup-python@v7` (Node 24) e o CI passou a instalar, verificar
+com ruff, testar e auditar (`pip-audit`) também a API.

@@ -33,6 +33,24 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 `--mapbiomas <pasta>` (ou `MAPBIOMAS_ID=2026-12-02` no `make.sh`/
 `Makefile`), sem rede. Ver `docs/terralens-s06.md`.
 
+## Como rodar a API
+
+A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
+`POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo` e
+`GET /v1/fontes`, com JSON ou CSV (`"formato": "csv"`). Ela abre um
+ficheiro DuckDB já ingerido **só em leitura**, apontado pela variável de
+ambiente `TERRALENS_DUCKDB_PATH`:
+
+    $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
+    $env:PYTHONPATH="packages\carcore;services\api"
+    python -m uvicorn app.main:create_app --factory --app-dir services/api
+
+Testes da API (contra os snapshots reais, sem rede):
+
+    $env:PYTHONPATH="packages\carcore;services\api"
+    python -m pytest services/api/tests -q
+    python -m ruff check services/api
+
 ## Licença
 
 Apache License 2.0. Ver [LICENSE](LICENSE).
