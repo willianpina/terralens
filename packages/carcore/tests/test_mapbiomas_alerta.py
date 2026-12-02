@@ -543,3 +543,26 @@ def test_codigos_referencia_para_sem_coluna(tmp_path: Path) -> None:
     csv_ruim.write_text("outra_coluna;fonte\nx;y\n", encoding="utf-8")
     with pytest.raises(SystemExit):
         baixar.codigos_referencia(csv_ruim)
+
+
+def test_gravar_texto_lf_nao_vira_crlf(tmp_path: Path) -> None:
+    """O SHA256 do manifest é do texto com LF; o arquivo gravado tem que ser igual."""
+    import hashlib
+
+    texto = '{\n  "a": 1\n}\n'
+    destino = tmp_path / "x.json"
+    mb.gravar_texto_lf(destino, texto)
+    bruto = destino.read_bytes()
+    assert b"\r" not in bruto
+    assert hashlib.sha256(bruto).hexdigest() == hashlib.sha256(texto.encode("utf-8")).hexdigest()
+    mb.gravar_alertas_municipio(tmp_path / "alertas.json", [_alerta()])
+    assert b"\r" not in (tmp_path / "alertas.json").read_bytes()
+
+
+def test_snapshot_mapbiomas_nunca_usa_write_text() -> None:
+    """write_text troca o fim de linha no Windows; o snapshot só usa gravar_texto_lf."""
+    for caminho in (
+        ROOT / "scripts" / "baixar_mapbiomas_alerta.py",
+        ROOT / "packages" / "carcore" / "carcore" / "fontes" / "mapbiomas_alerta.py",
+    ):
+        assert ".write_text(" not in caminho.read_text(encoding="utf-8"), caminho

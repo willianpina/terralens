@@ -8,9 +8,17 @@ from collections.abc import Iterable
 from carcore.fontes.ibama import COLUNAS_PERMITIDAS
 
 # Bordas estritas: não pegar códigos de CAR nem decimais colados.
-_CPF_RE = re.compile(r"(?<![0-9A-Fa-f.])(\d{3}\.?\d{3}\.?\d{3}-?\d{2})(?![0-9A-Fa-f.])")
+# Formatação coerente: toda pontuada, só com o traço final, ou só dígitos.
+# Pontuação mista (ex.: coordenada "-55.712310178612") não é documento.
+_CPF_RE = re.compile(
+    r"(?<![0-9A-Fa-f.])"
+    r"(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{9}-\d{2}|\d{11})"
+    r"(?![0-9A-Fa-f.])"
+)
 _CNPJ_RE = re.compile(
-    r"(?<![0-9A-Fa-f.])(\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2})(?![0-9A-Fa-f.])"
+    r"(?<![0-9A-Fa-f.])"
+    r"(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{8}/\d{4}-\d{2}|\d{12}-\d{2}|\d{14})"
+    r"(?![0-9A-Fa-f.])"
 )
 
 

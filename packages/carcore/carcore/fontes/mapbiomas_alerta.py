@@ -242,11 +242,20 @@ def serializar_imoveis(imoveis: Iterable[dict[str, Any]]) -> str:
     return texto
 
 
+def gravar_texto_lf(caminho: Path, texto: str) -> None:
+    """Grava UTF-8 byte a byte, sempre com LF.
+
+    write_text no Windows troca LF por CRLF, e o SHA256 do manifest (calculado
+    sobre o texto com LF) deixa de bater com o arquivo gravado.
+    """
+    caminho.write_bytes(texto.encode("utf-8"))
+
+
 def gravar_alertas_municipio(caminho: Path, alertas: Iterable[dict[str, Any]]) -> None:
     """Grava alertas; recusa qualquer chave fora da lista antes de escrever."""
     texto = serializar_alertas(alertas)
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_text(texto, encoding="utf-8")
+    gravar_texto_lf(caminho, texto)
 
 
 def gravar_imoveis_referencia(
@@ -255,7 +264,7 @@ def gravar_imoveis_referencia(
     """Grava imóveis de referência; recusa chave fora da lista."""
     texto = serializar_imoveis(imoveis)
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_text(texto, encoding="utf-8")
+    gravar_texto_lf(caminho, texto)
 
 
 def contar_desde_corte(alertas: Iterable[dict[str, Any]], corte_iso: str) -> int:

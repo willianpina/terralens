@@ -76,3 +76,25 @@ def test_controle_positivo_cnpj() -> None:
     assert cnpj_valido(cnpj)
     assert encontrar_cpf_cnpj_em_textos([f"CNPJ {cnpj}"])
     assert not cnpj_valido("00000000000000")
+
+
+def test_coordenada_com_pontuacao_mista_nao_e_cnpj() -> None:
+    """geometryWkt do MapBiomas: -55.712310178612 tem DV de CNPJ por acaso."""
+    coord = "-55.712310178612"
+    assert cnpj_valido(coord)  # a coincidência é real
+    assert encontrar_cpf_cnpj_em_textos([f"POLYGON(({coord} -12.9))"]) == []
+
+
+def test_formatos_coerentes_continuam_detectados() -> None:
+    cpf = _cpf_controle()
+    cnpj = _cnpj_controle()
+    for texto in (
+        cpf,
+        f"{cpf[:9]}-{cpf[9:]}",
+        f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}",
+        cnpj,
+        f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}",
+        f"{cnpj[:8]}/{cnpj[8:12]}-{cnpj[12:]}",
+        f"{cnpj[:12]}-{cnpj[12:]}",
+    ):
+        assert encontrar_cpf_cnpj_em_textos([f"doc {texto} fim"]), texto

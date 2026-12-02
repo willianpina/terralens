@@ -244,16 +244,17 @@ def extrair_e_gravar(
     )
 
     saida.mkdir(parents=True, exist_ok=True)
-    (saida / mb.ARQUIVO_MUNICIPIO).write_text(texto_municipio, encoding="utf-8")
-    (saida / mb.ARQUIVO_IMOVEIS).write_text(texto_imoveis, encoding="utf-8")
-    (saida / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    mb.gravar_texto_lf(saida / mb.ARQUIVO_MUNICIPIO, texto_municipio)
+    mb.gravar_texto_lf(saida / mb.ARQUIVO_IMOVEIS, texto_imoveis)
+    mb.gravar_texto_lf(
+        saida / "manifest.json",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
     )
-    (saida / "snapshot.json").write_text(
+    mb.gravar_texto_lf(
+        saida / "snapshot.json",
         json.dumps(snapshot_json, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
     )
-    (saida / "SHA256SUMS").write_text(sums, encoding="utf-8")
+    mb.gravar_texto_lf(saida / "SHA256SUMS", sums)
     return manifest
 
 
