@@ -186,6 +186,17 @@ def test_mapbiomas_so_publicados_copia_temporaria(tmp_path: Path) -> None:
 def test_mapbiomas_sem_spatial_conexao_comum(con_mapbiomas) -> None:
     con, stats = con_mapbiomas
     # A fixture usa duckdb.connect puro (sem LOAD spatial) e já carregou.
+    # Prova positiva: a extensão spatial NÃO pode estar carregada nesta
+    # conexão. `installed` pode ser True (ficheiro presente no PC); o que
+    # interessa é `loaded`. Se alguém puser LOAD spatial no carregador,
+    # este assert falha também onde a extensão existe (ex.: CI).
+    extensoes = {
+        str(row[0]): bool(row[1])
+        for row in con.execute(
+            "SELECT extension_name, loaded FROM duckdb_extensions()"
+        ).fetchall()
+    }
+    assert extensoes.get("spatial") is False, extensoes
     assert stats["alertas"] == 81
     assert (
         con.execute("SELECT count(*) FROM mapbiomas_cobertura").fetchone()[0] == 9
