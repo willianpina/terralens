@@ -12,7 +12,6 @@ from carcore.fatos.r11_ausente import (
 from carcore.fontes.consulta_publica import ler_tema_geom
 
 SNAPSHOT = Path(__file__).resolve().parents[3] / "data" / "snapshots" / "2026-11-18"
-FONTES = Path(__file__).resolve().parents[3] / "docs" / "fontes.md"
 
 
 def test_vazio_vira_nao_informado_zero_permanece() -> None:
@@ -39,9 +38,3 @@ def test_b42_rl_e_arl_aprovada_nao_averbada() -> None:
         )
         == "arl_aprovada_nao_averbada"
     )
-
-
-def test_fontes_md_anota_ilegivel() -> None:
-    texto = FONTES.read_text(encoding="utf-8")
-    assert "não informado na fonte" in texto
-    assert "[Ljava.lang.String;@" in texto

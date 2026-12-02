@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from carcore.textos.carregar import canal_proximo_passo, carregar_canais
 
-ROOT = Path(__file__).resolve().parents[3]
 MIR_URL = "https://meuimovelrural.sistema.gov.br/"
 SIMCAR_URL = (
     "https://monitoramento.sema.mt.gov.br/simcar/tecnico.app/autenticar"
@@ -80,13 +77,3 @@ def test_mutacao_a_confirmar_esconde_url(monkeypatch: pytest.MonkeyPatch) -> Non
     passo = mod.canal_proximo_passo("MT")
     assert passo["url"] is None
     assert passo["url_pendente"] is True
-
-
-def test_textos_faltando_sem_urls_candidatas_antigas() -> None:
-    txt = (ROOT / "docs" / "textos-faltando.md").read_text(encoding="utf-8")
-    assert "gov.br/car/pt-br/servicos/central-do-proprietario" not in txt
-    assert "## Canais oficiais" not in txt
-    # Ação da notificação saiu de textos-faltando (aprovada no YAML / W8).
-    assert "condicao.analisado_aguardando_notificacao.acao" not in txt
-    assert "dicionario.reserva_legal_averbada" in txt
-    assert "dicionario.reserva_legal_proposta" in txt

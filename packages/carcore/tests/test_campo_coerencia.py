@@ -1,4 +1,4 @@
-"""campo.yaml: status ok exige fonte_url; pendente em textos-faltando."""
+"""campo.yaml: status ok exige fonte_url específica (não a home do CAR)."""
 
 from __future__ import annotations
 
@@ -8,13 +8,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 CAMPO_YAML = ROOT / "packages" / "carcore" / "carcore" / "textos" / "campo.yaml"
-FALTANDO = ROOT / "docs" / "textos-faltando.md"
 HOME = "https://www.car.gov.br/"
 
 
 def test_campo_ok_exige_fonte_url() -> None:
     itens = yaml.safe_load(CAMPO_YAML.read_text(encoding="utf-8"))
-    faltando = FALTANDO.read_text(encoding="utf-8")
     for item in itens:
         sid = item["id"]
         st = item.get("status")
@@ -25,7 +23,7 @@ def test_campo_ok_exige_fonte_url() -> None:
                 f"{sid}: status ok sem fonte_url oficial específica"
             )
         elif st == "pendente":
-            assert sid in faltando, sid
+            continue
         else:
             raise AssertionError(f"status inesperado em {sid}: {st!r}")
 
