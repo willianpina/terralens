@@ -94,6 +94,41 @@ def textos_do_snapshot_ibama(snap_dir: Path) -> list[str]:
     return textos
 
 
+# Segredos que nunca podem estar no repo/snapshot (R13): JWT e Bearer real.
+# O padrão exige corpo longo de token; o código que procura o padrão (a
+# regex literal) e placeholders curtos não casam consigo mesmos.
+_RE_JWT = re.compile(r"eyJ[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]{10,}){1,2}")
+_RE_BEARER = re.compile(
+    r"Authorization\s*:\s*Bearer\s+[A-Za-z0-9._\-~+/]{20,}={0,2}",
+    re.IGNORECASE,
+)
+
+
+def encontrar_jwt_ou_bearer_em_textos(textos: list[str]) -> list[str]:
+    """Rótulos dos segredos achados (nunca o valor do token)."""
+    achados: list[str] = []
+    for texto in textos:
+        if _RE_JWT.search(texto):
+            achados.append("JWT")
+        if _RE_BEARER.search(texto):
+            achados.append("Authorization: Bearer")
+    return achados
+
+
+def varrer_segredos_repositorio(root: Path) -> list[dict[str, str]]:
+    """Varre arquivos de texto do repo/snapshot à procura de JWT/Bearer."""
+    achados: list[dict[str, str]] = []
+    for path in listar_arquivos_texto(root):
+        rel = path.relative_to(root).as_posix()
+        try:
+            texto = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for rotulo in encontrar_jwt_ou_bearer_em_textos([texto]):
+            achados.append({"arquivo": rel, "trecho": rotulo})
+    return achados
+
+
 def varrer_repositorio(
     root: Path,
     *,
@@ -111,6 +146,8 @@ def varrer_repositorio(
             if _eh_exemplo_permitido(hit):
                 continue
             achados.append({"arquivo": rel, "trecho": hit})
+        for rotulo in encontrar_jwt_ou_bearer_em_textos([texto]):
+            achados.append({"arquivo": rel, "trecho": rotulo})
     if incluir_snapshot:
         snap = root / "data" / "snapshots" / "2026-11-18"
         if snap.is_dir():

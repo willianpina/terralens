@@ -62,6 +62,16 @@ Thumbs.db
 .cache/wfs/
 services/api/.cache/
 
+# MapBiomas Alerta (R13): cache, resposta crua ou credencial nunca entram.
+# (O snapshot legítimo mapbiomas_alerta_*.json em data/snapshots/ não casa
+# com nenhum destes padrões.)
+.cache/mapbiomas/
+**/*mapbiomas*cache*
+**/*mapbiomas*credencial*
+**/*mapbiomas*token*
+**/*mapbiomas*.env
+data/raw/mapbiomas*/
+
 # Saídas locais de suíte (agentes / CI local)
 .suite_*.txt
 tmp-*.txt
