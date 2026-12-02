@@ -67,6 +67,26 @@ números tabulares grandes, mapa central, proveniência sempre visível
 validar na construção: contraste AA, foco visível, mapa com
 alternativa em tabela.
 
+## Decisão — como construir (recomendação aprovada)
+
+**A tela é servida pela própria API**, no mesmo endereço, em
+`/terralens`: páginas estáticas fiéis às telas aprovadas, com todos os
+números vindos ao vivo da API (nenhum escrito à mão). Sem SPA, sem
+build de frontend, sem CORS (mesma origem), sem infraestrutura nova —
+e sem fechar portas: se um dia justificar uma SPA, troca-se só a
+camada visual.
+
+O Desafio **não** pede servidor público nesta fase: o Manual do
+Participante exige solução com "funcionamento comprovado (MVP ou
+versão final)" que "pode ser demonstrada em ambiente real de teste", e
+a Fase 1 é seleção por propostas (Demoday é da Fase 2). Como tela e API
+são um serviço só, publicar num servidor com endereço acessível é um
+passo opcional posterior, **sem mudar código** (nesse caso a pergunta
+pode usar o Ollama instalado no próprio servidor).
+
+Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
+`d3-1`; (4) responsivo; (5) triagem `d3-2` com a S07.
+
 ## Bloqueios antes de construir
 
 1. **CORS:** decidir a origem da tela (a API hoje não emite CORS).
