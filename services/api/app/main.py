@@ -26,7 +26,12 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from carcore.consulta.executar import _fontes, consultar, resumo_municipio
+from carcore.consulta.executar import (
+    _fontes,
+    consultar,
+    geometrias_dos_imoveis,
+    resumo_municipio,
+)
 from carcore.consulta.filtros import Filtro
 
 from app.tradutor import (
@@ -250,6 +255,79 @@ def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> Fast
     ) -> Response:
         resultado = consultar(request.app.state.con, pedido.como_filtro())
         return _resposta(resultado, pedido.formato)
+
+    @app.post("/v1/mapa")
+    def mapa(request: Request, pedido: ConsultaHTTP) -> dict[str, Any]:
+        """Polígonos do resultado da consulta, em GeoJSON (tela `d3-1`).
+
+        Recurso próprio, separado do `formato` json/csv de
+        `/v1/consultas`: reutiliza o motor (`consultar` +
+        `geometrias_dos_imoveis`, que é quem tem o SQL) e só monta a
+        FeatureCollection. Um polígono por imóvel **devolvido** pela
+        consulta — nunca geometria de imóvel fora do resultado.
+
+        Sem extensão `spatial` ou sem a coluna `geom` neste ambiente, a
+        geometria não pode ser lida: responde `503` em PT-BR e a tabela
+        (via `/v1/consultas`) continua utilizável. Nunca `500`, nunca
+        um mapa fingido.
+        """
+        filtro = pedido.como_filtro()
+        if filtro.campos and "cod_imovel" not in filtro.campos:
+            # O mapa liga geometria por código; sem ele nos campos
+            # pedidos, a página devolvida não o traria.
+            filtro = filtro.model_copy(
+                update={"campos": [*filtro.campos, "cod_imovel"]}
+            )
+        resultado = consultar(request.app.state.con, filtro)
+        codigos = [
+            str(linha["cod_imovel"])
+            for linha in resultado["linhas"]
+            if linha.get("cod_imovel")
+        ]
+        try:
+            geometrias = geometrias_dos_imoveis(request.app.state.con, codigos)
+        except duckdb.Error as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="geometria indisponível neste ambiente",
+            ) from exc
+
+        features = [
+            {
+                "type": "Feature",
+                "properties": {"cod_imovel": cod},
+                "geometry": geometrias[cod],
+            }
+            for cod in codigos
+            if cod in geometrias
+        ]
+        avisos = list(resultado["avisos"])
+        truncado = resultado["n_resultados"] > len(codigos)
+        if truncado:
+            avisos.append(
+                f"Mapa limitado aos {len(codigos)} imóveis devolvidos "
+                f"pela consulta, de {resultado['n_resultados']} no total; "
+                "aumente o limite do filtro para desenhar mais imóveis"
+            )
+        sem_geometria = len(codigos) - len(features)
+        if sem_geometria:
+            avisos.append(
+                f"Geometria não informada para {sem_geometria} dos "
+                "imóveis devolvidos; eles continuam na tabela, sem "
+                "desenho no mapa"
+            )
+        return {
+            "type": "FeatureCollection",
+            "features": features,
+            "n_resultados": resultado["n_resultados"],
+            "n_devolvidos": len(codigos),
+            "n_geometrias": len(features),
+            "truncado": truncado,
+            "filtro_normalizado": resultado["filtro_normalizado"],
+            "consulta_explicada": resultado["consulta_explicada"],
+            "avisos": avisos,
+            "fontes": resultado["fontes"],
+        }
 
     @app.post("/v1/perguntar")
     def perguntar(request: Request, pedido: PerguntaHTTP) -> Response:

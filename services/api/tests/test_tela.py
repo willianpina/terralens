@@ -7,12 +7,14 @@ pode estar escrito nela — tudo vem de /v1/municipios/{ibge}/resumo.
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
+from typing import Any
 
+import app.main as main_mod
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import create_app
+from fastapi.testclient import TestClient
 
 _spec = importlib.util.spec_from_file_location(
     "banco_sem_geometria",
@@ -54,6 +56,162 @@ def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     assert "2.897" not in r.text
     assert "9.111" not in r.text
     assert "1.138" not in r.text
+
+
+PEDIDO_PENDENTES_2026 = {
+    "cod_municipio_ibge": ["5107925"],
+    "condicao_grupo": "analisado_com_pendencias",
+    "condicao_alterada_de": "2026-01-01",
+    "condicao_alterada_ate": "2026-12-31",
+}
+
+
+class _TradutorFalso:
+    """Tradutor determinístico: devolve sempre o filtro dado."""
+
+    def __init__(self, resposta: dict[str, Any]) -> None:
+        self.resposta = resposta
+
+    def traduzir(self, pergunta: str) -> dict[str, Any]:
+        return dict(self.resposta)
+
+
+def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> None:
+    r = cliente.get("/terralens/consulta.html")
+    assert r.status_code == 200, r.text
+    assert "TERRALENS" in r.text
+    assert "Consulta inteligente" in r.text
+    # Aviso fixo visível mesmo antes de qualquer resposta da API.
+    assert "Não é parecer nem decisão do órgão ambiental" in r.text
+    # Pergunta, filtro confirmado, resultados e mapa da tela aprovada.
+    for elemento in (
+        'id="pergunta"',
+        'id="btn-perguntar"',
+        'id="chips-filtro"',
+        'id="consulta-explicada"',
+        'id="k-imoveis"',
+        'id="k-area"',
+        'id="k-perfil"',
+        'id="resultados"',
+        'id="mapa"',
+        'id="btn-csv"',
+        'id="form-estruturado"',
+        'id="filtros-estruturados"',
+    ):
+        assert elemento in r.text, elemento
+    # A página fala com os três endpoints, na mesma origem.
+    assert "/v1/perguntar" in r.text
+    assert "/v1/consultas" in r.text
+    assert "/v1/mapa" in r.text
+    # Degradação desenhada: sem geometria, a tabela continua a mandar.
+    assert "geometria indisponível neste ambiente" in r.text
+    assert "não consegui traduzir" in r.text
+
+
+def test_navegacao_painel_consulta_nas_duas_paginas(cliente: TestClient) -> None:
+    painel = cliente.get("/terralens/")
+    consulta = cliente.get("/terralens/consulta.html")
+    for pagina in (painel.text, consulta.text):
+        assert 'href="/terralens/"' in pagina
+        assert 'href="/terralens/consulta.html"' in pagina
+    assert 'href="/terralens/" aria-current="page"' in painel.text
+    assert 'href="/terralens/consulta.html" aria-current="page"' in consulta.text
+
+
+def test_tela_consulta_sem_numeros_de_referencia(cliente: TestClient) -> None:
+    r = cliente.get("/terralens/consulta.html")
+    assert r.status_code == 200
+    # Nenhum número de referência escrito na página: tudo vem da API.
+    for proibido in ("2.897", "9.111", "1.138", "89/3/2"):
+        assert proibido not in r.text, proibido
+    assert not re.search(r"\b94\b", r.text)
+
+
+def test_pergunta_com_tradutor_falso_devolve_os_resultados_da_tela() -> None:
+    """Aceitação d3-1: pergunta -> filtro visível -> resultados ao vivo."""
+    con = _banco.construir_banco()
+    try:
+        app = create_app(con, tradutor=_TradutorFalso(PEDIDO_PENDENTES_2026))
+        with TestClient(app) as cliente_falso:
+            r = cliente_falso.post(
+                "/v1/perguntar",
+                json={"pergunta": "quais imóveis pendentes em Sorriso mudaram em 2026?"},
+            )
+            assert r.status_code == 200, r.text
+            corpo = r.json()
+            # Os mesmos números que a página mostra em KPIs e chips.
+            assert corpo["n_resultados"] == 94
+            assert corpo["area_declarada_ha"] == pytest.approx(9111.69, abs=0.01)
+            perfil = corpo["perfil_modulos_fiscais"]
+            assert (perfil["ate_4"], perfil["de_4_a_15"], perfil["acima_de_15"]) == (89, 3, 2)
+            assert corpo["filtro_normalizado"]["condicao_grupo"] == "analisado_com_pendencias"
+            assert corpo["consulta_explicada"]
+            assert len(corpo["linhas"]) == 94
+    finally:
+        con.close()
+
+
+def test_mapa_degradado_sem_spatial_503_e_restantes_vivos(cliente: TestClient) -> None:
+    # O banco de teste não tem geometria: neste ambiente o mapa degrada.
+    r = cliente.post("/v1/mapa", json=PEDIDO_PENDENTES_2026)
+    assert r.status_code == 503, r.text
+    assert "geometria indisponível neste ambiente" in r.json()["detail"]
+
+    # Nunca 500 e nunca mapa fingido: a consulta e o painel continuam.
+    r_consulta = cliente.post("/v1/consultas", json=PEDIDO_PENDENTES_2026)
+    assert r_consulta.status_code == 200
+    assert r_consulta.json()["n_resultados"] == 94
+    r_resumo = cliente.get("/v1/municipios/5107925/resumo")
+    assert r_resumo.status_code == 200
+    assert r_resumo.json()["wfs_imoveis"] == 2897
+    assert cliente.get("/terralens/consulta.html").status_code == 200
+
+
+def test_mapa_filtro_invalido_422(cliente: TestClient) -> None:
+    r = cliente.post("/v1/mapa", json={"campo_que_nao_existe": 1})
+    assert r.status_code == 422
+
+
+def test_mapa_monta_feature_collection_do_resultado(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Montagem do GeoJSON sem spatial: geometrias injetadas no motor.
+
+    A prova real com `ST_AsGeoJSON` é o teste `spatial` do carcore (CI);
+    aqui prova-se que o endpoint só desenha imóveis devolvidos pela
+    consulta e que conta/avisa truncagem e falta de geometria.
+    """
+    poligono = {
+        "type": "Polygon",
+        "coordinates": [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]],
+    }
+
+    def geometrias_falsas(con: Any, codigos: list[str]) -> dict[str, Any]:
+        # Só os dois primeiros devolvidos têm geometria neste cenário.
+        return {cod: poligono for cod in codigos[:2]}
+
+    monkeypatch.setattr(main_mod, "geometrias_dos_imoveis", geometrias_falsas)
+
+    pedido = {**PEDIDO_PENDENTES_2026, "limite": 3}
+    devolvidos = cliente.post("/v1/consultas", json=pedido).json()["linhas"]
+    codigos_devolvidos = [linha["cod_imovel"] for linha in devolvidos]
+
+    r = cliente.post("/v1/mapa", json=pedido)
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert corpo["type"] == "FeatureCollection"
+    assert corpo["n_resultados"] == 94
+    assert corpo["n_devolvidos"] == 3
+    assert corpo["n_geometrias"] == 2
+    assert corpo["truncado"] is True
+    codigos_mapa = [f["properties"]["cod_imovel"] for f in corpo["features"]]
+    assert codigos_mapa == codigos_devolvidos[:2]
+    # Nenhuma geometria de imóvel fora do resultado.
+    assert set(codigos_mapa) <= set(codigos_devolvidos)
+    assert all(f["type"] == "Feature" for f in corpo["features"])
+    assert all(f["geometry"] == poligono for f in corpo["features"])
+    assert any("Mapa limitado aos 3 imóveis" in a for a in corpo["avisos"])
+    assert any("Geometria não informada para 1" in a for a in corpo["avisos"])
 
 
 def test_resumo_http_traz_distribuicao_e_serie(cliente: TestClient) -> None:

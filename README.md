@@ -38,7 +38,10 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
 `POST /v1/consultas`, `POST /v1/perguntar` (pergunta em português,
 traduzida localmente pelo Ollama — decisão W5 em
-`docs/terralens-s06.md`), `GET /v1/municipios/{ibge}/resumo` e
+`docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
+resultado, em GeoJSON, a partir da geometria local do snapshot; sem
+`spatial` neste ambiente responde `503` e a tabela continua
+utilizável), `GET /v1/municipios/{ibge}/resumo` e
 `GET /v1/fontes`, com JSON ou CSV (`"formato": "csv"`). Ela abre um
 ficheiro DuckDB já ingerido **só em leitura**, apontado pela variável de
 ambiente `TERRALENS_DUCKDB_PATH`:
@@ -46,6 +49,11 @@ ambiente `TERRALENS_DUCKDB_PATH`:
     $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
     $env:PYTHONPATH="packages\carcore;services\api"
     python -m uvicorn app.main:create_app --factory --app-dir services/api
+
+A própria API serve a tela na mesma origem, sem números escritos à
+mão: o painel municipal em `/terralens/` e a consulta inteligente
+(`d3-1`: pergunta, filtro confirmado, resultados e mapa) em
+`/terralens/consulta.html`. Ver `docs/tela-terralens.md`.
 
 Testes da API (contra os snapshots reais, sem rede):
 

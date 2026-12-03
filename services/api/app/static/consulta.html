@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terralens · Consulta inteligente</title>
+<style>
+  :root{
+    --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
+    --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
+    --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
+    --chip:#16222d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+    font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:10px 20px;
+    border-bottom:1px solid var(--linha);background:var(--painel2)}
+  .logo{font-weight:700;letter-spacing:.14em}
+  .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
+  .trilha{color:var(--fraco);font-size:12.5px}
+  .trilha b{color:var(--suave);font-weight:600}
+  .nav{display:flex;gap:6px}
+  .nav a{color:var(--suave);text-decoration:none;border:1px solid var(--linha);
+    border-radius:999px;padding:3px 12px;font-size:12.5px;background:var(--chip)}
+  .nav a[aria-current="page"]{color:var(--texto);border-color:var(--azul)}
+  .nav a:focus-visible,button:focus-visible,textarea:focus-visible,
+  input:focus-visible,select:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+  header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
+    font-size:12px;color:var(--suave);background:var(--chip)}
+  .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--verde);margin-right:6px}
+  main{padding:18px 20px 8px;max-width:1560px;margin:0 auto}
+  .aviso{border:1px solid var(--linha);border-left:3px solid var(--ambar);
+    background:var(--painel);padding:8px 12px;border-radius:6px;color:var(--suave);
+    font-size:12.5px;margin-bottom:14px}
+  h1{font-size:20px;margin:2px 0 2px}
+  .sub{color:var(--fraco);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+  .cartao{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
+    padding:14px;margin-bottom:12px}
+  .cartao h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--suave);margin:0 0 12px;font-weight:600}
+  .cartao.destaque{border-color:var(--ambar)}
+  label{display:block;color:var(--suave);font-size:12.5px;margin-bottom:6px}
+  textarea{width:100%;background:var(--painel2);color:var(--texto);
+    border:1px solid var(--linha);border-radius:6px;padding:10px 12px;
+    font:inherit;resize:vertical}
+  .linha-acoes{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  button{background:var(--azul);color:#06121f;border:0;border-radius:6px;
+    padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+  button.secundario{background:var(--chip);color:var(--suave);
+    border:1px solid var(--linha);font-weight:400}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .nota{color:var(--fraco);font-size:12px}
+  .mensagem{border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+  .mensagem.erro{background:#2a1512;border:1px solid var(--vermelho);color:#f0b3ab}
+  .mensagem.info{background:var(--painel);border:1px solid var(--linha);color:var(--suave)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--chip);border:1px solid var(--linha);border-radius:999px;
+    padding:3px 11px;font-size:12.5px}
+  .chip b{color:var(--suave);font-weight:600}
+  .vazio{color:var(--fraco);font-size:13px}
+  ul.explicada{margin:6px 0 0;padding-left:18px;color:var(--suave);font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 12px}
+  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:12px 14px}
+  .kpi .rot{color:var(--fraco);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .kpi .val{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .nota{color:var(--suave);font-size:12px;margin-top:2px}
+  .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .campos input,.campos select{width:100%;background:var(--painel2);color:var(--texto);
+    border:1px solid var(--linha);border-radius:6px;padding:8px 10px;font:inherit}
+  .tabela-wrap{overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{border-bottom:1px solid var(--linha);padding:6px 8px;text-align:left;
+    white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{color:var(--suave)}
+  th button{background:none;border:0;border-radius:0;color:inherit;font:inherit;
+    padding:0;cursor:pointer}
+  th button:hover{color:var(--texto)}
+  th button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  svg.mapa{width:100%;height:auto;display:block;background:var(--painel2);
+    border:1px solid var(--linha);border-radius:6px}
+  .mapa-estado{color:var(--fraco);font-size:13px;margin-top:8px}
+  ul.avisos{margin:0;padding-left:18px;color:var(--suave);font-size:12.5px}
+  footer{max-width:1560px;margin:0 auto;padding:10px 20px 22px;color:var(--fraco);
+    font-size:12px;border-top:1px solid var(--linha)}
+  footer b{color:var(--suave);font-weight:600}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
+    .campos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
+  <div class="trilha">InovaCAR / Desafio 3 / <b>Consulta inteligente</b></div>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="/terralens/">Painel</a>
+    <a href="/terralens/consulta.html" aria-current="page">Consulta</a>
+  </nav>
+  <div class="dir">
+    <span class="pill"><span class="dot"></span>Dados públicos reais</span>
+  </div>
+</header>
+<main>
+  <div class="sub">Consulta inteligente</div>
+  <h1>Consulta inteligente</h1>
+  <div class="aviso" id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</div>
+  <div class="mensagem" id="mensagem" role="alert" hidden></div>
+
+  <section class="cartao">
+    <h2>Pergunta em português</h2>
+    <label for="pergunta">Escreva a sua pergunta sobre imóveis rurais (CAR)</label>
+    <textarea id="pergunta" rows="3" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
+    <div class="linha-acoes">
+      <button type="button" id="btn-perguntar">Perguntar</button>
+      <span class="nota">A pergunta não é registada; só o filtro traduzido é mostrado, para confirmar antes de confiar no resultado.</span>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Filtro entendido</h2>
+    <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou use os filtros estruturados.</span></div>
+    <h2 style="margin-top:14px">Como a resposta foi obtida</h2>
+    <ul class="explicada" id="consulta-explicada"></ul>
+  </section>
+
+  <section class="kpis" aria-label="Resumo do resultado">
+    <div class="kpi"><div class="rot">Imóveis</div><div class="val" id="k-imoveis">—</div><div class="nota">No resultado da consulta</div></div>
+    <div class="kpi"><div class="rot">Área declarada</div><div class="val" id="k-area">—</div><div class="nota">Soma das áreas declaradas (ha)</div></div>
+    <div class="kpi"><div class="rot">Perfil por módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Até 4 · mais de 4 até 15 · acima de 15</div></div>
+    <div class="kpi"><div class="rot">Módulos não informados</div><div class="val" id="k-nao-informado">—</div><div class="nota">Sem dado de módulos fiscais</div></div>
+  </section>
+
+  <section class="cartao" id="filtros-estruturados">
+    <h2>Filtros estruturados (sem pergunta)</h2>
+    <form id="form-estruturado">
+      <div class="campos">
+        <div>
+          <label for="f-municipio">Município (código IBGE)</label>
+          <input id="f-municipio" type="text" inputmode="numeric" autocomplete="off" placeholder="Código de 7 dígitos">
+        </div>
+        <div>
+          <label for="f-grupo">Grupo de condição</label>
+          <select id="f-grupo">
+            <option value="">Qualquer</option>
+            <option value="aguardando_analise">Aguardando análise</option>
+            <option value="em_analise">Em análise</option>
+            <option value="analisado_com_pendencias">Analisado, com pendências</option>
+            <option value="analisado_aguardando_regularizacao">Analisado, aguardando regularização</option>
+            <option value="analisado_em_conformidade">Analisado, em conformidade</option>
+            <option value="em_regularizacao">Em regularização</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-limite">Limite de imóveis</label>
+          <input id="f-limite" type="number" min="1" step="1" placeholder="Padrão da consulta">
+        </div>
+        <div>
+          <label for="f-de">Mudança de condição desde</label>
+          <input id="f-de" type="date">
+        </div>
+        <div>
+          <label for="f-ate">Mudança de condição até</label>
+          <input id="f-ate" type="date">
+        </div>
+        <div>
+          <label for="f-alerta">Alerta MapBiomas desde</label>
+          <input id="f-alerta" type="date">
+        </div>
+        <div>
+          <label for="f-app">APP a recompor</label>
+          <select id="f-app">
+            <option value="">Qualquer</option>
+            <option value="true">Com APP a recompor</option>
+            <option value="false">Sem APP a recompor</option>
+          </select>
+        </div>
+      </div>
+      <div class="linha-acoes">
+        <button type="submit" id="btn-estruturada">Consultar com estes filtros</button>
+        <span class="nota">Este caminho não usa o tradutor: funciona mesmo quando ele está em baixo.</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="cartao">
+    <h2>Resultados</h2>
+    <div class="linha-acoes" style="margin:0 0 10px">
+      <button type="button" class="secundario" id="btn-csv" disabled>Transferir CSV</button>
+      <span class="nota">Ordene pelos botões nos cabeçalhos da tabela.</span>
+    </div>
+    <div class="tabela-wrap">
+      <table id="resultados">
+        <thead id="resultados-head"></thead>
+        <tbody id="resultados-body"></tbody>
+      </table>
+    </div>
+    <p class="vazio" id="resultados-vazio">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
+  </section>
+
+  <section class="cartao">
+    <h2>Mapa do resultado</h2>
+    <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado; a mesma informação está na tabela acima"></svg>
+    <div class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</div>
+  </section>
+
+  <section class="cartao">
+    <h2>Avisos</h2>
+    <ul class="avisos" id="avisos"></ul>
+  </section>
+</main>
+<footer id="fontes">Fontes: —</footer>
+
+<script>
+const fmt = new Intl.NumberFormat("pt-BR");
+const fmtArea = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const $ = (id) => document.getElementById(id);
+
+let linhasAtuais = [];
+let ultimoFiltro = null;
+let ordenacao = {campo: null, crescente: true};
+// Token de sequência: respostas assíncronas fora de ordem não podem
+// sobrepor o ecrã — só o pedido mais recente pinta.
+let sequenciaPedidos = 0;
+
+function pedidoRecente(meuPedido) {
+  return meuPedido === sequenciaPedidos;
+}
+
+const ROTULOS_FILTRO = {
+  cod_municipio_ibge: "município IBGE",
+  condicao_grupo: "grupo de condição",
+  condicao: "condição",
+  condicao_wfs: "condição (WFS)",
+  condicao_alterada_de: "mudança de condição desde",
+  condicao_alterada_ate: "mudança de condição até",
+  tem_app_a_recompor: "APP a recompor",
+  tem_alerta_mapbiomas_desde: "alerta MapBiomas desde",
+  status_imovel: "situação do imóvel",
+  tipo_imovel: "tipo de imóvel",
+  uf: "UF",
+  limite: "limite"
+};
+
+function texto(valor) {
+  if (valor === null || valor === undefined || valor === "") return "não informado";
+  if (Array.isArray(valor)) return valor.join(", ");
+  if (typeof valor === "boolean") return valor ? "sim" : "não";
+  return String(valor);
+}
+
+function mostrarMensagem(conteudo, erro) {
+  const caixa = $("mensagem");
+  caixa.textContent = conteudo;
+  caixa.className = "mensagem " + (erro ? "erro" : "info");
+  caixa.hidden = false;
+}
+
+function limparMensagem() {
+  $("mensagem").hidden = true;
+  $("mensagem").textContent = "";
+}
+
+async function detalheDe(resposta) {
+  try {
+    const corpo = await resposta.json();
+    if (typeof corpo.detail === "string") return corpo.detail;
+    if (Array.isArray(corpo.detail)) {
+      return corpo.detail.map((item) => item.msg || texto(item)).join("; ");
+    }
+    return "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function desenharChips(filtro) {
+  const caixa = $("chips-filtro");
+  caixa.innerHTML = "";
+  const itens = Object.entries(filtro || {}).filter(([, v]) =>
+    v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0));
+  if (!itens.length) {
+    const vazio = document.createElement("span");
+    vazio.className = "vazio";
+    vazio.textContent = "Sem recortes: todos os imóveis do âmbito da consulta.";
+    caixa.appendChild(vazio);
+    return;
+  }
+  for (const [campo, valor] of itens) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    const rotulo = document.createElement("b");
+    rotulo.textContent = (ROTULOS_FILTRO[campo] || campo) + ": ";
+    chip.appendChild(rotulo);
+    chip.appendChild(document.createTextNode(texto(valor)));
+    caixa.appendChild(chip);
+  }
+}
+
+function desenharTabela(linhas) {
+  const head = $("resultados-head");
+  const body = $("resultados-body");
+  head.innerHTML = "";
+  body.innerHTML = "";
+  $("resultados-vazio").hidden = linhas.length > 0;
+  if (!linhas.length) return;
+  const colunas = Object.keys(linhas[0]);
+  const trHead = document.createElement("tr");
+  for (const campo of colunas) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (ordenacao.campo === campo) {
+      th.setAttribute("aria-sort", ordenacao.crescente ? "ascending" : "descending");
+    }
+    const seta = ordenacao.campo === campo ? (ordenacao.crescente ? " ↑" : " ↓") : "";
+    // Botão dentro do th: ordenação operável também por teclado
+    // (Enter/Espaço, com foco visível), não só por clique no th.
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = campo + seta;
+    botao.addEventListener("click", () => ordenarPor(campo));
+    th.appendChild(botao);
+    trHead.appendChild(th);
+  }
+  head.appendChild(trHead);
+  for (const linha of linhas) {
+    const tr = document.createElement("tr");
+    for (const campo of colunas) {
+      const td = document.createElement("td");
+      td.textContent = texto(linha[campo]);
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+}
+
+function ordenarPor(campo) {
+  if (ordenacao.campo === campo) {
+    ordenacao.crescente = !ordenacao.crescente;
+  } else {
+    ordenacao = {campo, crescente: true};
+  }
+  const sinal = ordenacao.crescente ? 1 : -1;
+  const ordenadas = [...linhasAtuais].sort((a, b) => {
+    const va = a[campo], vb = b[campo];
+    if (va === null || va === undefined) return 1;
+    if (vb === null || vb === undefined) return -1;
+    if (typeof va === "number" && typeof vb === "number") return sinal * (va - vb);
+    return sinal * String(va).localeCompare(String(vb), "pt-BR");
+  });
+  desenharTabela(ordenadas);
+}
+
+function poligonosDe(geometria) {
+  if (!geometria) return [];
+  if (geometria.type === "Polygon") return [geometria.coordinates || []];
+  if (geometria.type === "MultiPolygon") return geometria.coordinates || [];
+  if (geometria.type === "GeometryCollection") {
+    return (geometria.geometries || []).flatMap(poligonosDe);
+  }
+  return [];
+}
+
+function aneisDe(geometria) {
+  return poligonosDe(geometria).flat();
+}
+
+function visitarCoordenadas(coords, fn) {
+  if (!Array.isArray(coords)) return;
+  if (typeof coords[0] === "number") { fn(coords[0], coords[1]); return; }
+  for (const parte of coords) visitarCoordenadas(parte, fn);
+}
+
+function desenharMapa(dados) {
+  const svg = $("mapa");
+  const estado = $("mapa-estado");
+  svg.innerHTML = "";
+  const features = dados.features || [];
+  if (!features.length) {
+    estado.textContent = "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.";
+    return;
+  }
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const f of features) {
+    for (const anel of aneisDe(f.geometry)) {
+      visitarCoordenadas(anel, (lon, lat) => {
+        minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+        minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+      });
+    }
+  }
+  if (!isFinite(minLon)) {
+    estado.textContent = "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.";
+    return;
+  }
+  // Projeção linear lon/lat com escala única (sem distorcer a forma).
+  const largura = 720, altura = 420, margem = 16;
+  const dLon = (maxLon - minLon) || 1, dLat = (maxLat - minLat) || 1;
+  const escala = Math.min((largura - 2 * margem) / dLon, (altura - 2 * margem) / dLat);
+  const sobraX = (largura - dLon * escala) / 2, sobraY = (altura - dLat * escala) / 2;
+  const projetar = (lon, lat) => [sobraX + (lon - minLon) * escala, altura - sobraY - (lat - minLat) * escala];
+  const ns = "http://www.w3.org/2000/svg";
+  for (const f of features) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      // Um único path por polígono, com todos os anéis como
+      // subcaminhos: com "evenodd", os anéis interiores (buracos)
+      // recortam em vez de serem pintados por cima.
+      const path = document.createElementNS(ns, "path");
+      const d = poligono.map((anel) => anel.map((ponto, i) => {
+        const [x, y] = projetar(ponto[0], ponto[1]);
+        return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      }).join(" ") + " Z").join(" ");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "#4da3ff");
+      path.setAttribute("fill-opacity", "0.30");
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("stroke", "#4da3ff");
+      path.setAttribute("stroke-width", "0.8");
+      const titulo = document.createElementNS(ns, "title");
+      titulo.textContent = texto((f.properties || {}).cod_imovel);
+      path.appendChild(titulo);
+      svg.appendChild(path);
+    }
+  }
+  let mensagemMapa = "Mapa com " + fmt.format(dados.n_geometrias) + " de " +
+    fmt.format(dados.n_devolvidos) + " imóveis devolvidos pela consulta (" +
+    fmt.format(dados.n_resultados) + " no total).";
+  if (dados.truncado) {
+    mensagemMapa += " Mapa limitado aos imóveis desta página do resultado; aumente o limite para desenhar mais.";
+  }
+  estado.textContent = mensagemMapa;
+}
+
+async function pedirMapa(filtro, meuPedido) {
+  if (meuPedido === undefined) meuPedido = ++sequenciaPedidos;
+  if (!pedidoRecente(meuPedido)) return;
+  const estado = $("mapa-estado");
+  $("mapa").innerHTML = "";
+  estado.textContent = "A carregar a geometria dos imóveis…";
+  try {
+    const r = await fetch("/v1/mapa", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(filtro || {})
+    });
+    if (!pedidoRecente(meuPedido)) return;
+    if (!r.ok) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(meuPedido)) return;
+      // Degradação honesta: sem geometria, a tabela continua a mandar.
+      estado.textContent = (detalhe || "geometria indisponível neste ambiente") +
+        " A tabela acima continua completa e utilizável.";
+      return;
+    }
+    const dados = await r.json();
+    if (!pedidoRecente(meuPedido)) return;
+    desenharMapa(dados);
+  } catch (e) {
+    if (!pedidoRecente(meuPedido)) return;
+    estado.textContent = "Não consegui pedir o mapa neste ambiente. A tabela acima continua completa e utilizável.";
+  }
+}
+
+function mostrarResultado(d, meuPedido) {
+  if (meuPedido !== undefined && !pedidoRecente(meuPedido)) return;
+  limparMensagem();
+  ultimoFiltro = d.filtro_normalizado || {};
+  $("btn-csv").disabled = false;
+  desenharChips(ultimoFiltro);
+  const explicada = $("consulta-explicada");
+  explicada.innerHTML = "";
+  for (const frase of (d.consulta_explicada || [])) {
+    const li = document.createElement("li");
+    li.textContent = frase;
+    explicada.appendChild(li);
+  }
+  $("k-imoveis").textContent = fmt.format(d.n_resultados);
+  $("k-area").textContent = fmtArea.format(d.area_declarada_ha);
+  const perfil = d.perfil_modulos_fiscais || {};
+  $("k-perfil").textContent = fmt.format(perfil.ate_4 || 0) + " · " +
+    fmt.format(perfil.de_4_a_15 || 0) + " · " + fmt.format(perfil.acima_de_15 || 0);
+  $("k-nao-informado").textContent = fmt.format(perfil.nao_informado || 0);
+  linhasAtuais = d.linhas || [];
+  ordenacao = {campo: null, crescente: true};
+  desenharTabela(linhasAtuais);
+  const avisos = $("avisos");
+  avisos.innerHTML = "";
+  for (const aviso of (d.avisos || [])) {
+    const li = document.createElement("li");
+    li.textContent = aviso;
+    avisos.appendChild(li);
+  }
+  if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
+  const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
+  $("fontes").innerHTML = "";
+  const rotuloFontes = document.createElement("b");
+  rotuloFontes.textContent = "Fontes: ";
+  $("fontes").appendChild(rotuloFontes);
+  $("fontes").appendChild(document.createTextNode(f || "não informado"));
+  pedirMapa(ultimoFiltro, meuPedido);
+}
+
+async function perguntar() {
+  const pergunta = $("pergunta").value.trim();
+  if (!pergunta) {
+    mostrarMensagem("Escreva uma pergunta para consultar.", true);
+    $("pergunta").focus();
+    return;
+  }
+  const meuPedido = ++sequenciaPedidos;
+  limparMensagem();
+  try {
+    const r = await fetch("/v1/perguntar", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pergunta})
+    });
+    if (!pedidoRecente(meuPedido)) return;
+    if (r.status === 422) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(meuPedido)) return;
+      // A pergunta fica como está, editável, para tentar de novo.
+      mostrarMensagem(detalhe || "não consegui traduzir a pergunta", true);
+      $("pergunta").focus();
+      return;
+    }
+    if (r.status === 503) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(meuPedido)) return;
+      mostrarMensagem((detalhe || "tradutor indisponível") +
+        " Pode consultar já com os filtros estruturados abaixo, sem pergunta.", true);
+      const secao = $("filtros-estruturados");
+      secao.classList.add("destaque");
+      secao.scrollIntoView({behavior: "smooth", block: "start"});
+      return;
+    }
+    if (!r.ok) {
+      mostrarMensagem("Não consegui concluir a pergunta (" + r.status + "). Tente de novo ou use os filtros estruturados.", true);
+      return;
+    }
+    const dados = await r.json();
+    if (!pedidoRecente(meuPedido)) return;
+    mostrarResultado(dados, meuPedido);
+  } catch (e) {
+    if (!pedidoRecente(meuPedido)) return;
+    mostrarMensagem("Não consegui contactar a API. Pode tentar de novo ou usar os filtros estruturados.", true);
+  }
+}
+
+function filtroEstruturado() {
+  const filtro = {};
+  const municipio = $("f-municipio").value.trim();
+  if (municipio) filtro.cod_municipio_ibge = [municipio];
+  if ($("f-grupo").value) filtro.condicao_grupo = $("f-grupo").value;
+  if ($("f-de").value) filtro.condicao_alterada_de = $("f-de").value;
+  if ($("f-ate").value) filtro.condicao_alterada_ate = $("f-ate").value;
+  if ($("f-alerta").value) filtro.tem_alerta_mapbiomas_desde = $("f-alerta").value;
+  if ($("f-app").value) filtro.tem_app_a_recompor = $("f-app").value === "true";
+  const limite = parseInt($("f-limite").value, 10);
+  if (!isNaN(limite)) filtro.limite = limite;
+  return filtro;
+}
+
+async function consultarEstruturado(evento) {
+  evento.preventDefault();
+  const meuPedido = ++sequenciaPedidos;
+  $("filtros-estruturados").classList.remove("destaque");
+  limparMensagem();
+  try {
+    const r = await fetch("/v1/consultas", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(filtroEstruturado())
+    });
+    if (!pedidoRecente(meuPedido)) return;
+    if (!r.ok) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(meuPedido)) return;
+      mostrarMensagem("Não consegui consultar com estes filtros. " + detalhe, true);
+      return;
+    }
+    const dados = await r.json();
+    if (!pedidoRecente(meuPedido)) return;
+    mostrarResultado(dados, meuPedido);
+  } catch (e) {
+    if (!pedidoRecente(meuPedido)) return;
+    mostrarMensagem("Não consegui contactar a API. Tente de novo.", true);
+  }
+}
+
+async function transferirCsv() {
+  if (!ultimoFiltro) return;
+  try {
+    const r = await fetch("/v1/consultas", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({...ultimoFiltro, formato: "csv"})
+    });
+    if (!r.ok) {
+      mostrarMensagem("Não consegui gerar o CSV desta consulta.", true);
+      return;
+    }
+    const blob = await r.blob();
+    const endereco = URL.createObjectURL(blob);
+    const ligacao = document.createElement("a");
+    ligacao.href = endereco;
+    ligacao.download = "consulta-terralens.csv";
+    ligacao.click();
+    URL.revokeObjectURL(endereco);
+  } catch (e) {
+    mostrarMensagem("Não consegui gerar o CSV desta consulta.", true);
+  }
+}
+
+$("btn-perguntar").addEventListener("click", perguntar);
+$("form-estruturado").addEventListener("submit", consultarEstruturado);
+$("btn-csv").addEventListener("click", transferirCsv);
+</script>
+</body>
+</html>

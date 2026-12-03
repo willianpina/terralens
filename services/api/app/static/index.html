@@ -20,6 +20,10 @@
   .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
   .trilha{color:var(--fraco);font-size:12.5px}
   .trilha b{color:var(--suave);font-weight:600}
+  .nav{display:flex;gap:6px}
+  .nav a{color:var(--suave);text-decoration:none;border:1px solid var(--linha);
+    border-radius:999px;padding:3px 12px;font-size:12.5px;background:var(--chip)}
+  .nav a[aria-current="page"]{color:var(--texto);border-color:var(--azul)}
   header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
   .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
     font-size:12px;color:var(--suave);background:var(--chip)}
@@ -70,6 +74,10 @@
 <header>
   <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
   <div class="trilha">InovaCAR / Desafio 3 / <b>Painel municipal</b></div>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="/terralens/" aria-current="page">Painel</a>
+    <a href="/terralens/consulta.html">Consulta</a>
+  </nav>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
     <span class="pill" id="pill-municipio">Município —</span>

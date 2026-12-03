@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from datetime import date, datetime
 from typing import Any
@@ -227,6 +228,64 @@ def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
         "avisos": _avisos(con, filtro),
         "ms": ms,
     }
+
+
+_TAMANHO_LOTE_GEOMETRIA = 500
+
+
+def geometrias_dos_imoveis(
+    con: Any,
+    codigos: list[str],
+    *,
+    tamanho_lote: int = _TAMANHO_LOTE_GEOMETRIA,
+) -> dict[str, Any]:
+    """Geometrias GeoJSON dos imóveis pedidos, lidas de ``imovel.geom``.
+
+    Devolve ``{cod_imovel: geometria}`` com a geometria já descodificada
+    (o objeto GeoJSON que ``ST_AsGeoJSON`` produz). Só entram imóveis
+    pedidos que tenham geometria; código sem linha ou com ``geom``
+    ausente simplesmente não aparece no dicionário — quem chama decide
+    como contar e avisar. Todo o SQL é montado aqui, no motor, só com
+    placeholders ``?``; nenhum código entra no texto da consulta.
+
+    A leitura é feita em lotes para o ``IN`` não crescer sem limite
+    (a consulta devolve no máximo ``LIMITE_TETO`` imóveis). Em runtime
+    só se faz ``LOAD spatial`` — nunca ``INSTALL``; se a extensão ou a
+    coluna não existirem neste ambiente, o erro do DuckDB propaga e a
+    camada HTTP degrada para ``503``.
+
+    O ``LOAD`` é tentado mesmo sem códigos e a sua falha propaga: um
+    resultado vazio num ambiente sem geometria não pode fingir-se
+    disponível. Sem códigos, nenhuma consulta de geometria é executada.
+    """
+    if tamanho_lote < 1:
+        raise ValueError("tamanho_lote deve ser positivo")
+    unicos = list(dict.fromkeys(c for c in codigos if c))
+
+    con.execute("LOAD spatial;")
+    if not unicos:
+        return {}
+
+    geometrias: dict[str, Any] = {}
+    for inicio in range(0, len(unicos), tamanho_lote):
+        lote = unicos[inicio : inicio + tamanho_lote]
+        placeholders = ", ".join("?" for _ in lote)
+        linhas = con.execute(
+            "SELECT cod_imovel, ST_AsGeoJSON(geom) AS geometria "
+            f"FROM imovel WHERE cod_imovel IN ({placeholders}) "
+            "AND geom IS NOT NULL",
+            lote,
+        ).fetchall()
+        for cod_imovel, geometria in linhas:
+            if geometria is None:
+                continue
+            if isinstance(geometria, bytes):
+                geometria = geometria.decode("utf-8")
+            if isinstance(geometria, str):
+                geometria = json.loads(geometria)
+            if isinstance(geometria, dict):
+                geometrias[str(cod_imovel)] = geometria
+    return geometrias
 
 
 def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:

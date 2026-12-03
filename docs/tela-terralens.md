@@ -14,7 +14,7 @@ repositório) não se edita.
 
 | Tela | O que é | Endpoint(s) | Estado |
 | --- | --- | --- | --- |
-| `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas` | **Servível já.** "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`, que a API já devolve |
+| `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa` |
 | `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Quase.** Ver deltas abaixo |
 | `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de 7 imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | — (S07) | **Por construir.** Depende dos dados por imóvel R8–R12, que hoje só existem para os 7 códigos da triagem em `imovel_fato` — o ecrã já nasce limitado a esse lote |
 | Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
@@ -45,9 +45,17 @@ repositório) não se edita.
 
 **`d3-1` Consulta inteligente**
 1. O mapa mostra os **polígonos do resultado** ("86 dos 94 imóveis");
-   os endpoints de consulta não devolvem geometria. → Decidir a camada
-   de mapa (geometria local do snapshot; tiles externos introduzem
-   rede e termos de uso).
+   os endpoints de consulta não devolvem geometria. → **Resolvido na
+   fase 3 (decisão do humano, 2026-12-02):** geometria local do
+   snapshot, sem tiles externos. `POST /v1/mapa` reutiliza a consulta
+   e lê `imovel.geom` com `ST_AsGeoJSON` no motor
+   (`geometrias_dos_imoveis`, em lotes, só placeholders), devolvendo
+   uma FeatureCollection com um polígono por imóvel devolvido. A
+   página desenha os polígonos em SVG próprio (projeção linear
+   lon/lat). Sem `spatial` ou sem a coluna neste ambiente, o endpoint
+   responde `503` ("geometria indisponível neste ambiente") e a
+   tabela continua completa — nunca um mapa fingido. Fora da página
+   (página = limite da consulta), há aviso de truncagem.
 2. Chips e "Editar filtros" = `Filtro` fechado, campo a campo. O que o
    filtro não tem (embargo/PRODES/DETER por imóvel) não aparece.
 3. Aviso fixo e rodapé de fontes da tela casam com `avisos`/`fontes`
@@ -85,7 +93,32 @@ passo opcional posterior, **sem mudar código** (nesse caso a pergunta
 pode usar o Ollama instalado no próprio servidor).
 
 Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
-`d3-1`; (4) responsivo; (5) triagem `d3-2` com a S07.
+`d3-1` — **entregue** (ver abaixo); (4) responsivo; (5) triagem
+`d3-2` com a S07.
+
+## Entrega — fase 3: consulta `d3-1`
+
+Entregue nesta rodada, na mesma origem e sem números escritos à mão:
+
+- **Página** `services/api/app/static/consulta.html` em
+  `/terralens/consulta.html`: pergunta em português
+  (`POST /v1/perguntar`), chips do filtro traduzido e "Como a
+  resposta foi obtida" (`filtro_normalizado`/`consulta_explicada`),
+  KPIs e tabela ordenável do resultado, mapa SVG dos polígonos,
+  transferência em CSV e filtros estruturados (`POST /v1/consultas`)
+  como caminho que não depende do tradutor. Erros: tradução inválida
+  (`422`) mostra "não consegui traduzir" e mantém a pergunta
+  editável; tradutor em baixo (`503`) destaca os filtros
+  estruturados. Navegação Painel/Consulta no cabeçalho das duas
+  páginas.
+- **Mapa** `POST /v1/mapa` (corpo `ConsultaHTTP`): corre a consulta,
+  lê as geometrias dos imóveis devolvidos (teto do `limite`) e monta
+  a FeatureCollection; geometria sem simplificação na v1. A prova do
+  caminho feliz com `spatial` é no CI e na máquina da demonstração
+  (teste `spatial` em `packages/carcore/tests/test_geometria_s06.py`);
+  neste PC provam-se a montagem com `con` falso, a montagem da
+  FeatureCollection e a degradação honesta (`503` sem geometria, com
+  a tabela viva).
 
 ## Bloqueios antes de construir
 
@@ -94,15 +127,17 @@ Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
    a API ou cortar da tela.
 3. **Agregados IBAMA/DETER/PRODES municipais** (delta 2): nova
    agregação ou cortar da tela.
-4. **Geometria do mapa** (delta 1 do `d3-1`).
+4. **Geometria do mapa** (delta 1 do `d3-1`) — resolvido na fase 3
+   (geometria local via `POST /v1/mapa`; ver "Entrega — fase 3").
 5. **Stack da tela** (Winston): as telas de planejamento são HTML
    gerado e servem de oráculo visual; a aplicação real consome a API.
 
 ## Ordem de construção sugerida
 
 1. `d3-3` Painel municipal (com a extensão do resumo e o bloco
-   MapBiomas).
-2. `d3-1` Consulta (estruturada primeiro; pergunta com Ollama a seguir).
+   MapBiomas). ✔
+2. `d3-1` Consulta (estruturada primeiro; pergunta com Ollama a
+   seguir). ✔ — entregue na fase 3, com o mapa de geometria local.
 3. Versão responsiva das telas `d3-*` (celular do Desafio 3, por
    desenhar; a spec de celular existente é do Desafio 1).
 4. `d3-2` Triagem, com a S07.
