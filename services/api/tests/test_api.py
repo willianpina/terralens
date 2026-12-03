@@ -67,6 +67,16 @@ def test_post_consultas_94(cliente: TestClient) -> None:
     assert any("Não é parecer" in a for a in corpo["avisos"])
 
 
+def test_consulta_traz_medidor_com_referencia_medida(cliente: TestClient) -> None:
+    r = cliente.post("/v1/consultas", json=PEDIDO_94)
+    assert r.status_code == 200, r.text
+    ref = r.json()["referencia_download_nacional"]
+    # Content-Length do CSV nacional de temas do Sicar, medido em 03/12/2026.
+    assert ref["bytes"] == 3594760858
+    assert ref["medido_em"] == "03/12/2026"
+    assert ref["fonte"].startswith("https://")
+
+
 def test_get_imoveis_mesmo_resultado_que_post(cliente: TestClient) -> None:
     r = cliente.get(
         "/v1/imoveis",

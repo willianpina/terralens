@@ -38,6 +38,7 @@ from carcore.consulta.filtros import Filtro
 from carcore.consulta.triagem import lote_triagem
 
 from app.configuracao import ConfiguracaoTradutor
+from app.medidor import com_medidor
 from app.tradutor import (
     TraducaoInvalida,
     Tradutor,
@@ -319,7 +320,7 @@ def create_app(
         filtro, formato = _filtro_da_query(request)
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, filtro)
-        return _resposta(resultado, formato)
+        return _resposta(com_medidor(resultado), formato)
 
     @app.get("/v1/triagem")
     def obter_triagem(request: Request) -> Response:
@@ -370,7 +371,7 @@ def create_app(
     ) -> Response:
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, pedido.como_filtro())
-        return _resposta(resultado, pedido.formato)
+        return _resposta(com_medidor(resultado), pedido.formato)
 
     @app.post("/v1/mapa")
     def mapa(request: Request, pedido: ConsultaHTTP) -> dict[str, Any]:
@@ -509,7 +510,7 @@ def create_app(
             ) from exc
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, filtro)
-        return _resposta(resultado, pedido.formato)
+        return _resposta(com_medidor(resultado), pedido.formato)
 
     @app.get("/v1/municipios/{ibge}/resumo")
     def resumo(request: Request, ibge: str) -> dict[str, Any]:

@@ -97,6 +97,7 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
         'id="k-imoveis"',
         'id="k-area"',
         'id="k-perfil"',
+        'id="medidor"',
         'id="resultados"',
         'id="mapa"',
         'id="btn-csv"',

@@ -127,6 +127,8 @@
   .kpi .val small{font-size:12px;color:var(--mu);font-weight:500;margin-left:3px}
   .kpi .nota{color:var(--mu);font-size:10px}
   .kpi .mini{position:absolute;top:13px;right:13px;opacity:.6}
+  .medidor{color:var(--mu);font-size:11px;margin:0}
+  .medidor b{color:var(--tx);font-weight:600}
   .grade{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:12px;align-items:start}
   .grade .col-dir{display:flex;flex-direction:column;gap:12px;min-width:0}
   .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -227,6 +229,7 @@
     <div class="kpi"><span class="mini" style="color:var(--gr)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
     <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado; botões na tabela</div></div>
   </section>
+  <p class="medidor" id="medidor" hidden></p>
 
   <section class="cartao" id="filtros-estruturados" hidden>
     <div class="ph">Filtros estruturados (sem pergunta)</div>
@@ -726,8 +729,28 @@ function mostrarResultado(d, seq) {
   rotuloFontes.textContent = "Fontes: ";
   $("fontes").appendChild(rotuloFontes);
   $("fontes").appendChild(document.createTextNode(f || "não informado"));
+  desenharMedidor(d);
   desenharContexto(d, seq);
   pedirMapa(ultimoFiltro, seq);
+}
+
+function fmtBytes(n) {
+  if (n < 1000) return fmt.format(n) + " B";
+  if (n < 1000 * 1000) return fmtArea.format(n / 1000) + " KB";
+  if (n < 1000 * 1000 * 1000) return fmtArea.format(n / (1000 * 1000)) + " MB";
+  return fmtArea.format(n / (1000 * 1000 * 1000)) + " GB";
+}
+
+function desenharMedidor(d) {
+  const caixa = $("medidor");
+  const ref = d.referencia_download_nacional;
+  if (!ref || !d.bytes) { caixa.hidden = true; return; }
+  caixa.textContent =
+    "Medidor de economia: esta resposta tem " + fmtBytes(d.bytes) +
+    ". Sem a Terralens, a referência seria baixar a base nacional de " +
+    "temas ambientais do Sicar (" + fmtBytes(ref.bytes) +
+    ", medido em " + ref.medido_em + ").";
+  caixa.hidden = false;
 }
 
 async function perguntar() {
