@@ -9,45 +9,58 @@
     --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
     --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
     --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
-    --chip:#16222d;
+    --chip:#16222d; --teal:#2fbf9b;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fundo);color:var(--texto);
+  body{margin:0;background:var(--fundo);color:var(--texto);display:flex;
     font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+  .rail{width:48px;flex:none;background:var(--painel2);border-right:1px solid var(--linha);
+    display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
+    position:sticky;top:0;height:100vh}
+  .rail .marca{color:var(--teal);font-size:19px;margin-bottom:12px}
+  .rail a,.rail span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+    border-radius:8px;color:var(--suave);text-decoration:none;font-size:16px}
+  .rail a:hover{color:var(--texto);background:var(--chip)}
+  .rail a[aria-current="page"]{color:var(--texto);background:var(--chip);
+    box-shadow:inset 2px 0 0 var(--teal)}
+  .rail span{opacity:.38;cursor:not-allowed}
+  .rail .fim{margin-top:auto}
+  .rail a:focus-visible,button:focus-visible,textarea:focus-visible,
+  input:focus-visible,select:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+  .coluna{flex:1;min-width:0}
   header{display:flex;align-items:center;gap:16px;padding:10px 20px;
     border-bottom:1px solid var(--linha);background:var(--painel2)}
   .logo{font-weight:700;letter-spacing:.14em}
   .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
   .trilha{color:var(--fraco);font-size:12.5px}
   .trilha b{color:var(--suave);font-weight:600}
-  .nav{display:flex;gap:6px}
-  .nav a{color:var(--suave);text-decoration:none;border:1px solid var(--linha);
-    border-radius:999px;padding:3px 12px;font-size:12.5px;background:var(--chip)}
-  .nav a[aria-current="page"]{color:var(--texto);border-color:var(--azul)}
-  .nav a:focus-visible,button:focus-visible,textarea:focus-visible,
-  input:focus-visible,select:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
   header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
   .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
     font-size:12px;color:var(--suave);background:var(--chip)}
   .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
     background:var(--verde);margin-right:6px}
   main{padding:18px 20px 8px;max-width:1560px;margin:0 auto}
-  .aviso{border:1px solid var(--linha);border-left:3px solid var(--ambar);
-    background:var(--painel);padding:8px 12px;border-radius:6px;color:var(--suave);
-    font-size:12.5px;margin-bottom:14px}
-  h1{font-size:20px;margin:2px 0 2px}
-  .sub{color:var(--fraco);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+  .sub{color:var(--teal);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+  .titulo-linha{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  h1{font-size:21px;margin:2px 0 10px}
+  .titulo-linha .nota-titulo{color:var(--suave);font-size:13px}
+  .titulo-linha .dir{margin-left:auto}
+  .aviso{border:1px solid var(--linha);background:var(--painel);padding:8px 12px;
+    border-radius:6px;color:var(--suave);font-size:12.5px;margin-bottom:14px;
+    display:flex;gap:10px;align-items:baseline}
+  .aviso .dir{margin-left:auto;color:var(--fraco);font-size:11.5px;white-space:nowrap}
   .cartao{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
     padding:14px;margin-bottom:12px}
   .cartao h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;
     color:var(--suave);margin:0 0 12px;font-weight:600}
   .cartao.destaque{border-color:var(--ambar)}
+  .cartao.pergunta{border-color:#1f4d40;background:linear-gradient(180deg,#0e1a17,#0d141b)}
   label{display:block;color:var(--suave);font-size:12.5px;margin-bottom:6px}
-  textarea{width:100%;background:var(--painel2);color:var(--texto);
-    border:1px solid var(--linha);border-radius:6px;padding:10px 12px;
-    font:inherit;resize:vertical}
+  textarea{width:100%;background:transparent;color:var(--texto);border:0;
+    padding:2px 0;font:inherit;font-size:16px;resize:vertical}
+  textarea:focus-visible{outline-offset:4px}
   .linha-acoes{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-  button{background:var(--azul);color:#06121f;border:0;border-radius:6px;
+  button{background:var(--teal);color:#06121f;border:0;border-radius:6px;
     padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
   button.secundario{background:var(--chip);color:var(--suave);
     border:1px solid var(--linha);font-weight:400}
@@ -56,17 +69,27 @@
   .mensagem{border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
   .mensagem.erro{background:#2a1512;border:1px solid var(--vermelho);color:#f0b3ab}
   .mensagem.info{background:var(--painel);border:1px solid var(--linha);color:var(--suave)}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:var(--chip);border:1px solid var(--linha);border-radius:999px;
-    padding:3px 11px;font-size:12.5px}
+  .chips-linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .chip{background:var(--chip);border:1px solid var(--linha);border-radius:6px;
+    padding:3px 10px;font-size:12.5px}
   .chip b{color:var(--suave);font-weight:600}
+  .chip.ambar{border-color:#6b4d1c;color:#f0c98a}
+  .chip.azul{border-color:#274a75;color:#a9ccf5}
+  .chips-linha .dir{margin-left:auto;color:var(--fraco);font-size:11.5px}
   .vazio{color:var(--fraco);font-size:13px}
-  ul.explicada{margin:6px 0 0;padding-left:18px;color:var(--suave);font-size:13px}
+  .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12.5px;
+    color:#9fd8c9;background:var(--painel2);border:1px solid var(--linha);
+    border-radius:6px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  ul.avisos{margin:10px 0 0;padding-left:18px;color:var(--suave);font-size:12.5px}
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 12px}
-  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:12px 14px}
+  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
+    padding:12px 14px;position:relative}
   .kpi .rot{color:var(--fraco);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
   .kpi .val{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:14px;color:var(--suave);font-weight:400}
   .kpi .nota{color:var(--suave);font-size:12px;margin-top:2px}
+  .kpi .mini{position:absolute;top:10px;right:12px;color:var(--fraco);font-size:13px}
+  .grade{display:grid;grid-template-columns:1fr 340px;gap:12px;align-items:start}
   .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .campos input,.campos select{width:100%;background:var(--painel2);color:var(--texto);
     border:1px solid var(--linha);border-radius:6px;padding:8px 10px;font:inherit}
@@ -75,64 +98,84 @@
   th,td{border-bottom:1px solid var(--linha);padding:6px 8px;text-align:left;
     white-space:nowrap;font-variant-numeric:tabular-nums}
   th{color:var(--suave)}
+  td.num,th.num{text-align:right}
+  td.car{font-family:ui-monospace,Consolas,monospace;color:#8fd0ff;font-size:12px}
   th button{background:none;border:0;border-radius:0;color:inherit;font:inherit;
     padding:0;cursor:pointer}
   th button:hover{color:var(--texto)}
   th button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  .mostrando{color:var(--fraco);font-size:12px;margin-top:10px}
+  .barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}
+  .barra .nome{color:var(--texto);font-size:12.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .barra .num{font-variant-numeric:tabular-nums;color:var(--suave);font-size:12.5px}
+  .barra .trilho{grid-column:1/3;height:5px;background:#16222d;border-radius:3px}
+  .barra .enche{height:5px;border-radius:3px;background:var(--azul)}
+  .barra.pend .enche{background:var(--ambar)} .barra.conf .enche{background:var(--verde)}
+  .barra.canc .enche{background:var(--vermelho)}
   svg.mapa{width:100%;height:auto;display:block;background:var(--painel2);
     border:1px solid var(--linha);border-radius:6px}
   .mapa-estado{color:var(--fraco);font-size:13px;margin-top:8px}
-  ul.avisos{margin:0;padding-left:18px;color:var(--suave);font-size:12.5px}
   footer{max-width:1560px;margin:0 auto;padding:10px 20px 22px;color:var(--fraco);
     font-size:12px;border-top:1px solid var(--linha)}
   footer b{color:var(--suave);font-weight:600}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
-    .campos{grid-template-columns:1fr}}
+    .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<aside class="rail" aria-label="Navegação principal">
+  <div class="marca" aria-hidden="true">⬡</div>
+  <a href="/terralens/consulta.html" aria-current="page" title="Consulta inteligente">⌕</a>
+  <a href="/terralens/" title="Painel municipal">▦</a>
+  <span title="Triagem em lote (S07, em construção)">▤</span>
+  <a class="fim" href="/docs" title="API (OpenAPI)">⚙</a>
+</aside>
+<div class="coluna">
 <header>
   <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
   <div class="trilha">InovaCAR / Desafio 3 / <b>Consulta inteligente</b></div>
-  <nav class="nav" aria-label="Navegação principal">
-    <a href="/terralens/">Painel</a>
-    <a href="/terralens/consulta.html" aria-current="page">Consulta</a>
-  </nav>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
   </div>
 </header>
 <main>
-  <div class="sub">Consulta inteligente</div>
-  <h1>Consulta inteligente</h1>
-  <div class="aviso" id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</div>
+  <div class="sub">Exploração / Dados abertos do CAR</div>
+  <div class="titulo-linha">
+    <h1>Pergunte ao território</h1>
+    <span class="nota-titulo">Uma resposta, as suas fontes e os seus limites</span>
+    <span class="dir"><a href="#resultados-cartao"><button type="button" class="secundario">Ver consulta</button></a></span>
+  </div>
+  <div class="aviso"><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
-  <section class="cartao">
-    <h2>Pergunta em português</h2>
+  <section class="cartao pergunta">
     <label for="pergunta">Escreva a sua pergunta sobre imóveis rurais (CAR)</label>
-    <textarea id="pergunta" rows="3" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
+    <textarea id="pergunta" rows="2" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
     <div class="linha-acoes">
-      <button type="button" id="btn-perguntar">Perguntar</button>
+      <button type="button" class="secundario" id="btn-editar-filtros">Editar filtros</button>
+      <button type="button" id="btn-perguntar">Consultar dados →</button>
       <span class="nota">A pergunta não é registada; só o filtro traduzido é mostrado, para confirmar antes de confiar no resultado.</span>
+    </div>
+    <div class="chips-linha">
+      <div class="chips" id="chips-filtro" style="display:contents"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
+      <span class="dir" id="filtro-estado"></span>
     </div>
   </section>
 
-  <section class="cartao">
-    <h2>Filtro entendido</h2>
-    <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou use os filtros estruturados.</span></div>
-    <h2 style="margin-top:14px">Como a resposta foi obtida</h2>
-    <ul class="explicada" id="consulta-explicada"></ul>
-  </section>
-
   <section class="kpis" aria-label="Resumo do resultado">
-    <div class="kpi"><div class="rot">Imóveis</div><div class="val" id="k-imoveis">—</div><div class="nota">No resultado da consulta</div></div>
-    <div class="kpi"><div class="rot">Área declarada</div><div class="val" id="k-area">—</div><div class="nota">Soma das áreas declaradas (ha)</div></div>
-    <div class="kpi"><div class="rot">Perfil por módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Até 4 · mais de 4 até 15 · acima de 15</div></div>
-    <div class="kpi"><div class="rot">Módulos não informados</div><div class="val" id="k-nao-informado">—</div><div class="nota">Sem dado de módulos fiscais</div></div>
+    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Imóveis no resultado</div><div class="val" id="k-imoveis">—</div><div class="nota">Devolvidos pela consulta</div></div>
+    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Área declarada somada</div><div class="val" id="k-area">—</div><div class="nota" id="k-area-nota">Soma das áreas declaradas</div></div>
+    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
+    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado</div>
+      <div class="linha-acoes">
+        <button type="button" class="secundario" id="btn-csv" disabled>Baixar CSV</button>
+        <button type="button" class="secundario" id="btn-json" disabled>Baixar JSON</button>
+      </div>
+    </div>
   </section>
 
-  <section class="cartao" id="filtros-estruturados">
+  <section class="cartao" id="filtros-estruturados" hidden>
     <h2>Filtros estruturados (sem pergunta)</h2>
     <form id="form-estruturado">
       <div class="campos">
@@ -185,64 +228,87 @@
     </form>
   </section>
 
-  <section class="cartao">
-    <h2>Resultados</h2>
-    <div class="linha-acoes" style="margin:0 0 10px">
-      <button type="button" class="secundario" id="btn-csv" disabled>Transferir CSV</button>
-      <span class="nota">Ordene pelos botões nos cabeçalhos da tabela.</span>
+  <div class="grade">
+    <section class="cartao" id="resultados-cartao">
+      <h2 id="resultados-titulo">Resultado em tabela</h2>
+      <div class="tabela-wrap">
+        <table id="resultados">
+          <thead id="resultados-head"></thead>
+          <tbody id="resultados-body"></tbody>
+        </table>
+      </div>
+      <p class="vazio" id="resultados-vazio">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
+      <div class="mostrando" id="mostrando"></div>
+    </section>
+
+    <div>
+      <section class="cartao">
+        <h2>Perfil dos imóveis</h2>
+        <div id="perfil-distribuicao"><span class="vazio">Sem resultado ainda.</span></div>
+        <div id="contexto-bloco" hidden>
+          <h2 style="margin-top:16px" id="contexto-titulo">Contexto</h2>
+          <div id="contexto-barras"></div>
+        </div>
+      </section>
+      <section class="cartao">
+        <h2>Como a resposta foi obtida</h2>
+        <div class="mono" id="consulta-explicada">Ainda não há consulta.</div>
+        <ul class="avisos" id="avisos"></ul>
+      </section>
     </div>
-    <div class="tabela-wrap">
-      <table id="resultados">
-        <thead id="resultados-head"></thead>
-        <tbody id="resultados-body"></tbody>
-      </table>
-    </div>
-    <p class="vazio" id="resultados-vazio">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
-  </section>
+  </div>
 
   <section class="cartao">
     <h2>Mapa do resultado</h2>
-    <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado; a mesma informação está na tabela acima"></svg>
-    <div class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</div>
-  </section>
-
-  <section class="cartao">
-    <h2>Avisos</h2>
-    <ul class="avisos" id="avisos"></ul>
+    <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
+    <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
   </section>
 </main>
 <footer id="fontes">Fontes: —</footer>
+</div>
 
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmtArea = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const $ = (id) => document.getElementById(id);
 
-let linhasAtuais = [];
 let ultimoFiltro = null;
+let linhasAtuais = [];
 let ordenacao = {campo: null, crescente: true};
-// Token de sequência: respostas assíncronas fora de ordem não podem
-// sobrepor o ecrã — só o pedido mais recente pinta.
-let sequenciaPedidos = 0;
 
-function pedidoRecente(meuPedido) {
-  return meuPedido === sequenciaPedidos;
-}
+// Token de sequência: só o pedido mais recente pode pintar o ecrã.
+// Sem isto, uma resposta lenta (pergunta ao Ollama, mapa) podia
+// sobrepor o resultado de uma consulta mais recente.
+let sequencia = 0;
+const novoPedido = () => ++sequencia;
+const pedidoRecente = (seq) => seq === sequencia;
 
 const ROTULOS_FILTRO = {
-  cod_municipio_ibge: "município IBGE",
-  condicao_grupo: "grupo de condição",
-  condicao: "condição",
-  condicao_wfs: "condição (WFS)",
-  condicao_alterada_de: "mudança de condição desde",
-  condicao_alterada_ate: "mudança de condição até",
+  cod_municipio_ibge: "Município (IBGE)",
+  condicao_grupo: "Grupo de condição",
+  condicao_alterada_de: "Mudança de condição desde",
+  condicao_alterada_ate: "Mudança de condição até",
+  tem_alerta_mapbiomas_desde: "Alerta MapBiomas desde",
   tem_app_a_recompor: "APP a recompor",
-  tem_alerta_mapbiomas_desde: "alerta MapBiomas desde",
-  status_imovel: "situação do imóvel",
-  tipo_imovel: "tipo de imóvel",
-  uf: "UF",
-  limite: "limite"
+  modulos_fiscais_min: "Módulos fiscais (mín.)",
+  modulos_fiscais_max: "Módulos fiscais (máx.)",
+  area_ha_min: "Área (mín., ha)",
+  area_ha_max: "Área (máx., ha)",
+  limite: "Limite"
 };
+const ROTULOS_COLUNA = {
+  cod_imovel: "Registro CAR",
+  condicao_temas: "Condição no Temas",
+  data_alteracao_condicao: "Última mudança",
+  area_ha: "Área (ha)",
+  modulos_fiscais: "Módulos fiscais",
+  condicao_wfs: "Condição no WFS",
+  status_imovel: "Estado",
+  uf: "UF",
+  cod_municipio_ibge: "Município"
+};
+const ORDEM_COLUNAS = ["cod_imovel", "condicao_temas", "data_alteracao_condicao",
+  "area_ha", "modulos_fiscais", "condicao_wfs", "status_imovel", "uf", "cod_municipio_ibge"];
 
 function texto(valor) {
   if (valor === null || valor === undefined || valor === "") return "não informado";
@@ -276,11 +342,29 @@ async function detalheDe(resposta) {
   }
 }
 
+function classeChip(campo) {
+  if (campo.startsWith("condicao")) return "ambar";
+  if (campo.includes("_de") || campo.includes("_ate") || campo.includes("desde")) return "azul";
+  return "";
+}
+
+const CAMPOS_INTERNOS = new Set(["campos", "limite", "cursor"]);
+const GRUPO_ROTULOS = {
+  aguardando_analise: "aguardando análise",
+  em_analise: "em análise",
+  analisado_com_pendencias: "analisado, com pendências",
+  analisado_aguardando_regularizacao: "analisado, aguardando regularização",
+  analisado_em_conformidade: "analisado, em conformidade",
+  em_regularizacao: "em regularização",
+  cancelado: "cancelado"
+};
+
 function desenharChips(filtro) {
   const caixa = $("chips-filtro");
   caixa.innerHTML = "";
-  const itens = Object.entries(filtro || {}).filter(([, v]) =>
-    v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0));
+  const itens = Object.entries(filtro || {}).filter(([campo, v]) =>
+    !CAMPOS_INTERNOS.has(campo) && v !== null && v !== undefined &&
+    !(Array.isArray(v) && v.length === 0));
   if (!itens.length) {
     const vazio = document.createElement("span");
     vazio.className = "vazio";
@@ -290,13 +374,77 @@ function desenharChips(filtro) {
   }
   for (const [campo, valor] of itens) {
     const chip = document.createElement("span");
-    chip.className = "chip";
+    chip.className = "chip " + classeChip(campo);
     const rotulo = document.createElement("b");
     rotulo.textContent = (ROTULOS_FILTRO[campo] || campo) + ": ";
     chip.appendChild(rotulo);
-    chip.appendChild(document.createTextNode(texto(valor)));
+    const legivel = campo === "condicao_grupo" ? (GRUPO_ROTULOS[valor] || valor) : valor;
+    chip.appendChild(document.createTextNode(texto(legivel)));
     caixa.appendChild(chip);
   }
+}
+
+function barrasHTML(itens, maximo, classeFn) {
+  return itens.map(([nome, n, pct]) => `
+    <div class="barra ${classeFn ? classeFn(nome) : ""}">
+      <div class="nome" title="${nome}">${nome}</div>
+      <div class="num">${fmt.format(n)}${pct !== undefined ? " · " + pct : ""}</div>
+      <div class="trilho"><div class="enche" style="width:${maximo ? (100*n/maximo).toFixed(1) : 0}%"></div></div>
+    </div>`).join("");
+}
+
+function desenharPerfil(d) {
+  const perfil = d.perfil_modulos_fiscais || {};
+  const total = d.n_resultados || 0;
+  const pct = (n) => total ? (100*n/total).toFixed(1).replace(".", ",") + "%" : "";
+  const itens = [
+    ["Até 4 módulos", perfil.ate_4 || 0, pct(perfil.ate_4 || 0)],
+    ["Acima de 4 até 15", perfil.de_4_a_15 || 0, pct(perfil.de_4_a_15 || 0)],
+    ["Acima de 15", perfil.acima_de_15 || 0, pct(perfil.acima_de_15 || 0)],
+    ["Não informado", perfil.nao_informado || 0, pct(perfil.nao_informado || 0)]
+  ];
+  $("perfil-distribuicao").innerHTML = "<div class='nota' style='margin-bottom:8px'>Distribuição por módulos fiscais</div>" +
+    barrasHTML(itens, Math.max(...itens.map(x => x[1]), 1), null);
+  $("k-perfil").textContent = fmt.format(perfil.ate_4 || 0);
+}
+
+async function desenharContexto(d, seq) {
+  const municipios = (d.filtro_normalizado || {}).cod_municipio_ibge || [];
+  if (!municipios.length) { $("contexto-bloco").hidden = true; return; }
+  try {
+    const r = await fetch("/v1/municipios/" + municipios[0] + "/resumo");
+    if (!r.ok || !pedidoRecente(seq)) return;
+    const resumo = await r.json();
+    if (!pedidoRecente(seq)) return;
+    const ctx = resumo.contexto_2026 || {};
+    const itens = [
+      ["Aguardando regularização", ctx.aguardando_regularizacao || 0],
+      ["Com pendências (resultado)", ctx.com_pendencias || 0],
+      ["Em conformidade", ctx.em_conformidade || 0],
+      ["Em regularização", ctx.em_regularizacao || 0]
+    ];
+    const totalCtx = ctx.total || itens.reduce((a, x) => a + x[1], 0);
+    const comPct = itens.map(([nome, n]) => [nome, n,
+      totalCtx ? (100*n/totalCtx).toFixed(1).replace(".", ",") + "%" : ""]);
+    $("contexto-titulo").textContent = "Contexto: analisados com mudança em 2026 · " + fmt.format(totalCtx);
+    $("contexto-barras").innerHTML = barrasHTML(comPct,
+      Math.max(...itens.map(x => x[1]), 1),
+      (nome) => nome.startsWith("Com pendências") ? "pend" : nome === "Em conformidade" ? "conf" : nome === "Em regularização" ? "canc" : "");
+    $("contexto-bloco").hidden = false;
+  } catch (e) {
+    $("contexto-bloco").hidden = true;
+  }
+}
+
+function valorCelula(campo, valor) {
+  if (valor === null || valor === undefined || valor === "") return "não informado";
+  if (campo === "data_alteracao_condicao") {
+    const iso = String(valor).slice(0, 10);
+    const partes = iso.split("-");
+    return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : iso;
+  }
+  if (campo === "area_ha" || campo === "modulos_fiscais") return fmtArea.format(valor);
+  return texto(valor);
 }
 
 function desenharTabela(linhas) {
@@ -305,21 +453,23 @@ function desenharTabela(linhas) {
   head.innerHTML = "";
   body.innerHTML = "";
   $("resultados-vazio").hidden = linhas.length > 0;
-  if (!linhas.length) return;
-  const colunas = Object.keys(linhas[0]);
+  if (!linhas.length) { $("mostrando").textContent = ""; return; }
+  const presentes = Object.keys(linhas[0]);
+  // Só as colunas do modelo aprovado (d3-1); o recorte completo,
+  // com todos os campos, vai no CSV/JSON.
+  const colunas = ORDEM_COLUNAS.filter(c => presentes.includes(c));
   const trHead = document.createElement("tr");
   for (const campo of colunas) {
     const th = document.createElement("th");
     th.scope = "col";
+    if (campo === "area_ha" || campo === "modulos_fiscais") th.className = "num";
     if (ordenacao.campo === campo) {
       th.setAttribute("aria-sort", ordenacao.crescente ? "ascending" : "descending");
     }
-    const seta = ordenacao.campo === campo ? (ordenacao.crescente ? " ↑" : " ↓") : "";
-    // Botão dentro do th: ordenação operável também por teclado
-    // (Enter/Espaço, com foco visível), não só por clique no th.
     const botao = document.createElement("button");
     botao.type = "button";
-    botao.textContent = campo + seta;
+    const seta = ordenacao.campo === campo ? (ordenacao.crescente ? " ↑" : " ↓") : "";
+    botao.textContent = (ROTULOS_COLUNA[campo] || campo) + seta;
     botao.addEventListener("click", () => ordenarPor(campo));
     th.appendChild(botao);
     trHead.appendChild(th);
@@ -329,7 +479,9 @@ function desenharTabela(linhas) {
     const tr = document.createElement("tr");
     for (const campo of colunas) {
       const td = document.createElement("td");
-      td.textContent = texto(linha[campo]);
+      if (campo === "cod_imovel") td.className = "car";
+      if (campo === "area_ha" || campo === "modulos_fiscais") td.className = "num";
+      td.textContent = valorCelula(campo, linha[campo]);
       tr.appendChild(td);
     }
     body.appendChild(tr);
@@ -351,6 +503,8 @@ function ordenarPor(campo) {
     return sinal * String(va).localeCompare(String(vb), "pt-BR");
   });
   desenharTabela(ordenadas);
+  $("mostrando").textContent = "Mostrando " + fmt.format(ordenadas.length) +
+    " de " + fmt.format(ultimoTotal) + " · ordenado por " + (ROTULOS_COLUNA[campo] || campo);
 }
 
 function poligonosDe(geometria) {
@@ -361,10 +515,6 @@ function poligonosDe(geometria) {
     return (geometria.geometries || []).flatMap(poligonosDe);
   }
   return [];
-}
-
-function aneisDe(geometria) {
-  return poligonosDe(geometria).flat();
 }
 
 function visitarCoordenadas(coords, fn) {
@@ -384,11 +534,13 @@ function desenharMapa(dados) {
   }
   let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
   for (const f of features) {
-    for (const anel of aneisDe(f.geometry)) {
-      visitarCoordenadas(anel, (lon, lat) => {
-        minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
-        minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
-      });
+    for (const poligono of poligonosDe(f.geometry)) {
+      for (const anel of poligono) {
+        visitarCoordenadas(anel, (lon, lat) => {
+          minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+          minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+        });
+      }
     }
   }
   if (!isFinite(minLon)) {
@@ -404,15 +556,18 @@ function desenharMapa(dados) {
   const ns = "http://www.w3.org/2000/svg";
   for (const f of features) {
     for (const poligono of poligonosDe(f.geometry)) {
-      // Um único path por polígono, com todos os anéis como
-      // subcaminhos: com "evenodd", os anéis interiores (buracos)
-      // recortam em vez de serem pintados por cima.
+      // Um único path por polígono, com todos os anéis como subcaminhos
+      // e fill-rule evenodd: os anéis interiores (buracos) são
+      // recortados, não pintados.
       const path = document.createElementNS(ns, "path");
-      const d = poligono.map((anel) => anel.map((ponto, i) => {
-        const [x, y] = projetar(ponto[0], ponto[1]);
-        return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
-      }).join(" ") + " Z").join(" ");
-      path.setAttribute("d", d);
+      let d = "";
+      for (const anel of poligono) {
+        d += anel.map((ponto, i) => {
+          const [x, y] = projetar(ponto[0], ponto[1]);
+          return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ") + " Z ";
+      }
+      path.setAttribute("d", d.trim());
       path.setAttribute("fill", "#4da3ff");
       path.setAttribute("fill-opacity", "0.30");
       path.setAttribute("fill-rule", "evenodd");
@@ -433,9 +588,7 @@ function desenharMapa(dados) {
   estado.textContent = mensagemMapa;
 }
 
-async function pedirMapa(filtro, meuPedido) {
-  if (meuPedido === undefined) meuPedido = ++sequenciaPedidos;
-  if (!pedidoRecente(meuPedido)) return;
+async function pedirMapa(filtro, seq) {
   const estado = $("mapa-estado");
   $("mapa").innerHTML = "";
   estado.textContent = "A carregar a geometria dos imóveis…";
@@ -445,46 +598,51 @@ async function pedirMapa(filtro, meuPedido) {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(filtro || {})
     });
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     if (!r.ok) {
       const detalhe = await detalheDe(r);
-      if (!pedidoRecente(meuPedido)) return;
+      if (!pedidoRecente(seq)) return;
       // Degradação honesta: sem geometria, a tabela continua a mandar.
       estado.textContent = (detalhe || "geometria indisponível neste ambiente") +
         " A tabela acima continua completa e utilizável.";
       return;
     }
     const dados = await r.json();
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     desenharMapa(dados);
   } catch (e) {
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     estado.textContent = "Não consegui pedir o mapa neste ambiente. A tabela acima continua completa e utilizável.";
   }
 }
 
-function mostrarResultado(d, meuPedido) {
-  if (meuPedido !== undefined && !pedidoRecente(meuPedido)) return;
+let ultimoTotal = 0;
+
+function mostrarResultado(d, seq) {
   limparMensagem();
   ultimoFiltro = d.filtro_normalizado || {};
+  ultimoTotal = d.n_resultados || 0;
   $("btn-csv").disabled = false;
+  $("btn-json").disabled = false;
   desenharChips(ultimoFiltro);
-  const explicada = $("consulta-explicada");
-  explicada.innerHTML = "";
-  for (const frase of (d.consulta_explicada || [])) {
-    const li = document.createElement("li");
-    li.textContent = frase;
-    explicada.appendChild(li);
-  }
+  $("filtro-estado").textContent = "Filtro validado · resultado abaixo";
+  $("consulta-explicada").textContent = (d.consulta_explicada || []).join("\n") || "Consulta sem recortes.";
   $("k-imoveis").textContent = fmt.format(d.n_resultados);
-  $("k-area").textContent = fmtArea.format(d.area_declarada_ha);
-  const perfil = d.perfil_modulos_fiscais || {};
-  $("k-perfil").textContent = fmt.format(perfil.ate_4 || 0) + " · " +
-    fmt.format(perfil.de_4_a_15 || 0) + " · " + fmt.format(perfil.acima_de_15 || 0);
-  $("k-nao-informado").textContent = fmt.format(perfil.nao_informado || 0);
+  $("k-area").innerHTML = "";
+  $("k-area").appendChild(document.createTextNode(fmtArea.format(d.area_declarada_ha)));
+  const sufixo = document.createElement("small");
+  sufixo.textContent = " ha";
+  $("k-area").appendChild(sufixo);
+  if (d.area_declarada_rotulo) $("k-area-nota").textContent = d.area_declarada_rotulo;
+  desenharPerfil(d);
   linhasAtuais = d.linhas || [];
-  ordenacao = {campo: null, crescente: true};
-  desenharTabela(linhasAtuais);
+  // Como no modelo aprovado: ordenado pela área declarada, maior primeiro.
+  ordenacao = {campo: "area_ha", crescente: false};
+  const ordenadas = [...linhasAtuais].sort((a, b) => (b.area_ha || 0) - (a.area_ha || 0));
+  desenharTabela(ordenadas);
+  $("resultados-titulo").textContent = "Resultado em tabela · " + fmt.format(d.n_resultados) + " imóveis";
+  $("mostrando").textContent = "Mostrando " + fmt.format(linhasAtuais.length) +
+    " de " + fmt.format(d.n_resultados) + " · ordenado pela área declarada · sem dados do titular";
   const avisos = $("avisos");
   avisos.innerHTML = "";
   for (const aviso of (d.avisos || [])) {
@@ -499,17 +657,18 @@ function mostrarResultado(d, meuPedido) {
   rotuloFontes.textContent = "Fontes: ";
   $("fontes").appendChild(rotuloFontes);
   $("fontes").appendChild(document.createTextNode(f || "não informado"));
-  pedirMapa(ultimoFiltro, meuPedido);
+  desenharContexto(d, seq);
+  pedirMapa(ultimoFiltro, seq);
 }
 
 async function perguntar() {
+  const seq = novoPedido();
   const pergunta = $("pergunta").value.trim();
   if (!pergunta) {
     mostrarMensagem("Escreva uma pergunta para consultar.", true);
     $("pergunta").focus();
     return;
   }
-  const meuPedido = ++sequenciaPedidos;
   limparMensagem();
   try {
     const r = await fetch("/v1/perguntar", {
@@ -517,10 +676,10 @@ async function perguntar() {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({pergunta})
     });
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     if (r.status === 422) {
       const detalhe = await detalheDe(r);
-      if (!pedidoRecente(meuPedido)) return;
+      if (!pedidoRecente(seq)) return;
       // A pergunta fica como está, editável, para tentar de novo.
       mostrarMensagem(detalhe || "não consegui traduzir a pergunta", true);
       $("pergunta").focus();
@@ -528,10 +687,11 @@ async function perguntar() {
     }
     if (r.status === 503) {
       const detalhe = await detalheDe(r);
-      if (!pedidoRecente(meuPedido)) return;
+      if (!pedidoRecente(seq)) return;
       mostrarMensagem((detalhe || "tradutor indisponível") +
         " Pode consultar já com os filtros estruturados abaixo, sem pergunta.", true);
       const secao = $("filtros-estruturados");
+      secao.hidden = false;
       secao.classList.add("destaque");
       secao.scrollIntoView({behavior: "smooth", block: "start"});
       return;
@@ -541,10 +701,10 @@ async function perguntar() {
       return;
     }
     const dados = await r.json();
-    if (!pedidoRecente(meuPedido)) return;
-    mostrarResultado(dados, meuPedido);
+    if (!pedidoRecente(seq)) return;
+    mostrarResultado(dados, seq);
   } catch (e) {
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     mostrarMensagem("Não consegui contactar a API. Pode tentar de novo ou usar os filtros estruturados.", true);
   }
 }
@@ -560,12 +720,15 @@ function filtroEstruturado() {
   if ($("f-app").value) filtro.tem_app_a_recompor = $("f-app").value === "true";
   const limite = parseInt($("f-limite").value, 10);
   if (!isNaN(limite)) filtro.limite = limite;
+  // Colunas da tabela do modelo (d3-1), incl. a última mudança.
+  filtro.campos = ["cod_imovel", "condicao_temas", "data_alteracao_condicao",
+    "area_ha", "modulos_fiscais"];
   return filtro;
 }
 
 async function consultarEstruturado(evento) {
   evento.preventDefault();
-  const meuPedido = ++sequenciaPedidos;
+  const seq = novoPedido();
   $("filtros-estruturados").classList.remove("destaque");
   limparMensagem();
   try {
@@ -574,49 +737,58 @@ async function consultarEstruturado(evento) {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(filtroEstruturado())
     });
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     if (!r.ok) {
       const detalhe = await detalheDe(r);
-      if (!pedidoRecente(meuPedido)) return;
+      if (!pedidoRecente(seq)) return;
       mostrarMensagem("Não consegui consultar com estes filtros. " + detalhe, true);
       return;
     }
     const dados = await r.json();
-    if (!pedidoRecente(meuPedido)) return;
-    mostrarResultado(dados, meuPedido);
+    if (!pedidoRecente(seq)) return;
+    mostrarResultado(dados, seq);
   } catch (e) {
-    if (!pedidoRecente(meuPedido)) return;
+    if (!pedidoRecente(seq)) return;
     mostrarMensagem("Não consegui contactar a API. Tente de novo.", true);
   }
 }
 
-async function transferirCsv() {
+async function transferir(formato) {
   if (!ultimoFiltro) return;
   try {
+    // Sem "campos": a transferência traz o recorte completo.
+    const corpo = {...ultimoFiltro, formato};
+    delete corpo.campos;
     const r = await fetch("/v1/consultas", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({...ultimoFiltro, formato: "csv"})
+      body: JSON.stringify(corpo)
     });
     if (!r.ok) {
-      mostrarMensagem("Não consegui gerar o CSV desta consulta.", true);
+      mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
       return;
     }
     const blob = await r.blob();
     const endereco = URL.createObjectURL(blob);
     const ligacao = document.createElement("a");
     ligacao.href = endereco;
-    ligacao.download = "consulta-terralens.csv";
+    ligacao.download = "consulta-terralens." + formato;
     ligacao.click();
     URL.revokeObjectURL(endereco);
   } catch (e) {
-    mostrarMensagem("Não consegui gerar o CSV desta consulta.", true);
+    mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
   }
 }
 
 $("btn-perguntar").addEventListener("click", perguntar);
+$("btn-editar-filtros").addEventListener("click", () => {
+  const secao = $("filtros-estruturados");
+  secao.hidden = !secao.hidden;
+  if (!secao.hidden) secao.scrollIntoView({behavior: "smooth", block: "start"});
+});
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
-$("btn-csv").addEventListener("click", transferirCsv);
+$("btn-csv").addEventListener("click", () => transferir("csv"));
+$("btn-json").addEventListener("click", () => transferir("json"));
 </script>
 </body>
 </html>

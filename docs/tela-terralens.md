@@ -171,3 +171,26 @@ características de solução citadas no briefing:
 - O que o briefing diz **não querer**: proposta só normativa (temos
   software funcional e testado) e redesign visual sem reestruturação
   técnica (a ordem foi motor → API → tela). ✔
+
+## Alinhamento visual ao modelo aprovado (03/12/2026)
+
+A pedido do mantenedor, a página de consulta foi redesenhada para
+igualar o modelo aprovado do planeamento (`d3-1-minima.html`, InovaCAR
+`02-planejamento/telas/`): rail de ícones, título "Pergunte ao
+território", cartão de pergunta com "Editar filtros"/"Consultar
+dados", chips por campo (condição em âmbar, datas em azul), 4 KPIs com
+o recorte CSV · JSON como quarto cartão, tabela com as 5 colunas do
+modelo (Registro CAR, Condição no Temas, Última mudança, Área,
+Módulos fiscais) ordenada pela área declarada, e rail direito com
+"Perfil dos imóveis" (com percentagens), "Contexto: analisados com
+mudança em 2026" (do resumo do município) e "Como a resposta foi
+obtida". O mapa do resultado mantém-se abaixo da grelha (a mínima é a
+variante sem mapa; a geometria vem de `POST /v1/mapa`). O rail foi
+aplicado também ao painel, para a aplicação ler como um todo.
+
+Deltas conscientes face ao modelo: o texto do aviso fixo é o do motor
+("Leitura das bases públicas. Não é parecer nem decisão do órgão
+ambiental."), não o do protótipo — o aviso é regra testada do
+`carcore`; os chips mostram o recorte real executado (intervalo de
+datas), não o ano resumido do protótipo. Todos os números continuam a
+vir da API; a página não contém valores de referência.

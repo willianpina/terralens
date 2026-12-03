@@ -9,11 +9,23 @@
     --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
     --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
     --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
-    --chip:#16222d;
+    --chip:#16222d; --teal:#2fbf9b;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fundo);color:var(--texto);
+  body{margin:0;background:var(--fundo);color:var(--texto);display:flex;
     font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+  .rail{width:48px;flex:none;background:var(--painel2);border-right:1px solid var(--linha);
+    display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
+    position:sticky;top:0;height:100vh}
+  .rail .marca{color:var(--teal);font-size:19px;margin-bottom:12px}
+  .rail a,.rail span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+    border-radius:8px;color:var(--suave);text-decoration:none;font-size:16px}
+  .rail a:hover{color:var(--texto);background:var(--chip)}
+  .rail a[aria-current="page"]{color:var(--texto);background:var(--chip);
+    box-shadow:inset 2px 0 0 var(--teal)}
+  .rail span{opacity:.38;cursor:not-allowed}
+  .rail .fim{margin-top:auto}
+  .coluna{flex:1;min-width:0}
   header{display:flex;align-items:center;gap:16px;padding:10px 20px;
     border-bottom:1px solid var(--linha);background:var(--painel2)}
   .logo{font-weight:700;letter-spacing:.14em}
@@ -71,13 +83,17 @@
 </style>
 </head>
 <body>
+<aside class="rail" aria-label="Navegação principal">
+  <div class="marca" aria-hidden="true">⬡</div>
+  <a href="/terralens/consulta.html" title="Consulta inteligente">⌕</a>
+  <a href="/terralens/" aria-current="page" title="Painel municipal">▦</a>
+  <span title="Triagem em lote (S07, em construção)">▤</span>
+  <a class="fim" href="/docs" title="API (OpenAPI)">⚙</a>
+</aside>
+<div class="coluna">
 <header>
   <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
   <div class="trilha">InovaCAR / Desafio 3 / <b>Painel municipal</b></div>
-  <nav class="nav" aria-label="Navegação principal">
-    <a href="/terralens/" aria-current="page">Painel</a>
-    <a href="/terralens/consulta.html">Consulta</a>
-  </nav>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
     <span class="pill" id="pill-municipio">Município —</span>
@@ -133,6 +149,7 @@
   </section>
 </main>
 <footer id="fontes">Fontes: —</footer>
+</div>
 
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
