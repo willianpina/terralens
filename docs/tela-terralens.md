@@ -15,8 +15,8 @@ repositório) não se edita.
 | Tela | O que é | Endpoint(s) | Estado |
 | --- | --- | --- | --- |
 | `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa` |
-| `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Quase.** Ver deltas abaixo |
-| `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de 7 imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | — (S07) | **Por construir.** Depende dos dados por imóvel R8–R12, que hoje só existem para os 7 códigos da triagem em `imovel_fato` — o ecrã já nasce limitado a esse lote |
+| `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Entregue.** Medido contra `d3-3-minima` (ver "Alinhamento visual ao modelo aprovado") |
+| `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
 | Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
 
 ## Deltas a reconciliar (por tela)
@@ -94,7 +94,7 @@ pode usar o Ollama instalado no próprio servidor).
 
 Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
 `d3-1` — **entregue** (ver abaixo); (4) responsivo; (5) triagem
-`d3-2` com a S07.
+`d3-2` com a S07 — **entregue** (ver "Entrega — S07: triagem `d3-2`").
 
 ## Entrega — fase 3: consulta `d3-1`
 
@@ -120,6 +120,47 @@ Entregue nesta rodada, na mesma origem e sem números escritos à mão:
   FeatureCollection e a degradação honesta (`503` sem geometria, com
   a tabela viva).
 
+## Entrega — S07: triagem `d3-2`
+
+Entregue em 03/12/2026, na mesma origem, sem números escritos à mão e
+sem score:
+
+- **Motor** `packages/carcore/carcore/consulta/triagem.py`:
+  `lote_triagem(con)` faz o pivot de `imovel_fato` por imóvel (SQL
+  fixo, sem parâmetros do utilizador, sem rede) e devolve o lote, as
+  linhas achatadas nas colunas do CSV de referência
+  (`services/api/avaliacao/`), `fontes` e `avisos`. Fato ausente ou
+  vazio é "não informado"; cada fato carrega `regra` (R3–R13),
+  `fonte`, `data_fonte` e `snapshot_ids` para a rastreabilidade.
+  Sem a tabela `imovel_fato` no banco, o lote é vazio e o aviso diz
+  isso ("Lote de triagem indisponível neste banco…").
+- **API** `GET /v1/triagem` (JSON ou `?formato=csv`, com as colunas
+  de proveniência habituais no CSV). A página
+  `services/api/app/static/triagem.html` (`/terralens/triagem.html`)
+  segue o modelo `d3-2.html`: H1 "Fatos públicos, imóvel a imóvel",
+  "Lote de leitura pública" (7 colunas), "Rastreabilidade do imóvel
+  destacado" (fato a fato, com a regra e a fonte), "Dicionário das
+  fontes" ([S1] SICAR/WFS · [S2] dados.gov.br/CAR · [I] IBAMA ·
+  [P] PRODES · [D] DETER), "Limites da triagem" (sem score, revisão
+  humana, "não é uma lista de inadimplentes", ausente ≠ conforme,
+  PRODES ≠ DETER) e o botão Exportar CSV. O rail das três páginas
+  liga agora às três telas, com tooltip de orientação.
+- **Deltas face ao modelo:** as células PRODES/DETER mostram
+  **contagens** (é o que `imovel_fato` guarda — polígono/alerta); o
+  comp mostrava áreas e anos que não existem nesse fato. Valores são
+  servidos **como gravados**; a formatação (ha, m², "Sem interseção")
+  só acontece na página e só sobre números.
+- **Prova:** `packages/carcore/tests/test_triagem.py` (pivot, falta →
+  "não informado", ordem e regra, lote vazio honesto, fontes),
+  `services/api/tests/test_triagem_api.py` (JSON, CSV equivalente,
+  422, vazio sem tabela) e os testes de tela em
+  `services/api/tests/test_tela.py`. Mutação provada: trocar
+  PRODES↔DETER nas linhas fez o teste de pivot falhar. Neste PC o
+  banco de demonstração não tem `imovel_fato` (a ingestão completa
+  exige a DLL espacial que o Windows bloqueia), por isso ao vivo a
+  página mostra o estado vazio; o caminho com dados está provado nos
+  testes e a prova com dados reais é no CI/máquina sem esse bloqueio.
+
 ## Bloqueios antes de construir
 
 1. **CORS:** decidir a origem da tela (a API hoje não emite CORS).
@@ -140,7 +181,8 @@ Entregue nesta rodada, na mesma origem e sem números escritos à mão:
    seguir). ✔ — entregue na fase 3, com o mapa de geometria local.
 3. Versão responsiva das telas `d3-*` (celular do Desafio 3, por
    desenhar; a spec de celular existente é do Desafio 1).
-4. `d3-2` Triagem, com a S07.
+4. `d3-2` Triagem, com a S07. ✔ — entregue em 03/12/2026 (ver
+   "Entrega — S07: triagem `d3-2`").
 
 ## Aderência ao Desafio 3 (briefing oficial, Ciclo 1)
 
@@ -160,12 +202,14 @@ características de solução citadas no briefing:
 - **Chatbot com processamento de linguagem natural** — `POST
   /v1/perguntar` (Ollama local na demonstração; W5 registada). ✔
 - **Dashboard em linha do tempo do ciclo de vida do registo** — a tela
-  `d3-3` desenha a série mensal de 2026 e a condição dos perímetros; a
-  API ainda não serve a série mensal nem a distribuição completa
-  (delta 1 do painel). ◐
+  `d3-3` desenha a série mensal de 2026 e a distribuição completa da
+  condição dos 2.897 perímetros do WFS, servidas pelo resumo do
+  município (o recorte de 2026 continua marcado como `contexto_2026`,
+  um universo diferente do total WFS). ✔
 - **Classificação/qualificação automática de imóveis** — grupos de
-  condição e perfil por módulos fiscais existem; a triagem (`d3-2`) é
-  a S07, por construir. ◐
+  condição e perfil por módulos fiscais existem, e a triagem (`d3-2`,
+  S07) está entregue: fatos públicos por imóvel, sem score, com
+  rastreabilidade por regra (R3–R13) e exportação CSV. ✔
 - **Hub de conhecimento do Sicar** — fora do âmbito desta solução
   (tipologia possível, não requisito). —
 - O que o briefing diz **não querer**: proposta só normativa (temos

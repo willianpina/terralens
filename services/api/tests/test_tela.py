@@ -214,6 +214,46 @@ def test_mapa_monta_feature_collection_do_resultado(
     assert any("Geometria não informada para 1" in a for a in corpo["avisos"])
 
 
+def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> None:
+    r = cliente.get("/terralens/triagem.html")
+    assert r.status_code == 200, r.text
+    assert "TERRALENS" in r.text
+    assert "Triagem em lote" in r.text
+    assert "Fatos públicos, imóvel a imóvel" in r.text
+    # Aviso fixo visível mesmo antes de qualquer resposta da API.
+    assert "Não é parecer nem decisão do órgão ambiental" in r.text
+    # Lote, rastreabilidade, dicionário, limites e exportação da d3-2.
+    for elemento in (
+        'id="lote-tabela"',
+        'id="lote-body"',
+        'id="rastreabilidade"',
+        'id="btn-exportar"',
+        'id="chip-lote"',
+        'id="fontes"',
+    ):
+        assert elemento in r.text, elemento
+    assert "/v1/triagem" in r.text
+    # A regra do modelo está escrita na página: sem score.
+    assert "Sem score de conformidade" in r.text
+
+
+def test_navegacao_inclui_triagem_nas_tres_paginas(cliente: TestClient) -> None:
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        pagina = cliente.get(url).text
+        assert 'href="/terralens/triagem.html"' in pagina, url
+    triagem = cliente.get("/terralens/triagem.html").text
+    assert 'href="/terralens/triagem.html" aria-current="page"' in triagem
+
+
+def test_tela_triagem_sem_numeros_de_referencia(cliente: TestClient) -> None:
+    r = cliente.get("/terralens/triagem.html")
+    assert r.status_code == 200
+    # Nem códigos do lote nem valores do modelo escrito à mão: a página
+    # só mostra o que /v1/triagem devolver.
+    for proibido in ("5107925", "B42AC82F", "86.5891", "7.244", "991.5942"):
+        assert proibido not in r.text, proibido
+
+
 def test_resumo_http_traz_distribuicao_e_serie(cliente: TestClient) -> None:
     corpo = cliente.get("/v1/municipios/5107925/resumo").json()
     distribuicao = {d["condicao"]: d["imoveis"] for d in corpo["condicao_distribuicao"]}

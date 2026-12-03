@@ -33,6 +33,7 @@ from carcore.consulta.executar import (
     resumo_municipio,
 )
 from carcore.consulta.filtros import Filtro
+from carcore.consulta.triagem import lote_triagem
 
 from app.tradutor import (
     TraducaoInvalida,
@@ -238,6 +239,21 @@ def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> Fast
     def listar_imoveis(request: Request) -> Response:
         filtro, formato = _filtro_da_query(request)
         return _resposta(consultar(request.app.state.con, filtro), formato)
+
+    @app.get("/v1/triagem")
+    def obter_triagem(request: Request) -> Response:
+        """Lote de triagem (tela d3-2): fatos públicos por imóvel.
+
+        Lê `imovel_fato` do banco local (pivot no motor, sem spatial
+        e sem rede). Sem a tabela, devolve o lote vazio com aviso —
+        nunca um erro nem linhas inventadas. Sem score.
+        """
+        formato = request.query_params.get("formato", "json")
+        if formato not in ("json", "csv"):
+            raise HTTPException(
+                status_code=422, detail="formato deve ser json ou csv"
+            )
+        return _resposta(lote_triagem(request.app.state.con), formato)
 
     @app.post("/v1/consultas")
     def criar_consulta(

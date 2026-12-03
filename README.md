@@ -41,7 +41,9 @@ traduzida localmente pelo Ollama — decisão W5 em
 `docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
 resultado, em GeoJSON, a partir da geometria local do snapshot; sem
 `spatial` neste ambiente responde `503` e a tabela continua
-utilizável), `GET /v1/municipios/{ibge}/resumo` e
+utilizável), `GET /v1/municipios/{ibge}/resumo`,
+`GET /v1/triagem` (lote de fatos públicos por imóvel, sem score, a
+partir de `imovel_fato`) e
 `GET /v1/fontes`, com JSON ou CSV (`"formato": "csv"`). Ela abre um
 ficheiro DuckDB já ingerido **só em leitura**, apontado pela variável de
 ambiente `TERRALENS_DUCKDB_PATH`:
@@ -51,9 +53,11 @@ ambiente `TERRALENS_DUCKDB_PATH`:
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
 A própria API serve a tela na mesma origem, sem números escritos à
-mão: o painel municipal em `/terralens/` e a consulta inteligente
+mão: o painel municipal em `/terralens/`, a consulta inteligente
 (`d3-1`: pergunta, filtro confirmado, resultados e mapa) em
-`/terralens/consulta.html`. Ver `docs/tela-terralens.md`.
+`/terralens/consulta.html` e a triagem em lote (`d3-2`: fatos
+públicos imóvel a imóvel) em `/terralens/triagem.html`. Ver
+`docs/tela-terralens.md`.
 
 Testes da API (contra os snapshots reais, sem rede):
 
