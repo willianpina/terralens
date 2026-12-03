@@ -195,6 +195,18 @@ ambiental."), não o do protótipo — o aviso é regra testada do
 datas), não o ano resumido do protótipo. Todos os números continuam a
 vir da API; a página não contém valores de referência.
 
+Terceira passagem (tamanhos do painel, 03/12/2026): o painel foi
+medido contra o `d3-3-minima.html` — barras de distribuição com
+rótulo curto por categoria, valor em mono, percentagem e trilho de
+3px nas cores do modelo; painel da condição com o total em destaque
+e a nota dos dois universos (WFS × CSV Temas); série mensal com a
+geometria do modelo (barras azul-petróleo `#2d5a6b`, grelha com
+escala em mono, legenda no cabeçalho) e a tabela equivalente ao
+gráfico por baixo, como no protótipo; KPIs com mini-ícone e tag
+"Versão do dado" vinda das fontes da API. A coluna DEZ aparece na
+série porque a API devolve os 12 meses (o protótipo, feito à mão,
+parava em novembro).
+
 Segunda passagem (refinamento, 03/12/2026): aplicado o sistema visual
 exato do protótipo às duas páginas — fontes Inter e IBM Plex Mono
 (ficheiros OFL copiados dos assets do protótipo para

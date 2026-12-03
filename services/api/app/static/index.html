@@ -66,16 +66,19 @@
   .cartao h2{display:flex;align-items:center;min-height:34px;margin:-14px -14px 12px;
     padding:0 12px;border-bottom:1px solid var(--ln);font-size:10.5px;
     letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600}
-  .barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}
-  .barra .nome{color:var(--mu);font-size:11px;white-space:nowrap;
+  .barra{display:grid;grid-template-columns:1fr auto auto;gap:0 10px;margin-bottom:12px}
+  .barra .nome{color:var(--mu);font-size:10px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
   .barra .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;
-    color:var(--tx);font-size:11px}
-  .barra .trilho{grid-column:1/3;height:4px;background:#17212c;border-radius:2px}
-  .barra .enche{height:4px;border-radius:2px;background:var(--bl)}
-  .barra.pend .enche{background:var(--am)} .barra.conf .enche{background:var(--gr)}
-  .barra.canc .enche{background:var(--rs)}
-  svg{width:100%;height:auto;display:block}
+    color:var(--tx);font-size:10px}
+  .barra .pct{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);
+    width:39px;text-align:right}
+  .barra .trilho{grid-column:1/4;height:3px;background:#17212b;border-radius:2px;margin-top:5px}
+  .barra .enche{height:3px;border-radius:2px;background:var(--mu)}
+  .barra.am .enche{background:var(--am)} .barra.gr .enche{background:var(--gr)}
+  .barra.rs .enche{background:var(--rs)} .barra.bl .enche{background:var(--bl)}
+  .barra.vi .enche{background:var(--vi)} .barra.mu .enche{background:var(--mu)}
+  #serie{width:100%;height:auto;display:block}
   .legenda{display:flex;gap:16px;color:var(--mu);font-size:11px;margin-top:8px}
   .legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
   .mb .linha{display:flex;gap:12px}
@@ -89,6 +92,34 @@
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer b{color:var(--mu);font-weight:500}
   .erro{color:var(--rs)}
+  .titulo-linha{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
+  .titulo-linha .tag{margin-left:auto}
+  .tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;
+    font-size:10.5px;font-weight:600;white-space:nowrap;background:rgba(127,145,163,.1);
+    color:var(--mu);box-shadow:inset 0 0 0 1px rgba(127,145,163,.22)}
+  .src{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);letter-spacing:.02em}
+  .kpi .mini{position:absolute;top:13px;right:13px;color:var(--cy);opacity:.6}
+  .cartao h2{gap:8px}
+  .cartao h2 svg{flex:none}
+  .cartao h2 .leg{display:inline-flex;align-items:center;gap:5px;margin-left:10px;
+    letter-spacing:0;text-transform:none;font-weight:400;color:var(--mu);font-size:10.5px;
+    white-space:nowrap}
+  .cartao h2 .leg.primeiro{margin-left:auto}
+  .cartao h2 .leg i{width:8px;height:8px;border:1px solid;border-radius:2px;display:inline-block}
+  .dist-topo{display:flex;align-items:baseline;margin-bottom:15px}
+  .dist-topo .v{font-size:27px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .dist-topo .dist-rot{margin-left:8px;color:var(--mu);font-size:11px}
+  .dist-topo .src{margin-left:auto}
+  .dist-nota{font-size:10px;color:var(--mu);line-height:1.7;border-top:1px solid var(--ln);
+    padding-top:10px;margin-top:2px}
+  .ctx-titulo{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--mu);font-weight:600;margin:14px 0 10px}
+  .serie-tab{border-collapse:collapse;margin:10px 2px 6px;font-size:10px;width:100%}
+  .serie-tab th,.serie-tab td{font-family:'IBM Plex Mono',monospace;text-align:center;
+    padding:2px 4px;font-weight:500}
+  .serie-tab th{color:var(--mu2);font-weight:600}
+  .serie-tab th:first-child,.serie-tab td:first-child{text-align:left;font-family:Inter,sans-serif;
+    color:var(--mu);width:110px}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
     .grade{grid-template-columns:1fr}}
 
@@ -111,29 +142,36 @@
   </div>
 </header>
 <main>
-  <div class="sub">Observatório / Recorte municipal</div>
-  <h1 id="titulo">Painel municipal</h1>
+  <div class="titulo-linha">
+    <div>
+      <div class="sub">Observatório / Recorte municipal</div>
+      <h1 id="titulo">Painel municipal</h1>
+    </div>
+    <span class="tag" id="tag-versao">Versão do dado: —</span>
+  </div>
   <div class="aviso" id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</div>
 
   <section class="kpis">
-    <div class="kpi"><div class="rot">Imóveis no WFS</div><div class="val" id="k-wfs">—</div><div class="nota">Perímetros no recorte (SICAR)</div></div>
-    <div class="kpi"><div class="rot">Códigos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Registos únicos por código CAR</div></div>
-    <div class="kpi"><div class="rot">APP a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com APP a recompor</div></div>
-    <div class="kpi"><div class="rot">Alertas MapBiomas</div><div class="val" id="k-mb">—</div><div class="nota">No município (fonte MapBiomas)</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Imóveis no WFS</div><div class="val" id="k-wfs">—</div><div class="nota">Perímetros no recorte (SICAR)</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Códigos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Registos únicos por código CAR</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">APP a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com APP a recompor</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Alertas MapBiomas</div><div class="val" id="k-mb">—</div><div class="nota">No município (fonte MapBiomas)</div></div>
   </section>
 
   <section class="grade">
     <div class="cartao">
-      <h2>Condição dos perímetros (WFS)</h2>
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Condição dos perímetros (WFS)</h2>
+      <div class="dist-topo"><span class="v" id="dist-total">—</span><span class="dist-rot">registros no WFS</span><span class="src">[SICAR]</span></div>
       <div id="distribuicao"></div>
+      <p class="dist-nota" id="dist-nota"></p>
     </div>
     <div class="cartao">
-      <h2>Sobreposições e contexto 2026</h2>
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Sobreposições e contexto 2026</h2>
       <div id="sobreposicao"></div>
       <div id="contexto" style="margin-top:14px"></div>
     </div>
     <div class="cartao mb">
-      <h2>MapBiomas Alerta</h2>
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>MapBiomas Alerta</h2>
       <div class="linha">
         <div class="n"><div class="v" id="mb-total">—</div><div class="r">alertas no município</div></div>
         <div class="n"><div class="v" id="mb-cruz">—</div><div class="r">cruzam imóveis do WFS</div></div>
@@ -145,17 +183,14 @@
   </section>
 
   <section class="cartao" style="margin-top:12px">
-    <h2>Última mudança de condição por mês · 2026</h2>
-    <svg id="serie" viewBox="0 0 720 190" role="img" aria-label="Série mensal de mudanças de condição em 2026"></svg>
-    <div class="legenda">
-      <span><i style="background:var(--azul)"></i>Todos</span>
-      <span><i style="background:var(--ambar)"></i>Com pendências</span>
-      <span id="serie-nota"></span>
-    </div>
+    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Última mudança de condição por mês · 2026<span class="leg primeiro"><i style="border-color:#2d5a6b;background:rgba(45,90,107,.2)"></i>Todos</span><span class="leg"><i style="border-color:#f5a524;background:rgba(245,165,36,.2)"></i>Com pendências</span></h2>
+    <svg id="serie" viewBox="0 0 1044 150" role="img" aria-label="Série mensal de mudanças de condição em 2026"></svg>
+    <div id="serie-tabela"></div>
+    <div class="src" id="serie-nota" style="margin-top:6px"></div>
   </section>
 
   <section class="cartao" style="margin-top:12px">
-    <h2>Mapa dos perímetros</h2>
+    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa dos perímetros</h2>
     <div class="mapa">Mapa com a geometria dos perímetros entra na fase seguinte (endpoint de geometria local do snapshot). Os números acima já são os reais da API.</div>
   </section>
 </main>
@@ -166,38 +201,69 @@
 const fmt = new Intl.NumberFormat("pt-BR");
 const $ = (id) => document.getElementById(id);
 
-function barras(el, itens, maximo, classeFn) {
-  el.innerHTML = itens.map(([nome, n]) => `
-    <div class="barra ${classeFn ? classeFn(nome) : ""}">
+function barras(el, itens, maximo) {
+  el.innerHTML = itens.map(([nome, n, pct, classe]) => `
+    <div class="barra ${classe || "mu"}">
       <div class="nome" title="${nome}">${nome}</div>
       <div class="num">${fmt.format(n)}</div>
+      <div class="pct">${pct || ""}</div>
       <div class="trilho"><div class="enche" style="width:${maximo ? (100*n/maximo).toFixed(1) : 0}%"></div></div>
     </div>`).join("");
 }
 
-function classeCondicao(nome) {
-  if (nome.includes("pendên") || nome.includes("notificação")) return "pend";
-  if (nome.includes("conformidade")) return "conf";
-  if (nome.includes("Cancelado")) return "canc";
-  return "";
+function pctDe(parte, total) {
+  return total ? (100*parte/total).toFixed(1).replace(".", ",") + "%" : "";
 }
 
+// Rótulo curto e cor por categoria, como no modelo aprovado (d3-3).
+function rotuloCondicao(nome) {
+  const n = (nome || "").toLowerCase();
+  if (n.includes("cancelado")) {
+    return [n.includes("judicial") ? "Cancelado · judicial" : "Cancelado · administrativa", "mu"];
+  }
+  if (n.includes("aguardando análise")) return ["Aguardando análise", "mu"];
+  if (n.includes("aguardando regularização")) return ["Aguarda regularização", "am"];
+  if (n.includes("aguardando atendimento")) return ["Aguarda notificação", "rs"];
+  if (n.includes("em conformidade")) return ["Em conformidade", "gr"];
+  if (n.includes("em regularização")) return ["Em regularização", "vi"];
+  if (n.includes("em análise")) return ["Em análise", "bl"];
+  return [nome, "mu"];
+}
+
+const MESES = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+
 function desenharSerie(serie) {
-  const max = Math.max(...serie.map(s => s.total), 1);
-  const L = 660, base = 160, topo = 12, bw = L/12;
+  // Geometria do modelo aprovado (d3-3): eixo com grelha e escala em
+  // mono, barras azul-petróleo com o segmento de pendências em âmbar.
+  const W = 1044, x0 = 44, base = 120, topoH = 98;
+  const maxTotal = Math.max(...serie.map(s => s.total), 1);
+  const escalaMax = Math.max(50, Math.ceil(maxTotal / 50) * 50);
+  const slot = (W - x0 - 20) / 12, bw = 29;
   let g = "";
+  for (let f = 0; f <= 4; f++) {
+    const y = base - topoH * f / 4;
+    g += `<line x1="${x0}" y1="${y}" x2="${W-8}" y2="${y}" stroke="#1a2835"/>`;
+    g += `<text x="${x0-8}" y="${y+3}" text-anchor="end" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#566676">${escalaMax * f / 4}</text>`;
+  }
   serie.forEach((s, i) => {
-    const x = 30 + i*bw + 6, w = bw - 12;
-    const hT = (base-topo) * s.total / max, hP = (base-topo) * s.com_pendencias / max;
-    g += `<rect x="${x}" y="${base-hT}" width="${w}" height="${hT}" fill="#4da3ff" rx="2"/>`;
-    if (s.com_pendencias) g += `<rect x="${x}" y="${base-hP}" width="${w}" height="${hP}" fill="#e8a33d" rx="2"/>`;
-    g += `<text x="${x+w/2}" y="${base+16}" fill="#5f7484" font-size="10" text-anchor="middle">${["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"][s.mes-1]}</text>`;
-    if (s.total) g += `<text x="${x+w/2}" y="${base-hT-4}" fill="#8fa3b3" font-size="10" text-anchor="middle">${s.total}</text>`;
+    const cx = x0 + slot * i + slot / 2, x = cx - bw / 2;
+    const hT = topoH * s.total / escalaMax, hP = topoH * s.com_pendencias / escalaMax;
+    g += `<rect x="${x}" y="${base-hT}" width="${bw}" height="${hT}" rx="2" fill="#2d5a6b"/>`;
+    if (s.com_pendencias) g += `<rect x="${x}" y="${base-hP}" width="${bw}" height="${hP}" rx="1.5" fill="#f5a524"/>`;
+    if (s.total) g += `<text x="${cx}" y="${base-hT-6}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#b7c8d4">${s.total}</text>`;
+    g += `<text x="${cx}" y="${base+16}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8.5" fill="#7f91a3">${MESES[s.mes-1]}</text>`;
   });
-  g += `<line x1="24" y1="${base}" x2="700" y2="${base}" stroke="#1d2a36"/>`;
   $("serie").innerHTML = g;
   const tot = serie.reduce((a,s)=>a+s.total,0), pend = serie.reduce((a,s)=>a+s.com_pendencias,0);
-  $("serie-nota").textContent = `Total 2026: ${fmt.format(tot)} · com pendências: ${fmt.format(pend)}`;
+  let t = `<table class="serie-tab" aria-label="Tabela equivalente ao gráfico"><tr><th>Mês (2026)</th>` +
+    serie.map(s => `<th>${MESES[s.mes-1]}</th>`).join("") + `<th>TOTAL</th></tr>`;
+  t += `<tr><td>Todos</td>` + serie.map(s => `<td>${fmt.format(s.total)}</td>`).join("") +
+    `<td>${fmt.format(tot)}</td></tr>`;
+  t += `<tr><td>Com pendências</td>` + serie.map(s => `<td>${fmt.format(s.com_pendencias)}</td>`).join("") +
+    `<td>${fmt.format(pend)}</td></tr></table>`;
+  $("serie-tabela").innerHTML = t;
+  $("serie-nota").textContent = "CSV Temas · " + fmt.format(tot) +
+    " imóveis com última mudança em 2026 · não é série de transições históricas";
 }
 
 async function carregar() {
@@ -210,17 +276,27 @@ async function carregar() {
     $("k-wfs").textContent = fmt.format(d.wfs_imoveis);
     $("k-temas").textContent = fmt.format(d.temas_codigos);
     $("k-app").textContent = fmt.format(d.tem_app_a_recompor);
-    const dist = (d.condicao_distribuicao || []).map(x => [x.condicao, x.imoveis]);
-    barras($("distribuicao"), dist, Math.max(...dist.map(x=>x[1]), 1), classeCondicao);
-    const sob = Object.entries(d.sobreposicao_origem || {});
-    barras($("sobreposicao"), sob, Math.max(...sob.map(x=>x[1]), 1), null);
+    $("dist-total").textContent = fmt.format(d.wfs_imoveis);
+    $("dist-nota").textContent = "O CSV Temas cobre " + fmt.format(d.temas_codigos) +
+      " códigos neste recorte. Os universos são diferentes; os indicadores não foram misturados.";
+    if ((d.fontes || []).length) {
+      $("tag-versao").textContent = "Versão do dado: " + d.fontes[0].versao_do_dado;
+    }
+    const dist = (d.condicao_distribuicao || []).map(x => {
+      const [curto, classe] = rotuloCondicao(x.condicao);
+      return [curto, x.imoveis, pctDe(x.imoveis, d.wfs_imoveis), classe];
+    });
+    barras($("distribuicao"), dist, Math.max(...dist.map(x=>x[1]), 1));
+    const sob = Object.entries(d.sobreposicao_origem || {}).map(([nome, n]) => [nome, n, "", "mu"]);
+    barras($("sobreposicao"), sob, Math.max(...sob.map(x=>x[1]), 1));
     const ctx = d.contexto_2026 || {};
     const ctxItens = [["Aguardando regularização", ctx.aguardando_regularizacao||0],
       ["Com pendências", ctx.com_pendencias||0], ["Em conformidade", ctx.em_conformidade||0],
-      ["Em regularização", ctx.em_regularizacao||0]];
-    $("contexto").innerHTML = "<h2 style='margin-top:4px'>Contexto · mudou em 2026 (" + fmt.format(ctx.total||0) + ")</h2>";
+      ["Em regularização", ctx.em_regularizacao||0]]
+      .map(([nome, n]) => [nome, n, pctDe(n, ctx.total || 0), nome === "Com pendências" ? "am" : "mu"]);
+    $("contexto").innerHTML = "<div class='ctx-titulo'>Contexto · mudou em 2026 (" + fmt.format(ctx.total||0) + ")</div>";
     const div = document.createElement("div");
-    barras(div, ctxItens, Math.max(...ctxItens.map(x=>x[1]), 1), null);
+    barras(div, ctxItens, Math.max(...ctxItens.map(x=>x[1]), 1));
     $("contexto").appendChild(div);
     if (d.mapbiomas) {
       $("k-mb").textContent = fmt.format(d.mapbiomas.alertas_municipio_total);
