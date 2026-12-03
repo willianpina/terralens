@@ -112,7 +112,12 @@ def _post_json(
         with urllib.request.urlopen(pedido, timeout=timeout) as resposta:
             return json.loads(resposta.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise TradutorIndisponivel(f"fornecedor de tradução não respondeu: {exc}") from exc
+        # A causa técnica fica na cadeia da exceção (registo do
+        # servidor); a resposta ao utilizador não vaza o erro cru.
+        raise TradutorIndisponivel(
+            "fornecedor de tradução não respondeu: o serviço de "
+            "tradução não está acessível neste ambiente"
+        ) from exc
     except json.JSONDecodeError as exc:
         raise TraducaoInvalida("o fornecedor devolveu uma resposta que não é JSON") from exc
 

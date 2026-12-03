@@ -36,8 +36,19 @@
   .rail a:hover{color:var(--tx)}
   .rail a[aria-current="page"]{background:rgba(45,212,232,.1);color:var(--cy);
     box-shadow:inset 0 0 0 1px rgba(45,212,232,.3)}
-  .rail span{opacity:.45;cursor:not-allowed}
+  .rail span{cursor:not-allowed}
+  .rail span svg{opacity:.45}
   .rail .fim{margin-top:auto;margin-bottom:10px}
+  .rail a,.rail>span{position:relative}
+  .tip{position:absolute;left:44px;top:50%;width:196px;z-index:30;pointer-events:none;
+    transform:translateY(-50%) translateX(-4px);opacity:0;transition:opacity .15s,transform .15s;
+    background:var(--p2);border:1px solid var(--ln2);border-radius:6px;padding:7px 9px;
+    color:var(--tx);font-family:Inter,sans-serif;font-size:11px;line-height:1.45;
+    text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .tip b{display:block;font-weight:600}
+  .tip small{display:block;color:var(--mu);font-size:10px;margin-top:1px}
+  .rail a:hover .tip,.rail a:focus-visible .tip,.rail>span:hover .tip{
+    opacity:1;transform:translateY(-50%) translateX(0)}
   .coluna{flex:1;min-width:0}
   header{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;
     border-bottom:1px solid var(--ln);background:rgba(8,12,17,.9)}
@@ -165,10 +176,10 @@
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <aside class="rail" aria-label="Navegação principal">
-  <a href="/terralens/consulta.html" aria-current="page" title="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-  <a href="/terralens/" title="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></a>
-  <span title="Triagem em lote (S07, em construção)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg></span>
-  <a class="fim" href="/docs" title="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></a>
+  <a href="/terralens/consulta.html" aria-current="page" aria-label="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tip"><b>Consulta inteligente</b><small>Faça perguntas em português ou filtre por município, condição e datas.</small></span></a>
+  <a href="/terralens/" aria-label="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span class="tip"><b>Painel municipal</b><small>Resumo do município: perímetros, condições, série de 2026 e alertas.</small></span></a>
+  <span role="img" aria-label="Triagem em lote (em construção)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span class="tip"><b>Triagem em lote</b><small>Em construção (S07): fatos públicos imóvel a imóvel, com rastreabilidade e exportação.</small></span></span>
+  <a class="fim" href="/docs" aria-label="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="tip"><b>API (OpenAPI)</b><small>Documentação técnica: endpoints, filtros e esquemas de resposta.</small></span></a>
 </aside>
 <div class="coluna">
 <header>
