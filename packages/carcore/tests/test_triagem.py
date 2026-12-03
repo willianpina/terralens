@@ -75,6 +75,20 @@ def test_rastreabilidade_traz_regra_e_ordem_de_leitura():
     assert prodes["valor"] == "9"
 
 
+def test_lote_com_codigos_devolve_so_os_pedidos_e_reporta_sem_fatos():
+    lote = lote_triagem(_con_com_fatos(), ["MT-2", "MT-9", "MT-2"])
+    assert lote["total"] == 1
+    assert [ln["registro_car"] for ln in lote["linhas"]] == ["MT-2"]
+    assert lote["codigos_pedidos"] == 2
+    assert lote["codigos_sem_fatos"] == ["MT-9"]
+
+
+def test_lote_sem_codigos_nao_traz_campos_do_lote_submetido():
+    lote = lote_triagem(_con_com_fatos())
+    assert "codigos_pedidos" not in lote
+    assert "codigos_sem_fatos" not in lote
+
+
 def test_sem_tabela_imovel_fato_lote_vazio_honesto():
     con = duckdb.connect(":memory:")
     lote = lote_triagem(con)

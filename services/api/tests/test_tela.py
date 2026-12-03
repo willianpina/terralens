@@ -396,6 +396,9 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
         'id="btn-exportar"',
         'id="chip-lote"',
         'id="fontes"',
+        'id="codigos"',
+        'id="btn-triar"',
+        'id="btn-lote-completo"',
     ):
         assert elemento in r.text, elemento
     assert "/v1/triagem" in r.text

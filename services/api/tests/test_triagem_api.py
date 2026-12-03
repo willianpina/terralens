@@ -83,3 +83,59 @@ def test_sem_tabela_lote_vazio_sem_erro() -> None:
     corpo = r.json()
     assert corpo["total"] == 0
     assert any("indisponível neste banco" in a for a in corpo["avisos"])
+
+
+# Códigos reais citados no projeto (Sorriso-MT e o imóvel de campo do DF).
+COD_COM_FATOS = "MT-5107925-B42AC82FA038429784D951181704FC1A"
+COD_SEM_FATOS = "DF-5300108-46133B985A88430BBA4A31DAF019F83E"
+
+
+def _con_com_fatos_car() -> duckdb.DuckDBPyConnection:
+    con = duckdb.connect(":memory:")
+    con.execute(
+        "CREATE TABLE imovel_fato ("
+        "cod_imovel VARCHAR, tipo_fato VARCHAR, valor VARCHAR, "
+        "unidade VARCHAR, fonte VARCHAR, data_fonte VARCHAR, "
+        "snapshot_ids VARCHAR, regra VARCHAR)"
+    )
+    con.execute(
+        "INSERT INTO imovel_fato VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [COD_COM_FATOS, "condicao_wfs", "Analisado com pendências", None,
+         FONTE, "18/11/2026", '["2026-11-18"]', "R3"],
+    )
+    return con
+
+
+@pytest.fixture(scope="module")
+def cliente_post():
+    con = _con_com_fatos_car()
+    with TestClient(create_app(con)) as c:
+        yield c
+    con.close()
+
+
+def test_post_triagem_separa_encontrados_sem_fatos_e_invalidos(
+    cliente_post: TestClient,
+) -> None:
+    r = cliente_post.post(
+        "/v1/triagem",
+        json={
+            "codigos": [COD_COM_FATOS.lower(), COD_SEM_FATOS, "codigo-invalido"]
+        },
+    )
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert corpo["total"] == 1
+    assert corpo["linhas"][0]["registro_car"] == COD_COM_FATOS
+    assert corpo["codigos_sem_fatos"] == [COD_SEM_FATOS]
+    assert corpo["codigos_invalidos"] == ["CODIGO-INVALIDO"]
+
+
+def test_post_triagem_lista_vazia_ou_acima_de_500_da_422(
+    cliente_post: TestClient,
+) -> None:
+    r = cliente_post.post("/v1/triagem", json={"codigos": []})
+    assert r.status_code == 422
+    muitos = [f"MT-5107925-{i:032X}" for i in range(501)]
+    r = cliente_post.post("/v1/triagem", json={"codigos": muitos})
+    assert r.status_code == 422

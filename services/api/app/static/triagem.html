@@ -70,6 +70,9 @@
     border:1px solid var(--ln2);color:var(--tx);cursor:pointer;
     background:rgba(255,255,255,.03)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--ln2);
+    border-radius:6px;color:var(--tx);font-family:'IBM Plex Mono',monospace;
+    font-size:11px;line-height:1.6;padding:8px;resize:vertical}
   .mensagem{border-radius:6px;padding:8px 12px;font-size:12px}
   .mensagem.erro{background:rgba(251,111,132,.1);border:1px solid rgba(251,111,132,.4);color:#f3b7bf}
   .mensagem.info{background:var(--p);border:1px solid var(--ln);color:var(--mu)}
@@ -164,9 +167,22 @@
     <span class="dir">Fatos com origem explícita; não equivalem a uma certidão</span>
   </div>
 
+  <section class="cartao">
+    <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14"/></svg>Triagem dos seus códigos<em>Até 500 códigos por lote · só fatos deste snapshot</em></div>
+    <div class="corpo">
+      <textarea id="codigos" rows="4" aria-label="Códigos de CAR para triar" placeholder="Cole aqui os códigos de CAR, um por linha ou separados por vírgula"></textarea>
+      <div class="chips-linha" style="margin-top:8px">
+        <button type="button" class="btn" id="btn-triar">Triar códigos</button>
+        <button type="button" class="btn" id="btn-lote-completo">Ver o lote completo</button>
+        <span class="dir">Cada código é conferido: inválidos e sem fatos são declarados, nunca ignorados.</span>
+      </div>
+      <p id="resumo-submissao" style="color:var(--mu);font-size:11px;line-height:1.7;margin:8px 0 0" hidden></p>
+    </div>
+  </section>
+
   <div class="grade">
     <section class="cartao">
-      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em>Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em id="lote-origem">Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
       <div class="tabela-wrap">
         <table id="lote-tabela">
           <thead>
@@ -423,9 +439,77 @@ async function carregar() {
   }
 }
 
+let ultimosCodigos = null;
+
+function mostrarResumoSubmissao(d) {
+  const resumo = $("resumo-submissao");
+  const semFatos = d.codigos_sem_fatos || [];
+  const invalidos = d.codigos_invalidos || [];
+  resumo.textContent =
+    fmt.format(d.total) + " com fatos neste snapshot · " +
+    fmt.format(semFatos.length) + " sem fatos neste snapshot · " +
+    fmt.format(invalidos.length) + " com formato inválido." +
+    (semFatos.length ? " Sem fatos: " + semFatos.join(", ") + "." : "") +
+    (invalidos.length ? " Inválidos: " + invalidos.join(", ") + "." : "");
+  resumo.hidden = false;
+}
+
+async function triar() {
+  const codigos = $("codigos").value
+    .split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+  const caixa = $("mensagem");
+  if (!codigos.length) {
+    caixa.textContent = "Cole pelo menos um código de CAR para triar.";
+    caixa.className = "mensagem info";
+    caixa.hidden = false;
+    return;
+  }
+  const botao = $("btn-triar");
+  botao.disabled = true;
+  try {
+    const r = await fetch("/v1/triagem", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({codigos})
+    });
+    if (!r.ok) {
+      throw new Error(r.status === 422
+        ? "O lote precisa de 1 a 500 códigos."
+        : "triagem " + r.status);
+    }
+    const d = await r.json();
+    ultimosCodigos = codigos;
+    caixa.hidden = true;
+    $("lote-origem").textContent =
+      "Lote submetido por si · fatos públicos deste snapshot";
+    desenharLote(d);
+    mostrarResumoSubmissao(d);
+  } catch (e) {
+    caixa.textContent = e.message || "Não consegui triar os códigos. Tente de novo.";
+    caixa.className = "mensagem erro";
+    caixa.hidden = false;
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+function loteCompleto() {
+  ultimosCodigos = null;
+  $("resumo-submissao").hidden = true;
+  $("lote-origem").textContent =
+    "Seleção editorial de imóveis reais · não é uma lista de inadimplentes";
+  carregar();
+}
+
 async function exportar() {
   try {
-    const r = await fetch("/v1/triagem?formato=csv");
+    const r = ultimosCodigos
+      ? await fetch("/v1/triagem", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({codigos: ultimosCodigos, formato: "csv"})
+        })
+      : await fetch("/v1/triagem?formato=csv");
     if (!r.ok) throw new Error("csv " + r.status);
     const blob = await r.blob();
     const endereco = URL.createObjectURL(blob);
@@ -443,6 +527,8 @@ async function exportar() {
 }
 
 $("btn-exportar").addEventListener("click", exportar);
+$("btn-triar").addEventListener("click", triar);
+$("btn-lote-completo").addEventListener("click", loteCompleto);
 carregar();
 </script>
 </body>

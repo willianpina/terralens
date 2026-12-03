@@ -127,6 +127,35 @@ class ChaveMaritacaHTTP(BaseModel):
     chave: str = Field(min_length=1, max_length=300)
 
 
+# Formato oficial do código do CAR (regra 12 das sprints): valida-se
+# antes de qualquer consulta, código a código.
+_RE_CODIGO_CAR = re.compile(r"^[A-Z]{2}-\d{7}-[0-9A-F]{32}$")
+
+
+class TriagemHTTP(BaseModel):
+    """Corpo do POST /v1/triagem: códigos submetidos e `formato`.
+
+    1 a 500 códigos por lote. A separação válidos/inválidos é por
+    código: inválido nunca é descartado em silêncio — volta na
+    resposta, em `codigos_invalidos`.
+    """
+
+    codigos: list[str] = Field(min_length=1, max_length=500)
+    formato: Literal["json", "csv"] = "json"
+
+    def separar_codigos(self) -> tuple[list[str], list[str]]:
+        """(válidos, inválidos), normalizados e sem duplicados."""
+        validos: list[str] = []
+        invalidos: list[str] = []
+        for bruto in self.codigos:
+            codigo = bruto.strip().upper()
+            if not codigo:
+                continue
+            destino = validos if _RE_CODIGO_CAR.match(codigo) else invalidos
+            destino.append(codigo)
+        return sorted(set(validos)), sorted(set(invalidos))
+
+
 def escapar_formula(valor: Any) -> str:
     """Proteção contra injeção de fórmula em leitores de CSV (regra 12).
 
@@ -308,6 +337,22 @@ def create_app(
         with request.app.state.trava_motor:
             resultado = lote_triagem(request.app.state.con)
         return _resposta(resultado, formato)
+
+    @app.post("/v1/triagem")
+    def triar_codigos(request: Request, pedido: TriagemHTTP) -> Response:
+        """Triagem de códigos submetidos (1 a 500; tela d3-2).
+
+        Cada código é normalizado (maiúsculas, sem espaços) e
+        conferido com o formato do CAR antes de qualquer consulta.
+        Os inválidos voltam em `codigos_invalidos`; os bem formados
+        sem fatos neste snapshot, em `codigos_sem_fatos` (motor).
+        Sem score, sem rede.
+        """
+        validos, invalidos = pedido.separar_codigos()
+        with request.app.state.trava_motor:
+            resultado = lote_triagem(request.app.state.con, validos)
+        resultado["codigos_invalidos"] = invalidos
+        return _resposta(resultado, pedido.formato)
 
     @app.post("/v1/consultas")
     def criar_consulta(

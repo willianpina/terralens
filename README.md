@@ -46,7 +46,10 @@ GeoJSON do snapshot apontado por `TERRALENS_GEOJSON_PATH`; sem
 nenhuma fonte responde `503` e a tabela continua utilizável),
 `GET /v1/municipios/{ibge}/resumo`,
 `GET /v1/triagem` (lote de fatos públicos por imóvel, sem score, a
-partir de `imovel_fato`),
+partir de `imovel_fato`) e `POST /v1/triagem` (triagem de 1 a 500
+códigos de CAR submetidos: cada código é conferido com o formato
+oficial e devolvido como encontrado, sem fatos neste snapshot ou
+inválido — nunca ignorado em silêncio),
 `GET /v1/fontes` e `GET/PUT /v1/admin/tradutor` (fornecedor de
 tradução da pergunta: Maritaca ou Ollama), com JSON ou CSV
 (`"formato": "csv"`). Ela abre um ficheiro DuckDB já ingerido **só
