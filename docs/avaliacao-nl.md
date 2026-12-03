@@ -1,0 +1,55 @@
+# Avaliação da consulta em linguagem natural (decisão W5)
+
+Medição das 30 perguntas de `services/api/avaliacao/perguntas.json`
+contra os três modelos da Maritaca AI oferecidos na área
+Administrativa, em 03/12/2026, com
+`python services/api/avaliacao/medir.py --maritaca`.
+
+Método: cada pergunta é traduzida pelo modelo para o `Filtro` fechado
+do motor e comparada com o gabarito (`filtro_esperado`, revisado pela
+equipa). A classificação é estrita — **exato** (Filtro validado igual
+ao gabarito), **divergente** (Filtro válido, mas diferente) ou
+**invalido** (saída que o `Filtro` rejeita). A latência é só a da
+tradução (chamada ao fornecedor); a execução no motor é medida à
+parte. Os tokens são os que a API da Maritaca reporta em `usage`.
+
+## Resultados
+
+| Modelo | Exatos (estrito) | Latência média | Tokens (30 perguntas) | Custo das 30 | Custo/pergunta |
+|---|---|---|---|---|---|
+| sabia-4 | **30/30** | 1,05 s | 46.552 entrada + 1.099 saída | R$ 0,2547 | **R$ 0,0085** |
+| sabiazinho-4 | 27/30 | 0,80 s | 46.552 entrada + 1.124 saída | R$ 0,0510 | R$ 0,0017 |
+| S5 | 26/30 | 1,49 s | 48.463 entrada + 4.949 saída | R$ 0,0366 | R$ 0,0012 |
+
+Custo calculado com a tabela oficial da Maritaca (documentação
+consultada em 03/12/2026; preços por milhão de tokens, sem descontos
+de cache, noturno ou flex): sabia-4 R$ 5,00 entrada / R$ 20,00 saída;
+sabiazinho-4 R$ 1,00 / R$ 4,00; S5 R$ 0,50 / R$ 2,50.
+
+## Leitura das divergências
+
+Das 7 divergências, 6 são o mesmo padrão: o modelo acrescenta
+`uf: "MT"` junto de `cod_municipio_ibge: ["5107925"]` (Sorriso-MT) —
+campo redundante que **não altera o conjunto de imóveis devolvido**.
+Em equivalência de resultados, sabiazinho-4 faria 29/30 e o S5 30/30.
+A única divergência com efeito real é do sabiazinho-4: "mais de 4
+módulos fiscais" traduzido como `modulos_fiscais_min: 4.01`.
+
+## Decisão
+
+O **sabia-4 continua a ser o modelo por defeito**: é o único com
+30/30 na comparação estrita, custa menos de um centavo por pergunta
+(R$ 0,0085) e responde em ~1 s. O sabiazinho-4 (5× mais barato e mais
+rápido) fica como alternativa na área Administrativa; o S5, apesar do
+menor custo por pergunta, é o mais lento nesta tarefa.
+
+Notas de honestidade da medição:
+
+- O custo de entrada domina (~1.552 tokens/pergunta) porque o prompt
+  inclui o esquema JSON completo do `Filtro`. Cache de prompt do
+  fornecedor reduziria esse custo, mas **não foi usado** nesta
+  medição — os valores acima são os da tarifa cheia.
+- A saída bruta da medição ficou guardada localmente
+  (`medicao-maritaca-2026-12-03.txt`, fora do repositório).
+- Medição anterior com outros fornecedores (Ollama local, Grok) usa o
+  mesmo instrumento: `medir.py` sem argumentos ou com `--grok`.

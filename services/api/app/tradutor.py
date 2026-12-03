@@ -174,6 +174,9 @@ class MaritacaTradutor:
     A pergunta sai desta máquina para `chat.maritaca.ai`. A chave é
     injetada pela configuração — lançada na área Administrativa e
     guardada só no servidor; não há outro caminho para ela.
+    ``ultimo_uso`` guarda o consumo de tokens da última resposta
+    (``usage`` da API), para o custo por pergunta ser medido, nunca
+    estimado (medição das 30 perguntas; README da sprint-08).
     """
 
     fornecedor = "maritaca"
@@ -182,6 +185,7 @@ class MaritacaTradutor:
         self.modelo = modelo or os.environ.get(ENV_MARITACA_MODELO) or MARITACA_PADRAO_MODELO
         self._chave = chave
         self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
+        self.ultimo_uso: dict[str, Any] | None = None
 
     def traduzir(self, pergunta: str) -> dict[str, Any]:
         chave = self._chave
@@ -199,6 +203,8 @@ class MaritacaTradutor:
             timeout=self.timeout,
             cabecalhos={"Authorization": f"Bearer {chave}"},
         )
+        uso = resposta.get("usage")
+        self.ultimo_uso = uso if isinstance(uso, dict) else None
         escolhas = resposta.get("choices") or []
         conteudo = ((escolhas[0].get("message") or {}).get("content")) if escolhas else ""
         return _extrair_json(conteudo or "")

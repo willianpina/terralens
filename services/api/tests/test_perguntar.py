@@ -222,6 +222,28 @@ def test_maritaca_traduz_com_resposta_da_api(monkeypatch) -> None:
     assert chamadas[0]["cabecalhos"] == {"Authorization": "Bearer chave-de-teste"}
 
 
+def test_maritaca_regista_uso_de_tokens_da_resposta(monkeypatch) -> None:
+    def post_falso(url: str, corpo: dict[str, Any], timeout: float, cabecalhos=None):
+        return {
+            "choices": [{"message": {"content": '{"uf": "MT"}'}}],
+            "usage": {
+                "prompt_tokens": 812,
+                "completion_tokens": 21,
+                "total_tokens": 833,
+            },
+        }
+
+    monkeypatch.setattr("app.tradutor._post_json", post_falso)
+    tradutor = MaritacaTradutor(chave="chave-de-teste")
+    assert tradutor.ultimo_uso is None
+    tradutor.traduzir("Imóveis do Mato Grosso analisados com pendências")
+    assert tradutor.ultimo_uso == {
+        "prompt_tokens": 812,
+        "completion_tokens": 21,
+        "total_tokens": 833,
+    }
+
+
 def test_erro_http_do_fornecedor_mostra_estado_e_mensagem(monkeypatch) -> None:
     def urlopen_falso(pedido, timeout=None):
         raise urllib.error.HTTPError(
