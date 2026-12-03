@@ -1,8 +1,8 @@
 """S06 Parte 2: POST /v1/perguntar com tradutor falso (sem rede, sem modelo).
 
-A tradução real (Ollama/Grok) é medida fora da suíte, pelo script em
-`avaliacao/medir.py`. Aqui prova-se o contrato: pergunta -> tradução ->
-`Filtro` validado -> motor, e as guardas da decisão W5.
+A tradução real (Maritaca/Ollama/Grok) é medida fora da suíte, pelo
+script em `avaliacao/medir.py`. Aqui prova-se o contrato: pergunta ->
+tradução -> `Filtro` validado -> motor, e as guardas da decisão W5.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import app.main as main_mod
 from app.main import create_app
 from app.tradutor import (
     GrokTradutor,
+    MaritacaTradutor,
     OllamaTradutor,
     TradutorIndisponivel,
     comparar_traducao,
@@ -174,11 +175,13 @@ def test_filtro_da_traducao_converte_datas() -> None:
 
 def test_criar_tradutor_por_ambiente(monkeypatch) -> None:
     monkeypatch.delenv("TERRALENS_TRADUTOR", raising=False)
+    assert isinstance(criar_tradutor(), MaritacaTradutor)
+    monkeypatch.setenv("TERRALENS_TRADUTOR", "ollama")
     assert isinstance(criar_tradutor(), OllamaTradutor)
     monkeypatch.setenv("TERRALENS_TRADUTOR", "grok")
     assert isinstance(criar_tradutor(), GrokTradutor)
     monkeypatch.setenv("TERRALENS_TRADUTOR", "desconhecido")
-    with pytest.raises(ValueError, match="ollama.*grok"):
+    with pytest.raises(ValueError, match="maritaca.*ollama.*grok"):
         criar_tradutor()
 
 
@@ -186,6 +189,36 @@ def test_grok_sem_chave_indisponivel(monkeypatch) -> None:
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     with pytest.raises(TradutorIndisponivel, match="XAI_API_KEY"):
         GrokTradutor().traduzir("qualquer pergunta")
+
+
+def test_maritaca_sem_chave_indisponivel(monkeypatch) -> None:
+    monkeypatch.delenv("TERRALENS_MARITACA_API_KEY", raising=False)
+    with pytest.raises(TradutorIndisponivel, match="TERRALENS_MARITACA_API_KEY"):
+        MaritacaTradutor().traduzir("qualquer pergunta")
+
+
+def test_maritaca_traduz_com_resposta_da_api(monkeypatch) -> None:
+    monkeypatch.setenv("TERRALENS_MARITACA_API_KEY", "chave-de-teste")
+    chamadas: list[dict[str, Any]] = []
+
+    def post_falso(url: str, corpo: dict[str, Any], timeout: float, cabecalhos=None):
+        chamadas.append({"url": url, "corpo": corpo, "cabecalhos": cabecalhos})
+        return {
+            "choices": [
+                {
+                    "message": {
+                        "content": '{"cod_municipio_ibge": ["5107925"]}',
+                    }
+                }
+            ]
+        }
+
+    monkeypatch.setattr("app.tradutor._post_json", post_falso)
+    obtido = MaritacaTradutor().traduzir("Imóveis de Sorriso")
+    assert obtido == {"cod_municipio_ibge": ["5107925"]}
+    assert chamadas[0]["url"] == "https://chat.maritaca.ai/api/chat/completions"
+    assert chamadas[0]["corpo"]["model"] == "sabia-3"
+    assert chamadas[0]["cabecalhos"] == {"Authorization": "Bearer chave-de-teste"}
 
 
 def test_avaliacao_tem_30_perguntas_validas() -> None:

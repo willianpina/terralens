@@ -5,9 +5,13 @@ motor (`filtro_da_traducao`). A pergunta nunca é registada nem
 persistida: só o filtro traduzido circula, e a resposta já o expõe como
 ``filtro_normalizado``.
 
-Fornecedores (um adaptador por fornecedor, trocável por ambiente):
-``OllamaTradutor`` (modelo aberto local; defeito, custo zero, sem rede
-externa) e ``GrokTradutor`` (xAI; só para a medição das 30 perguntas).
+Fornecedores (um adaptador por fornecedor, trocável por ambiente e
+pela área Administrativa): ``MaritacaTradutor`` (Maritaca AI, modelo
+``sabia-3``; defeito desde 03/12/2026 — a pergunta sai desta máquina
+para a API da Maritaca), ``OllamaTradutor`` (modelo aberto local;
+custo zero, sem rede externa) e ``GrokTradutor`` (xAI; só para a
+medição das 30 perguntas). A chave da Maritaca vive só no ambiente do
+servidor (``TERRALENS_MARITACA_API_KEY``) e nunca chega ao browser.
 Sem dependências novas: HTTP com ``urllib`` da biblioteca padrão.
 """
 
@@ -27,12 +31,19 @@ from carcore.consulta.filtros import Filtro
 ENV_TRADUTOR = "TERRALENS_TRADUTOR"
 ENV_OLLAMA_URL = "TERRALENS_OLLAMA_URL"
 ENV_OLLAMA_MODELO = "TERRALENS_OLLAMA_MODELO"
+ENV_MARITACA_MODELO = "TERRALENS_MARITACA_MODELO"
+ENV_MARITACA_API_KEY = "TERRALENS_MARITACA_API_KEY"
 ENV_GROK_MODELO = "TERRALENS_GROK_MODELO"
 ENV_XAI_API_KEY = "XAI_API_KEY"
 ENV_TIMEOUT = "TERRALENS_TRADUTOR_TIMEOUT"
 
 OLLAMA_PADRAO_URL = "http://127.0.0.1:11434"
 OLLAMA_PADRAO_MODELO = "qwen2.5:14b"
+MARITACA_URL = "https://chat.maritaca.ai/api/chat/completions"
+MARITACA_PADRAO_MODELO = "sabia-3"
+# Modelos da Maritaca oferecidos na área Administrativa (sabia-3 é o
+# defeito; sabiazinho-3 é a alternativa rápida e mais barata).
+MODELOS_MARITACA = ("sabia-3", "sabiazinho-3")
 GROK_PADRAO_MODELO = "grok-4.3"
 GROK_URL = "https://api.x.ai/v1/chat/completions"
 
@@ -132,8 +143,44 @@ def _extrair_json(texto: str) -> dict[str, Any]:
     return dados
 
 
+class MaritacaTradutor:
+    """Maritaca AI (sabia-3 por defeito): API paga brasileira, PT forte.
+
+    A pergunta sai desta máquina para `chat.maritaca.ai`; a chave vem
+    só de ``TERRALENS_MARITACA_API_KEY`` no servidor.
+    """
+
+    fornecedor = "maritaca"
+
+    def __init__(self, modelo: str | None = None) -> None:
+        self.modelo = modelo or os.environ.get(ENV_MARITACA_MODELO) or MARITACA_PADRAO_MODELO
+        self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
+
+    def traduzir(self, pergunta: str) -> dict[str, Any]:
+        chave = os.environ.get(ENV_MARITACA_API_KEY)
+        if not chave:
+            raise TradutorIndisponivel(
+                f"defina {ENV_MARITACA_API_KEY} no servidor para usar a Maritaca"
+            )
+        resposta = _post_json(
+            MARITACA_URL,
+            {
+                "model": self.modelo,
+                "messages": _mensagens(pergunta),
+                "response_format": {"type": "json_object"},
+            },
+            timeout=self.timeout,
+            cabecalhos={"Authorization": f"Bearer {chave}"},
+        )
+        escolhas = resposta.get("choices") or []
+        conteudo = ((escolhas[0].get("message") or {}).get("content")) if escolhas else ""
+        return _extrair_json(conteudo or "")
+
+
 class OllamaTradutor:
     """Modelo aberto servido pelo Ollama local (demonstração; custo zero)."""
+
+    fornecedor = "ollama"
 
     def __init__(self, base_url: str | None = None, modelo: str | None = None) -> None:
         self.base_url = (base_url or os.environ.get(ENV_OLLAMA_URL) or OLLAMA_PADRAO_URL).rstrip("/")
@@ -157,6 +204,8 @@ class OllamaTradutor:
 
 class GrokTradutor:
     """xAI Grok (só para a medição das 30 perguntas; API paga, sem tier gratuito)."""
+
+    fornecedor = "grok"
 
     def __init__(self, modelo: str | None = None) -> None:
         self.modelo = modelo or os.environ.get(ENV_GROK_MODELO) or GROK_PADRAO_MODELO
@@ -183,14 +232,24 @@ class GrokTradutor:
         return _extrair_json(conteudo or "")
 
 
-def criar_tradutor() -> Tradutor:
-    """Fábrica por ambiente: ``TERRALENS_TRADUTOR`` = ollama (defeito) ou grok."""
-    nome = (os.environ.get(ENV_TRADUTOR) or "ollama").lower()
+def construir_tradutor(fornecedor: str, modelo: str | None = None) -> Tradutor:
+    """Adaptador pelo nome (maritaca, ollama ou grok) e modelo opcional."""
+    nome = fornecedor.lower()
+    if nome == "maritaca":
+        return MaritacaTradutor(modelo=modelo)
     if nome == "ollama":
-        return OllamaTradutor()
+        return OllamaTradutor(modelo=modelo)
     if nome == "grok":
-        return GrokTradutor()
-    raise ValueError(f"{ENV_TRADUTOR} deve ser 'ollama' ou 'grok' (veio '{nome}')")
+        return GrokTradutor(modelo=modelo)
+    raise ValueError(
+        f"fornecedor de tradução deve ser 'maritaca', 'ollama' ou 'grok' (veio '{nome}')"
+    )
+
+
+def criar_tradutor() -> Tradutor:
+    """Fábrica por ambiente: ``TERRALENS_TRADUTOR`` (defeito: maritaca)."""
+    nome = (os.environ.get(ENV_TRADUTOR) or "maritaca").lower()
+    return construir_tradutor(nome)
 
 
 def filtro_da_traducao(bruto: Any) -> Filtro:

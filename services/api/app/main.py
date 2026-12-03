@@ -35,11 +35,11 @@ from carcore.consulta.executar import (
 from carcore.consulta.filtros import Filtro
 from carcore.consulta.triagem import lote_triagem
 
+from app.configuracao import ConfiguracaoTradutor
 from app.tradutor import (
     TraducaoInvalida,
     Tradutor,
     TradutorIndisponivel,
-    criar_tradutor,
     filtro_da_traducao,
 )
 
@@ -103,6 +103,13 @@ class PerguntaHTTP(BaseModel):
 
     pergunta: str = Field(min_length=1, max_length=500)
     formato: Literal["json", "csv"] = "json"
+
+
+class EscolhaTradutorHTTP(BaseModel):
+    """Corpo do PUT /v1/admin/tradutor: fornecedor e modelo escolhidos."""
+
+    fornecedor: str
+    modelo: str | None = None
 
 
 def escapar_formula(valor: Any) -> str:
@@ -201,11 +208,16 @@ def _filtro_da_query(request: Request) -> tuple[Filtro, str]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> FastAPI:
+def create_app(
+    con: Any | None = None,
+    tradutor: Tradutor | None = None,
+    caminho_config: Path | None = None,
+) -> FastAPI:
     """Cria a app. Sem conexão injetada, lê ``TERRALENS_DUCKDB_PATH`` só-leitura.
 
     O tradutor (W5) é injetável para os testes correrem sem rede nem
-    modelo real; sem injeção, vem de `criar_tradutor()` (Ollama local).
+    modelo real; sem injeção, vem da configuração persistida pela área
+    Administrativa (`ConfiguracaoTradutor`; defeito: Maritaca sabia-3).
     """
     if con is None:
         caminho = os.environ.get(ENV_DUCKDB)
@@ -225,7 +237,10 @@ def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> Fast
         version="0.1.0",
     )
     app.state.con = con
-    app.state.tradutor = tradutor if tradutor is not None else criar_tradutor()
+    app.state.config_tradutor = ConfiguracaoTradutor(caminho_config)
+    app.state.tradutor = (
+        tradutor if tradutor is not None else app.state.config_tradutor.construir()
+    )
 
     # A tela é servida pela própria API (mesma origem; sem CORS): os
     # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
@@ -385,5 +400,33 @@ def create_app(con: Any | None = None, tradutor: Tradutor | None = None) -> Fast
     @app.get("/v1/fontes")
     def fontes(request: Request) -> dict[str, Any]:
         return {"fontes": _fontes(request.app.state.con)}
+
+    @app.get("/v1/admin/tradutor")
+    def estado_tradutor(request: Request) -> dict[str, Any]:
+        """Estado do tradutor para a área Administrativa (sem segredos).
+
+        Devolve fornecedor/modelo ativos e se a chave da Maritaca está
+        configurada no servidor — nunca o valor da chave.
+        """
+        return request.app.state.config_tradutor.estado()
+
+    @app.put("/v1/admin/tradutor")
+    def escolher_tradutor(
+        request: Request, pedido: EscolhaTradutorHTTP
+    ) -> dict[str, Any]:
+        """Troca o fornecedor/modelo do tradutor, sem reiniciar.
+
+        A escolha fica persistida no servidor (`terralens-config.json`
+        ao lado do banco) e o `/v1/perguntar` passa a usar o novo
+        tradutor na pergunta seguinte. Área sem autenticação: é o
+        ambiente de demonstração local.
+        """
+        config = request.app.state.config_tradutor
+        try:
+            config.guardar(pedido.fornecedor, pedido.modelo)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        request.app.state.tradutor = config.construir()
+        return config.estado()
 
     return app

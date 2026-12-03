@@ -245,6 +245,46 @@ def test_navegacao_inclui_triagem_nas_tres_paginas(cliente: TestClient) -> None:
     assert 'href="/terralens/triagem.html" aria-current="page"' in triagem
 
 
+def test_tela_admin_servida_com_a_escolha_do_tradutor(cliente: TestClient) -> None:
+    r = cliente.get("/terralens/admin.html")
+    assert r.status_code == 200, r.text
+    assert "TERRALENS" in r.text
+    assert "Administração" in r.text
+    # Os dois fornecedores e os controlos da escolha estão na página.
+    for elemento in (
+        'id="form-tradutor"',
+        'id="rad-maritaca"',
+        'id="rad-ollama"',
+        'id="sel-modelo-maritaca"',
+        'id="inp-modelo-ollama"',
+        'id="btn-guardar"',
+        'id="btn-guardar-testar"',
+        'id="estado-ativo"',
+        'id="chave-estado"',
+        'id="ficheiro-config"',
+        'id="teste-resultado"',
+    ):
+        assert elemento in r.text, elemento
+    assert "Maritaca AI" in r.text
+    assert "Ollama (local)" in r.text
+    assert "/v1/admin/tradutor" in r.text
+    # A área diz com todas as letras que não tem login.
+    assert "Área sem autenticação" in r.text
+
+
+def test_navegacao_inclui_admin_nas_quatro_paginas(cliente: TestClient) -> None:
+    for url in (
+        "/terralens/",
+        "/terralens/consulta.html",
+        "/terralens/triagem.html",
+        "/terralens/admin.html",
+    ):
+        pagina = cliente.get(url).text
+        assert 'href="/terralens/admin.html"' in pagina, url
+    admin = cliente.get("/terralens/admin.html").text
+    assert 'href="/terralens/admin.html" aria-current="page"' in admin
+
+
 def test_tela_triagem_sem_numeros_de_referencia(cliente: TestClient) -> None:
     r = cliente.get("/terralens/triagem.html")
     assert r.status_code == 200

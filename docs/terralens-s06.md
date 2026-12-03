@@ -75,6 +75,19 @@ rate-limit (sem política definida) e deploy.
   tradução é trocável (um adaptador por fornecedor): Maritaca AI fica
   como evolução pós-demonstração na proposta (fornecedor brasileiro),
   sem dependência na demo.
+  **Adenda (03/12/2026, decisão do mantenedor):** a Maritaca AI passa a
+  ser o fornecedor por omissão já na demonstração (`sabia-3`;
+  `sabiazinho-3` como alternativa), com o Ollama local como opção —
+  porque a máquina da demo não tinha Ollama instalado e a pergunta
+  devolvia 503. A troca faz-se na área **Administração**
+  (`/terralens/admin.html`, `GET/PUT /v1/admin/tradutor`), fica
+  persistida no servidor (`terralens-config.json` ao lado do banco,
+  sem segredos) e aplica-se sem reiniciar. A chave vive só em
+  `TERRALENS_MARITACA_API_KEY` no servidor; o estado expõe apenas
+  `chave_configurada`. Com a Maritaca, o texto da pergunta sai da
+  máquina para `chat.maritaca.ai` — registado na própria página; com o
+  Ollama, nada sai. O Grok continua só na medição das 30 perguntas. A
+  validação (`Filtro` fechado) é idêntica nos três adaptadores.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar

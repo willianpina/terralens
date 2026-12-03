@@ -37,27 +37,34 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 
 A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
 `POST /v1/consultas`, `POST /v1/perguntar` (pergunta em português,
-traduzida localmente pelo Ollama — decisão W5 em
+traduzida pela Maritaca AI — `sabia-3` — ou pelo Ollama local, à
+escolha na área Administrativa; decisão W5 e adenda em
 `docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
 resultado, em GeoJSON, a partir da geometria local do snapshot; sem
 `spatial` neste ambiente responde `503` e a tabela continua
 utilizável), `GET /v1/municipios/{ibge}/resumo`,
 `GET /v1/triagem` (lote de fatos públicos por imóvel, sem score, a
-partir de `imovel_fato`) e
-`GET /v1/fontes`, com JSON ou CSV (`"formato": "csv"`). Ela abre um
-ficheiro DuckDB já ingerido **só em leitura**, apontado pela variável de
-ambiente `TERRALENS_DUCKDB_PATH`:
+partir de `imovel_fato`),
+`GET /v1/fontes` e `GET/PUT /v1/admin/tradutor` (fornecedor de
+tradução da pergunta: Maritaca ou Ollama), com JSON ou CSV
+(`"formato": "csv"`). Ela abre um ficheiro DuckDB já ingerido **só
+em leitura**, apontado pela variável de ambiente
+`TERRALENS_DUCKDB_PATH`. Para a Maritaca, a chave vai só no ambiente
+do servidor (`TERRALENS_MARITACA_API_KEY`) — nunca no browser nem no
+repositório:
 
     $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
+    $env:TERRALENS_MARITACA_API_KEY="a sua chave da Maritaca"
     $env:PYTHONPATH="packages\carcore;services\api"
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
 A própria API serve a tela na mesma origem, sem números escritos à
 mão: o painel municipal em `/terralens/`, a consulta inteligente
 (`d3-1`: pergunta, filtro confirmado, resultados e mapa) em
-`/terralens/consulta.html` e a triagem em lote (`d3-2`: fatos
-públicos imóvel a imóvel) em `/terralens/triagem.html`. Ver
-`docs/tela-terralens.md`.
+`/terralens/consulta.html`, a triagem em lote (`d3-2`: fatos
+públicos imóvel a imóvel) em `/terralens/triagem.html` e a área
+Administrativa (fornecedor de tradução da pergunta) em
+`/terralens/admin.html`. Ver `docs/tela-terralens.md`.
 
 Testes da API (contra os snapshots reais, sem rede):
 
