@@ -37,7 +37,7 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 
 A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
 `POST /v1/consultas`, `POST /v1/perguntar` (pergunta em português,
-traduzida pela Maritaca AI — `sabia-3` — ou pelo Ollama local, à
+traduzida pela Maritaca AI — `sabia-4` — ou pelo Ollama local, à
 escolha na área Administrativa; decisão W5 e adenda em
 `docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
 resultado, em GeoJSON, a partir da geometria local do snapshot; sem

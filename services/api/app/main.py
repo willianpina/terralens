@@ -227,7 +227,7 @@ def create_app(
 
     O tradutor (W5) é injetável para os testes correrem sem rede nem
     modelo real; sem injeção, vem da configuração persistida pela área
-    Administrativa (`ConfiguracaoTradutor`; defeito: Maritaca sabia-3).
+    Administrativa (`ConfiguracaoTradutor`; defeito: Maritaca sabia-4).
     """
     if con is None:
         caminho = os.environ.get(ENV_DUCKDB)

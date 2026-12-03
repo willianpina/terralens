@@ -2,7 +2,7 @@
 
 Prova o contrato de `GET/PUT /v1/admin/tradutor` e da chave
 (`PUT/DELETE /v1/admin/tradutor/chave`): o defeito é a Maritaca
-(sabia-3) sem chave; a escolha do fornecedor persiste num JSON ao
+(sabia-4) sem chave; a escolha do fornecedor persiste num JSON ao
 lado do banco e vale sem reiniciar; a chave lança-se **só** nesta
 tela, fica em `terralens-segredos.json` no servidor e nunca volta em
 nenhuma resposta; escolhas fora da área são 422.
@@ -37,9 +37,9 @@ def test_estado_padrao_maritaca_sem_chave(tmp_path, monkeypatch) -> None:
     assert resposta.status_code == 200
     estado = resposta.json()
     assert estado["fornecedor"] == "maritaca"
-    assert estado["modelo"] == "sabia-3"
+    assert estado["modelo"] == "sabia-4"
     assert estado["maritaca"]["chave_configurada"] is False
-    assert estado["maritaca"]["modelos"] == ["sabia-3", "sabiazinho-3"]
+    assert estado["maritaca"]["modelos"] == ["sabia-4", "sabiazinho-4", "S5"]
 
 
 def test_guardar_ollama_persiste_e_aplica_sem_reiniciar(tmp_path, monkeypatch) -> None:
@@ -80,11 +80,11 @@ def test_guardar_maritaca_com_sabiazinho(tmp_path, monkeypatch) -> None:
     app, cliente = _app(tmp_path, monkeypatch)
     resposta = cliente.put(
         "/v1/admin/tradutor",
-        json={"fornecedor": "maritaca", "modelo": "sabiazinho-3"},
+        json={"fornecedor": "maritaca", "modelo": "sabiazinho-4"},
     )
     assert resposta.status_code == 200
     assert isinstance(app.state.tradutor, MaritacaTradutor)
-    assert app.state.tradutor.modelo == "sabiazinho-3"
+    assert app.state.tradutor.modelo == "sabiazinho-4"
 
 
 def test_guardar_fornecedor_fora_da_area_da_422(tmp_path, monkeypatch) -> None:
@@ -101,7 +101,7 @@ def test_guardar_modelo_maritaca_desconhecido_da_422(tmp_path, monkeypatch) -> N
         json={"fornecedor": "maritaca", "modelo": "sabia-9"},
     )
     assert resposta.status_code == 422
-    assert "sabia-3" in resposta.json()["detail"]
+    assert "sabia-4" in resposta.json()["detail"]
 
 
 def test_guardar_chave_na_tela_nunca_volta_e_e_a_usada(tmp_path, monkeypatch) -> None:
@@ -159,6 +159,20 @@ def test_guardar_chave_vazia_da_422(tmp_path, monkeypatch) -> None:
     resposta = cliente.put("/v1/admin/tradutor/chave", json={"chave": "   "})
     assert resposta.status_code == 422
     assert "vazia" in resposta.json()["detail"]
+
+
+def test_modelo_descontinuado_guardado_volta_ao_defeito(tmp_path, monkeypatch) -> None:
+    caminho = tmp_path / "terralens-config.json"
+    caminho.write_text(
+        json.dumps({"fornecedor": "maritaca", "modelo": "sabia-3"}),
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("TERRALENS_TRADUTOR", raising=False)
+    app = create_app(con=duckdb.connect(":memory:"), caminho_config=caminho)
+    estado = TestClient(app).get("/v1/admin/tradutor").json()
+    assert estado["modelo"] == "sabia-4"
+    assert isinstance(app.state.tradutor, MaritacaTradutor)
+    assert app.state.tradutor.modelo == "sabia-4"
 
 
 def test_ficheiro_corrompido_volta_ao_padrao(tmp_path, monkeypatch) -> None:

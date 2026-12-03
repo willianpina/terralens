@@ -8,8 +8,11 @@ tradução -> `Filtro` validado -> motor, e as guardas da decisão W5.
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import logging
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -215,8 +218,32 @@ def test_maritaca_traduz_com_resposta_da_api(monkeypatch) -> None:
     obtido = MaritacaTradutor(chave="chave-de-teste").traduzir("Imóveis de Sorriso")
     assert obtido == {"cod_municipio_ibge": ["5107925"]}
     assert chamadas[0]["url"] == "https://chat.maritaca.ai/api/chat/completions"
-    assert chamadas[0]["corpo"]["model"] == "sabia-3"
+    assert chamadas[0]["corpo"]["model"] == "sabia-4"
     assert chamadas[0]["cabecalhos"] == {"Authorization": "Bearer chave-de-teste"}
+
+
+def test_erro_http_do_fornecedor_mostra_estado_e_mensagem(monkeypatch) -> None:
+    def urlopen_falso(pedido, timeout=None):
+        raise urllib.error.HTTPError(
+            pedido.full_url,
+            404,
+            "Not Found",
+            {},
+            io.BytesIO(b'{"error": {"message": "modelo deprecado"}}'),
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen_falso)
+    with pytest.raises(TradutorIndisponivel, match=r"HTTP 404.*modelo deprecado"):
+        MaritacaTradutor(chave="chave-teste").traduzir("qualquer pergunta")
+
+
+def test_sem_resposta_do_fornecedor_mantem_mensagem_de_acesso(monkeypatch) -> None:
+    def urlopen_falso(pedido, timeout=None):
+        raise urllib.error.URLError("ligação recusada")
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen_falso)
+    with pytest.raises(TradutorIndisponivel, match="não está acessível"):
+        MaritacaTradutor(chave="chave-teste").traduzir("qualquer pergunta")
 
 
 def test_avaliacao_tem_30_perguntas_validas() -> None:

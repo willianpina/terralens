@@ -110,8 +110,20 @@ class ConfiguracaoTradutor:
 
     @property
     def modelo(self) -> str:
-        """Modelo explicitamente escolhido ('' = defeito do adaptador)."""
-        return str(self._guardado.get("modelo") or "")
+        """Modelo explicitamente escolhido ('' = defeito do adaptador).
+
+        Um modelo da Maritaca que já não é oferecido (descontinuado
+        pelo fornecedor, como o sabia-3) é ignorado: volta ao defeito
+        em vez de fazer todas as perguntas falharem.
+        """
+        guardado = str(self._guardado.get("modelo") or "")
+        if (
+            guardado
+            and self.fornecedor == "maritaca"
+            and guardado not in MODELOS_MARITACA
+        ):
+            return ""
+        return guardado
 
     def guardar(self, fornecedor: str, modelo: str | None) -> None:
         """Valida e persiste a escolha (escrita atómica via temporário)."""

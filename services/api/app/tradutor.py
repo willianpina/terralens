@@ -7,7 +7,7 @@ persistida: só o filtro traduzido circula, e a resposta já o expõe como
 
 Fornecedores (um adaptador por fornecedor, trocável por ambiente e
 pela área Administrativa): ``MaritacaTradutor`` (Maritaca AI, modelo
-``sabia-3``; defeito desde 03/12/2026 — a pergunta sai desta máquina
+``sabia-4``; defeito desde 03/12/2026 — a pergunta sai desta máquina
 para a API da Maritaca), ``OllamaTradutor`` (modelo aberto local;
 custo zero, sem rede externa) e ``GrokTradutor`` (xAI; só para a
 medição das 30 perguntas). A chave da Maritaca vive só no servidor
@@ -40,10 +40,12 @@ ENV_TIMEOUT = "TERRALENS_TRADUTOR_TIMEOUT"
 OLLAMA_PADRAO_URL = "http://127.0.0.1:11434"
 OLLAMA_PADRAO_MODELO = "qwen2.5:14b"
 MARITACA_URL = "https://chat.maritaca.ai/api/chat/completions"
-MARITACA_PADRAO_MODELO = "sabia-3"
-# Modelos da Maritaca oferecidos na área Administrativa (sabia-3 é o
-# defeito; sabiazinho-3 é a alternativa rápida e mais barata).
-MODELOS_MARITACA = ("sabia-3", "sabiazinho-3")
+MARITACA_PADRAO_MODELO = "sabia-4"
+# Modelos da Maritaca oferecidos na área Administrativa (sabia-4 é o
+# defeito; sabiazinho-4 é a alternativa rápida e mais barata; S5 é o
+# topo atual). O sabia-3 foi descontinuado pela Maritaca (404 ao
+# vivo, 03/12/2026); os três foram provados contra o `Filtro`.
+MODELOS_MARITACA = ("sabia-4", "sabiazinho-4", "S5")
 GROK_PADRAO_MODELO = "grok-4.3"
 GROK_URL = "https://api.x.ai/v1/chat/completions"
 
@@ -122,15 +124,38 @@ def _post_json(
     try:
         with urllib.request.urlopen(pedido, timeout=timeout) as resposta:
             return json.loads(resposta.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        # O fornecedor respondeu e recusou (chave, modelo
+        # descontinuado, limite): o estado e a mensagem dele são a
+        # informação acionável — mostrá-los não expõe segredo nenhum.
+        detalhe = _mensagem_de_erro_http(exc)
+        sufixo = f": {detalhe}" if detalhe else ""
+        raise TradutorIndisponivel(
+            f"o fornecedor de tradução recusou o pedido (HTTP {exc.code}){sufixo}"
+        ) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        # A causa técnica fica na cadeia da exceção (registo do
-        # servidor); a resposta ao utilizador não vaza o erro cru.
+        # Sem resposta (serviço em baixo, timeout, rede): a causa
+        # técnica fica na cadeia da exceção (registo do servidor).
         raise TradutorIndisponivel(
             "fornecedor de tradução não respondeu: o serviço de "
             "tradução não está acessível neste ambiente"
         ) from exc
     except json.JSONDecodeError as exc:
         raise TraducaoInvalida("o fornecedor devolveu uma resposta que não é JSON") from exc
+
+
+def _mensagem_de_erro_http(exc: urllib.error.HTTPError) -> str:
+    """Mensagem de erro do fornecedor (corpo OpenAI-compatível), truncada."""
+    try:
+        bruto = exc.read().decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+    try:
+        dados = json.loads(bruto)
+        mensagem = (dados.get("error") or {}).get("message") or ""
+    except (json.JSONDecodeError, AttributeError):
+        mensagem = bruto
+    return " ".join(str(mensagem).split())[:200]
 
 
 def _extrair_json(texto: str) -> dict[str, Any]:
@@ -144,7 +169,7 @@ def _extrair_json(texto: str) -> dict[str, Any]:
 
 
 class MaritacaTradutor:
-    """Maritaca AI (sabia-3 por defeito): API paga brasileira, PT forte.
+    """Maritaca AI (sabia-4 por defeito): API paga brasileira, PT forte.
 
     A pergunta sai desta máquina para `chat.maritaca.ai`. A chave é
     injetada pela configuração — lançada na área Administrativa e

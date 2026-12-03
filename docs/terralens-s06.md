@@ -96,6 +96,16 @@ rate-limit (sem política definida) e deploy.
   `chave_configurada`). A página foi simplificada para uma coluna
   (formulário + teste): os painéis de estado e de explicações saíram
   por serem ruído — o estado lê-se no próprio formulário.
+  **Adenda 3 (03/12/2026):** ao primeiro uso real, a Maritaca respondeu
+  `HTTP 404` — o `sabia-3` foi descontinuado (a chave estava válida).
+  O defeito passa a `sabia-4` (mesma linha do `sabia-3` escolhido;
+  alternativas `sabiazinho-4` e `S5`), com prova ao vivo dos três
+  modelos contra o `Filtro` fechado. Escolhas antigas guardadas com
+  modelo descontinuado voltam ao defeito em vez de falharem. E os
+  erros HTTP do fornecedor passam a mostrar estado e mensagem
+  ("recusou o pedido (HTTP 404): …") em vez do genérico "não está
+  acessível", que escondia a causa; sem resposta, mantém-se a
+  mensagem de acessibilidade.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar

@@ -211,7 +211,7 @@
     (e.maritaca.modelos||[]).forEach(function(m){
       var op=document.createElement("option"); op.value=m; op.textContent=m; sel.appendChild(op);
     });
-    sel.value=maritaca?e.modelo:(e.maritaca.modelos[0]||"sabia-3");
+    sel.value=maritaca?e.modelo:(e.maritaca.modelos[0]||"sabia-4");
     $("inp-modelo-ollama").value=maritaca?"":e.modelo;
     $("ollama-url").textContent=e.ollama.url;
     var chave=$("chave-estado");
