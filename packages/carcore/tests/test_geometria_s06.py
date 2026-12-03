@@ -17,10 +17,11 @@ geometria.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
-from carcore.consulta.executar import geometrias_dos_imoveis
+from carcore.consulta.executar import geometrias_do_geojson, geometrias_dos_imoveis
 from carcore.db import connect as conectar_com_spatial
 
 GEO_A = {"type": "Polygon", "coordinates": [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]]}
@@ -145,6 +146,50 @@ def test_tamanho_de_lote_invalido() -> None:
     with pytest.raises(ValueError, match="tamanho_lote"):
         geometrias_dos_imoveis(con, ["CAR-A"], tamanho_lote=0)
     assert con.consultas_geometria == []
+
+
+def _geojson_de_teste(tmp_path: Path) -> Path:
+    caminho = tmp_path / "snapshot_imoveis.geojson"
+    dados = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"cod_imovel": "CAR-A"},
+                "geometry": GEO_A,
+            },
+            {
+                "type": "Feature",
+                "properties": {"cod_imovel": "CAR-B"},
+                "geometry": GEO_B,
+            },
+            {
+                "type": "Feature",
+                "properties": {"cod_imovel": "CAR-SEM-GEOMETRIA"},
+                "geometry": None,
+            },
+        ],
+    }
+    caminho.write_text(json.dumps(dados), encoding="utf-8")
+    return caminho
+
+
+def test_geometrias_do_geojson_devolve_so_os_pedidos(tmp_path: Path) -> None:
+    caminho = _geojson_de_teste(tmp_path)
+    resultado = geometrias_do_geojson(["CAR-B", "CAR-A", "CAR-B"], caminho)
+    assert resultado == {"CAR-B": GEO_B, "CAR-A": GEO_A}
+
+
+def test_geometrias_do_geojson_ausente_nao_inventa(tmp_path: Path) -> None:
+    caminho = _geojson_de_teste(tmp_path)
+    assert geometrias_do_geojson(["CAR-INEXISTENTE"], caminho) == {}
+    assert geometrias_do_geojson(["CAR-SEM-GEOMETRIA"], caminho) == {}
+    assert geometrias_do_geojson([], caminho) == {}
+
+
+def test_geometrias_do_geojson_ficheiro_em_falta(tmp_path: Path) -> None:
+    with pytest.raises(OSError):
+        geometrias_do_geojson(["CAR-A"], tmp_path / "nao-existe.geojson")
 
 
 @pytest.mark.spatial

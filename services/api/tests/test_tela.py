@@ -7,7 +7,11 @@ pode estar escrito nela — tudo vem de /v1/municipios/{ibge}/resumo.
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -193,6 +197,137 @@ def test_mapa_indisponivel_fica_memorizado(monkeypatch: pytest.MonkeyPatch) -> N
         assert chamadas["n"] == 1
     finally:
         con.close()
+
+
+def test_mapa_usa_geojson_do_snapshot_quando_o_banco_nao_le(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Recurso local: sem `spatial`, o mapa desenha do GeoJSON do snapshot.
+
+    Os polígonos são os do ficheiro de onde o banco foi ingerido —
+    nunca inventados — e um aviso diz de onde o mapa veio.
+    """
+    con = _banco.construir_banco()
+    try:
+        app = create_app(con)
+        with TestClient(app) as cliente_mapa:
+            devolvidos = cliente_mapa.post(
+                "/v1/consultas", json={**PEDIDO_PENDENTES_2026, "limite": 3}
+            ).json()["linhas"]
+            codigos = [linha["cod_imovel"] for linha in devolvidos]
+
+            def geometrias_em_falha(con_: Any, cods: list[str]) -> dict[str, Any]:
+                raise duckdb.Error("extensão spatial bloqueada neste ambiente")
+
+            monkeypatch.setattr(main_mod, "geometrias_dos_imoveis", geometrias_em_falha)
+            poligono = {
+                "type": "MultiPolygon",
+                "coordinates": [[[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]]],
+            }
+            caminho = tmp_path / "sorriso_imoveis.geojson"
+            caminho.write_text(
+                json.dumps(
+                    {
+                        "type": "FeatureCollection",
+                        "features": [
+                            {
+                                "type": "Feature",
+                                "properties": {"cod_imovel": cod},
+                                "geometry": poligono,
+                            }
+                            for cod in codigos[:2]
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            app.state.caminho_geojson = caminho
+
+            pedido = {**PEDIDO_PENDENTES_2026, "limite": 3}
+            r = cliente_mapa.post("/v1/mapa", json=pedido)
+            assert r.status_code == 200, r.text
+            corpo = r.json()
+            assert corpo["n_geometrias"] == 2
+            assert [f["properties"]["cod_imovel"] for f in corpo["features"]] == codigos[:2]
+            assert any("GeoJSON do snapshot" in a for a in corpo["avisos"])
+            # Repetível: a falha do banco está memorizada e o recurso
+            # continua a servir o mapa.
+            r2 = cliente_mapa.post("/v1/mapa", json=pedido)
+            assert r2.status_code == 200
+    finally:
+        con.close()
+
+
+def test_mapa_sem_nenhuma_fonte_de_geometria_503(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    con = _banco.construir_banco()
+    try:
+        app = create_app(con, caminho_geojson=tmp_path / "nao-existe.geojson")
+
+        def geometrias_em_falha(con_: Any, cods: list[str]) -> dict[str, Any]:
+            raise duckdb.Error("extensão spatial bloqueada neste ambiente")
+
+        monkeypatch.setattr(main_mod, "geometrias_dos_imoveis", geometrias_em_falha)
+        with TestClient(app) as cliente_mapa:
+            r = cliente_mapa.post("/v1/mapa", json=PEDIDO_PENDENTES_2026)
+        assert r.status_code == 503
+        assert "geometria indisponível neste ambiente" in r.json()["detail"]
+    finally:
+        con.close()
+
+
+def test_pedidos_concorrentes_nao_se_atropelam(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A página pede consulta, resumo e mapa em paralelo sobre a mesma
+    ligação DuckDB: a API serializa o acesso ao motor.
+
+    Sem a trava, o DuckDB falha sob concorrência — o mapa degradava
+    por engano ("geometria indisponível") e o resumo devolvia 500. O
+    motor falso dorme dentro da chamada: se dois pedidos entrarem ao
+    mesmo tempo, o contador apanha-os.
+    """
+    estado = {"dentro": 0, "maximo": 0}
+    trava_contagem = threading.Lock()
+
+    def vigiar() -> None:
+        with trava_contagem:
+            estado["dentro"] += 1
+            estado["maximo"] = max(estado["maximo"], estado["dentro"])
+        time.sleep(0.1)
+        with trava_contagem:
+            estado["dentro"] -= 1
+
+    def consultar_falso(con: Any, filtro: Any) -> dict[str, Any]:
+        vigiar()
+        return {
+            "linhas": [],
+            "n_resultados": 0,
+            "avisos": [],
+            "fontes": [],
+            "filtro_normalizado": {},
+            "consulta_explicada": "",
+        }
+
+    def resumo_falso(con: Any, ibge: str) -> dict[str, Any]:
+        vigiar()
+        return {"ibge": ibge}
+
+    monkeypatch.setattr(main_mod, "consultar", consultar_falso)
+    monkeypatch.setattr(main_mod, "resumo_municipio", resumo_falso)
+    app = create_app(con=object())
+
+    def pedir(modo: str) -> int:
+        with TestClient(app) as cliente:
+            if modo == "consulta":
+                return cliente.post("/v1/consultas", json={}).status_code
+            return cliente.get("/v1/municipios/5107925/resumo").status_code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        estados = list(pool.map(pedir, ["consulta", "resumo"] * 6))
+    assert estados == [200] * 12
+    assert estado["maximo"] == 1
 
 
 def test_mapa_filtro_invalido_422(cliente: TestClient) -> None:

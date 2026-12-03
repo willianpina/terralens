@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -286,6 +287,47 @@ def geometrias_dos_imoveis(
             if isinstance(geometria, dict):
                 geometrias[str(cod_imovel)] = geometria
     return geometrias
+
+
+# Índice de geometrias de um GeoJSON de snapshot, por caminho: o
+# ficheiro é relido só quando muda em disco (data de modificação).
+_INDICE_GEOJSON: dict[str, tuple[int, dict[str, Any]]] = {}
+
+
+def _indice_geojson(caminho: Path) -> dict[str, Any]:
+    """Índice ``{cod_imovel: geometria}`` de um GeoJSON de snapshot."""
+    chave = str(caminho)
+    modificado = caminho.stat().st_mtime_ns
+    guardado = _INDICE_GEOJSON.get(chave)
+    if guardado is not None and guardado[0] == modificado:
+        return guardado[1]
+    dados = json.loads(caminho.read_bytes().decode("utf-8"))
+    indice: dict[str, Any] = {}
+    for feature in dados.get("features") or []:
+        propriedades = feature.get("properties") or {}
+        codigo = propriedades.get("cod_imovel")
+        geometria = feature.get("geometry")
+        if codigo and isinstance(geometria, dict):
+            indice[str(codigo)] = geometria
+    _INDICE_GEOJSON[chave] = (modificado, indice)
+    return indice
+
+
+def geometrias_do_geojson(codigos: list[str], caminho: str | Path) -> dict[str, Any]:
+    """Geometrias dos imóveis pedidos, lidas do GeoJSON do snapshot.
+
+    Segunda fonte local, para ambientes onde ``imovel.geom`` não pode
+    ser lido (a extensão ``spatial`` do DuckDB não carrega — por
+    exemplo, bloqueada pela política do Windows). Lê o ficheiro
+    GeoJSON do snapshot WFS de onde o banco foi ingerido e devolve
+    ``{cod_imovel: geometria}`` só dos códigos pedidos que lá existam:
+    o mesmo contrato de `geometrias_dos_imoveis`. Ficheiro em falta
+    ou inválido propaga o erro (``OSError``/``ValueError``) e quem
+    chama degrada — geometria nunca é inventada.
+    """
+    indice = _indice_geojson(Path(caminho))
+    unicos = list(dict.fromkeys(c for c in codigos if c))
+    return {cod: indice[cod] for cod in unicos if cod in indice}
 
 
 def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:

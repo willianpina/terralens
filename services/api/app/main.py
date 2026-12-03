@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import threading
 from datetime import date
 from typing import Any, Literal
 
@@ -29,6 +30,7 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 from carcore.consulta.executar import (
     _fontes,
     consultar,
+    geometrias_do_geojson,
     geometrias_dos_imoveis,
     resumo_municipio,
 )
@@ -45,6 +47,9 @@ from app.tradutor import (
 
 # Caminho do .duckdb lido pela API (sem segredo; só um caminho local).
 ENV_DUCKDB = "TERRALENS_DUCKDB_PATH"
+# GeoJSON do snapshot WFS (recurso de geometria quando `imovel.geom`
+# não pode ser lido neste ambiente; sem segredo, só um caminho local).
+ENV_GEOJSON = "TERRALENS_GEOJSON_PATH"
 
 AVISO_FIXO = (
     "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental."
@@ -222,6 +227,7 @@ def create_app(
     con: Any | None = None,
     tradutor: Tradutor | None = None,
     caminho_config: Path | None = None,
+    caminho_geojson: Path | None = None,
 ) -> FastAPI:
     """Cria a app. Sem conexão injetada, lê ``TERRALENS_DUCKDB_PATH`` só-leitura.
 
@@ -247,6 +253,12 @@ def create_app(
         version="0.1.0",
     )
     app.state.con = con
+    # A página dispara consulta, resumo e mapa em paralelo sobre a
+    # mesma ligação DuckDB, que não admite uso concorrente: sem
+    # serializar, uns pedidos falham ao acaso (o mapa degradava por
+    # engano e o resumo devolvia 500). Todo o acesso ao motor passa
+    # por esta trava; a tradução (rede) fica de fora.
+    app.state.trava_motor = threading.Lock()
     app.state.config_tradutor = ConfiguracaoTradutor(caminho_config)
     app.state.tradutor = (
         tradutor if tradutor is not None else app.state.config_tradutor.construir()
@@ -256,6 +268,14 @@ def create_app(
     # processo (no Windows, cada tentativa pode abrir a janela de
     # erro do sistema sobre a DLL bloqueada).
     app.state.mapa_indisponivel = False
+    # Recurso local de geometria: o GeoJSON do snapshot WFS, quando
+    # configurado (parâmetro ou TERRALENS_GEOJSON_PATH).
+    app.state.caminho_geojson = (
+        caminho_geojson
+        if caminho_geojson is not None
+        else (Path(os.environ[ENV_GEOJSON]) if os.environ.get(ENV_GEOJSON) else None)
+    )
+    app.state.geojson_indisponivel = False
 
     # A tela é servida pela própria API (mesma origem; sem CORS): os
     # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
@@ -268,7 +288,9 @@ def create_app(
     @app.get("/v1/imoveis")
     def listar_imoveis(request: Request) -> Response:
         filtro, formato = _filtro_da_query(request)
-        return _resposta(consultar(request.app.state.con, filtro), formato)
+        with request.app.state.trava_motor:
+            resultado = consultar(request.app.state.con, filtro)
+        return _resposta(resultado, formato)
 
     @app.get("/v1/triagem")
     def obter_triagem(request: Request) -> Response:
@@ -283,7 +305,9 @@ def create_app(
             raise HTTPException(
                 status_code=422, detail="formato deve ser json ou csv"
             )
-        return _resposta(lote_triagem(request.app.state.con), formato)
+        with request.app.state.trava_motor:
+            resultado = lote_triagem(request.app.state.con)
+        return _resposta(resultado, formato)
 
     @app.post("/v1/consultas")
     def criar_consulta(
@@ -299,7 +323,8 @@ def create_app(
             ]
         ),
     ) -> Response:
-        resultado = consultar(request.app.state.con, pedido.como_filtro())
+        with request.app.state.trava_motor:
+            resultado = consultar(request.app.state.con, pedido.como_filtro())
         return _resposta(resultado, pedido.formato)
 
     @app.post("/v1/mapa")
@@ -315,7 +340,9 @@ def create_app(
         Sem extensão `spatial` ou sem a coluna `geom` neste ambiente, a
         geometria não pode ser lida: responde `503` em PT-BR e a tabela
         (via `/v1/consultas`) continua utilizável. Nunca `500`, nunca
-        um mapa fingido.
+        um mapa fingido. Com o GeoJSON do snapshot configurado
+        (`TERRALENS_GEOJSON_PATH`), ele é a segunda fonte local e um
+        aviso diz que o mapa veio dele.
         """
         filtro = pedido.como_filtro()
         if filtro.campos and "cod_imovel" not in filtro.campos:
@@ -324,27 +351,47 @@ def create_app(
             filtro = filtro.model_copy(
                 update={"campos": [*filtro.campos, "cod_imovel"]}
             )
-        resultado = consultar(request.app.state.con, filtro)
-        codigos = [
-            str(linha["cod_imovel"])
-            for linha in resultado["linhas"]
-            if linha.get("cod_imovel")
-        ]
-        if request.app.state.mapa_indisponivel:
-            # Já se sabe que a geometria não pode ser lida neste
-            # ambiente: responde-se sem repetir o `LOAD spatial`.
+        with request.app.state.trava_motor:
+            resultado = consultar(request.app.state.con, filtro)
+            codigos = [
+                str(linha["cod_imovel"])
+                for linha in resultado["linhas"]
+                if linha.get("cod_imovel")
+            ]
+            # Geometria por duas fontes locais, nesta ordem: a coluna
+            # `imovel.geom` do banco (via `spatial`) e, quando ela não
+            # pode ser lida neste ambiente, o GeoJSON do snapshot WFS
+            # configurado. Cada falha fica memorizada para não se
+            # repetir a tentativa a cada pergunta; sem nenhuma, 503.
+            geometrias: dict[str, Any] | None = None
+            via_geojson = False
+            erro_geometria: Exception | None = None
+            if not request.app.state.mapa_indisponivel:
+                try:
+                    geometrias = geometrias_dos_imoveis(
+                        request.app.state.con, codigos
+                    )
+                except duckdb.Error as exc:
+                    request.app.state.mapa_indisponivel = True
+                    erro_geometria = exc
+            if (
+                geometrias is None
+                and request.app.state.caminho_geojson is not None
+                and not request.app.state.geojson_indisponivel
+            ):
+                try:
+                    geometrias = geometrias_do_geojson(
+                        codigos, request.app.state.caminho_geojson
+                    )
+                    via_geojson = True
+                except (OSError, ValueError) as exc:
+                    request.app.state.geojson_indisponivel = True
+                    erro_geometria = exc
+        if geometrias is None:
             raise HTTPException(
                 status_code=503,
                 detail="geometria indisponível neste ambiente",
-            )
-        try:
-            geometrias = geometrias_dos_imoveis(request.app.state.con, codigos)
-        except duckdb.Error as exc:
-            request.app.state.mapa_indisponivel = True
-            raise HTTPException(
-                status_code=503,
-                detail="geometria indisponível neste ambiente",
-            ) from exc
+            ) from erro_geometria
 
         features = [
             {
@@ -356,6 +403,12 @@ def create_app(
             if cod in geometrias
         ]
         avisos = list(resultado["avisos"])
+        if via_geojson:
+            avisos.append(
+                "Mapa desenhado a partir do GeoJSON do snapshot; a "
+                "geometria da base (imovel.geom) não está acessível "
+                "neste ambiente"
+            )
         truncado = resultado["n_resultados"] > len(codigos)
         if truncado:
             avisos.append(
@@ -409,7 +462,8 @@ def create_app(
                     f"(campos: {', '.join(campos)})"
                 ),
             ) from exc
-        resultado = consultar(request.app.state.con, filtro)
+        with request.app.state.trava_motor:
+            resultado = consultar(request.app.state.con, filtro)
         return _resposta(resultado, pedido.formato)
 
     @app.get("/v1/municipios/{ibge}/resumo")
@@ -418,11 +472,13 @@ def create_app(
             raise HTTPException(
                 status_code=422, detail="cod_municipio_ibge deve ter 7 dígitos"
             )
-        return resumo_municipio(request.app.state.con, ibge)
+        with request.app.state.trava_motor:
+            return resumo_municipio(request.app.state.con, ibge)
 
     @app.get("/v1/fontes")
     def fontes(request: Request) -> dict[str, Any]:
-        return {"fontes": _fontes(request.app.state.con)}
+        with request.app.state.trava_motor:
+            return {"fontes": _fontes(request.app.state.con)}
 
     @app.get("/v1/admin/tradutor")
     def estado_tradutor(request: Request) -> dict[str, Any]:

@@ -118,7 +118,16 @@ Entregue nesta rodada, na mesma origem e sem números escritos à mão:
   geometria falha uma vez neste ambiente (extensão `spatial`
   ausente/bloqueada), a API memoriza (`app.state.mapa_indisponivel`)
   e responde 503 sem repetir o `LOAD` — no Windows cada tentativa
-  podia abrir a janela de erro do sistema sobre a DLL bloqueada. A prova do
+  podia abrir a janela de erro do sistema sobre a DLL bloqueada.
+  Segunda fonte local (03/12/2026): com `TERRALENS_GEOJSON_PATH` a
+  apontar para o GeoJSON do snapshot WFS de onde o banco foi ingerido
+  (`geometrias_do_geojson` no motor, índice por `cod_imovel`), o mapa
+  desenha esses polígonos quando `imovel.geom` não pode ser lido, e
+  um aviso diz que o mapa veio do GeoJSON. Sem nenhuma das fontes,
+  mantém-se o 503. Todo o acesso ao motor é serializado na API
+  (`trava_motor`): a página pede consulta, resumo e mapa em paralelo
+  sobre a mesma ligação DuckDB, e sem a trava uns pedidos falhavam
+  ao acaso (o mapa degradava por engano e o resumo devolvia 500). A prova do
   caminho feliz com `spatial` é no CI e na máquina da demonstração
   (teste `spatial` em `packages/carcore/tests/test_geometria_s06.py`);
   neste PC provam-se a montagem com `con` falso, a montagem da

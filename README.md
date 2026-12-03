@@ -40,9 +40,11 @@ A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
 traduzida pela Maritaca AI — `sabia-4` — ou pelo Ollama local, à
 escolha na área Administrativa; decisão W5 e adenda em
 `docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
-resultado, em GeoJSON, a partir da geometria local do snapshot; sem
-`spatial` neste ambiente responde `503` e a tabela continua
-utilizável), `GET /v1/municipios/{ibge}/resumo`,
+resultado, em GeoJSON, a partir da geometria local do snapshot —
+`imovel.geom` via `spatial` ou, como recurso neste ambiente, o
+GeoJSON do snapshot apontado por `TERRALENS_GEOJSON_PATH`; sem
+nenhuma fonte responde `503` e a tabela continua utilizável),
+`GET /v1/municipios/{ibge}/resumo`,
 `GET /v1/triagem` (lote de fatos públicos por imóvel, sem score, a
 partir de `imovel_fato`),
 `GET /v1/fontes` e `GET/PUT /v1/admin/tradutor` (fornecedor de
