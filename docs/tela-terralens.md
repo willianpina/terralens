@@ -194,3 +194,15 @@ ambiental."), não o do protótipo — o aviso é regra testada do
 `carcore`; os chips mostram o recorte real executado (intervalo de
 datas), não o ano resumido do protótipo. Todos os números continuam a
 vir da API; a página não contém valores de referência.
+
+Segunda passagem (refinamento, 03/12/2026): aplicado o sistema visual
+exato do protótipo às duas páginas — fontes Inter e IBM Plex Mono
+(ficheiros OFL copiados dos assets do protótipo para
+`services/api/app/static/assets/`, servidos pela própria API), cor
+primária ciano `#2dd4e8` com botão em gradiente, ícones SVG de traço
+do protótipo (logótipo hexagonal, rail, painéis, downloads), chips
+retangulares translúcidos (`.tag`: âmbar para condição, ciano para
+datas), painéis translúcidos com cabeçalho de barra e ocupação total
+da largura (sem coluna centrada), densidade de 12px e rodapé em
+monospace. O avatar com iniciais do protótipo não foi reproduzido
+(era a assinatura do autor do comp, não um elemento do produto).

@@ -5,178 +5,220 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terralens · Consulta inteligente</title>
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(assets/inter-600.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(assets/inter-700.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/ibm-plex-mono-400.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(assets/ibm-plex-mono-500.ttf) format('truetype')}
   :root{
-    --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
-    --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
-    --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
-    --chip:#16222d; --teal:#2fbf9b;
+    --bg:#06090d; --p:rgba(13,19,27,.78); --p2:rgba(18,26,36,.85);
+    --ln:rgba(130,170,200,.14); --ln2:rgba(130,170,200,.24);
+    --tx:#d9e3ec; --mu:#7f91a3; --mu2:#566676;
+    --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fundo);color:var(--texto);display:flex;
-    font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
-  .rail{width:48px;flex:none;background:var(--painel2);border-right:1px solid var(--linha);
-    display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
+  body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
+    radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
+  :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:9}
+  .skip:focus{left:60px;padding:6px 12px;border-radius:6px;background:#0b141c;color:#e6fbff}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.6;color:var(--mu);
+    background:#080e15;border:1px solid var(--ln);border-radius:5px;padding:11px;
+    white-space:pre-wrap;word-break:break-word}
+  .rail{width:48px;flex:none;border-right:1px solid var(--ln);background:rgba(8,12,17,.6);
+    display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px;
     position:sticky;top:0;height:100vh}
-  .rail .marca{color:var(--teal);font-size:19px;margin-bottom:12px}
-  .rail a,.rail span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;
-    border-radius:8px;color:var(--suave);text-decoration:none;font-size:16px}
-  .rail a:hover{color:var(--texto);background:var(--chip)}
-  .rail a[aria-current="page"]{color:var(--texto);background:var(--chip);
-    box-shadow:inset 2px 0 0 var(--teal)}
-  .rail span{opacity:.38;cursor:not-allowed}
-  .rail .fim{margin-top:auto}
-  .rail a:focus-visible,button:focus-visible,textarea:focus-visible,
-  input:focus-visible,select:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+  .rail a,.rail span{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;
+    justify-content:center;color:var(--mu2);text-decoration:none}
+  .rail a:hover{color:var(--tx)}
+  .rail a[aria-current="page"]{background:rgba(45,212,232,.1);color:var(--cy);
+    box-shadow:inset 0 0 0 1px rgba(45,212,232,.3)}
+  .rail span{opacity:.45;cursor:not-allowed}
+  .rail .fim{margin-top:auto;margin-bottom:10px}
   .coluna{flex:1;min-width:0}
-  header{display:flex;align-items:center;gap:16px;padding:10px 20px;
-    border-bottom:1px solid var(--linha);background:var(--painel2)}
-  .logo{font-weight:700;letter-spacing:.14em}
-  .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
-  .trilha{color:var(--fraco);font-size:12.5px}
-  .trilha b{color:var(--suave);font-weight:600}
+  header{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;
+    border-bottom:1px solid var(--ln);background:rgba(8,12,17,.9)}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .logo small{font-weight:500;letter-spacing:.04em;color:var(--mu);font-size:11px;margin-left:4px}
+  .trilha{color:var(--mu);font-size:11.5px}
+  .trilha b{color:var(--tx);font-weight:500}
   header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
-  .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
-    font-size:12px;color:var(--suave);background:var(--chip)}
-  .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
-    background:var(--verde);margin-right:6px}
-  main{padding:18px 20px 8px;max-width:1560px;margin:0 auto}
-  .sub{color:var(--teal);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
-  .titulo-linha{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-  h1{font-size:21px;margin:2px 0 10px}
-  .titulo-linha .nota-titulo{color:var(--suave);font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
+    border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+  main{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .titulo-linha{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}
+  h1{font-size:23px;font-weight:600;letter-spacing:-.6px;margin:2px 0 0}
+  .titulo-linha .nota-titulo{color:var(--mu);font-size:11.5px}
   .titulo-linha .dir{margin-left:auto}
-  .aviso{border:1px solid var(--linha);background:var(--painel);padding:8px 12px;
-    border-radius:6px;color:var(--suave);font-size:12.5px;margin-bottom:14px;
-    display:flex;gap:10px;align-items:baseline}
-  .aviso .dir{margin-left:auto;color:var(--fraco);font-size:11.5px;white-space:nowrap}
-  .cartao{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
-    padding:14px;margin-bottom:12px}
-  .cartao h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--suave);margin:0 0 12px;font-weight:600}
-  .cartao.destaque{border-color:var(--ambar)}
-  .cartao.pergunta{border-color:#1f4d40;background:linear-gradient(180deg,#0e1a17,#0d141b)}
-  label{display:block;color:var(--suave);font-size:12.5px;margin-bottom:6px}
-  textarea{width:100%;background:transparent;color:var(--texto);border:0;
-    padding:2px 0;font:inherit;font-size:16px;resize:vertical}
-  textarea:focus-visible{outline-offset:4px}
-  .linha-acoes{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-  button{background:var(--teal);color:#06121f;border:0;border-radius:6px;
-    padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
-  button.secundario{background:var(--chip);color:var(--suave);
-    border:1px solid var(--linha);font-weight:400}
+  .aviso{display:flex;align-items:center;gap:10px;padding:0 15px;min-height:34px;
+    border:1px solid var(--ln2);border-radius:8px;background:rgba(217,227,236,.05)}
+  .aviso svg{flex:none;color:var(--mu)}
+  .aviso b{font-size:12px;font-weight:600;color:var(--tx)}
+  .aviso .dir{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
+    color:var(--mu2);letter-spacing:.02em;white-space:nowrap}
+  .cartao{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .cartao::before{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%)}
+  .cartao.destaque{border-color:rgba(245,165,36,.5)}
+  .ph{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;
+    border-bottom:1px solid var(--ln);font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--mu);font-weight:600}
+  .ph svg{flex:none}
+  .ph em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;
+    font-weight:400;color:var(--mu2);font-size:10.5px}
+  .corpo{padding:12px}
+  label{display:block;color:var(--mu);font-size:11px;margin-bottom:5px}
+  .pergunta-flex{display:flex;gap:11px;align-items:flex-start}
+  .pergunta-flex svg{flex:none;color:var(--cy);margin-top:2px}
+  .cartao.pergunta{border-color:rgba(45,212,232,.28);
+    background:linear-gradient(120deg,rgba(45,212,232,.06),rgba(13,19,27,.9))}
+  textarea{flex:1;background:transparent;color:var(--tx);border:0;padding:0;
+    font-family:Inter,sans-serif;font-size:15px;resize:vertical;line-height:1.45}
+  .linha-acoes{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+  button,.btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;
+    border-radius:6px;font-family:Inter,sans-serif;font-size:11.5px;font-weight:600;
+    border:1px solid rgba(45,212,232,.5);color:#e6fbff;cursor:pointer;text-decoration:none;
+    background:linear-gradient(180deg,rgba(45,212,232,.25),rgba(45,212,232,.12))}
+  button.secundario,.btn.secundario{border-color:var(--ln2);color:var(--tx);
+    background:rgba(255,255,255,.03)}
+  button.small{height:26px;padding:0 10px;font-size:11px}
   button:disabled{opacity:.45;cursor:not-allowed}
-  .nota{color:var(--fraco);font-size:12px}
-  .mensagem{border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
-  .mensagem.erro{background:#2a1512;border:1px solid var(--vermelho);color:#f0b3ab}
-  .mensagem.info{background:var(--painel);border:1px solid var(--linha);color:var(--suave)}
-  .chips-linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
-  .chip{background:var(--chip);border:1px solid var(--linha);border-radius:6px;
-    padding:3px 10px;font-size:12.5px}
-  .chip b{color:var(--suave);font-weight:600}
-  .chip.ambar{border-color:#6b4d1c;color:#f0c98a}
-  .chip.azul{border-color:#274a75;color:#a9ccf5}
-  .chips-linha .dir{margin-left:auto;color:var(--fraco);font-size:11.5px}
-  .vazio{color:var(--fraco);font-size:13px}
-  .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12.5px;
-    color:#9fd8c9;background:var(--painel2);border:1px solid var(--linha);
-    border-radius:6px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
-  ul.avisos{margin:10px 0 0;padding-left:18px;color:var(--suave);font-size:12.5px}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 12px}
-  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
-    padding:12px 14px;position:relative}
-  .kpi .rot{color:var(--fraco);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-  .kpi .val{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
-  .kpi .val small{font-size:14px;color:var(--suave);font-weight:400}
-  .kpi .nota{color:var(--suave);font-size:12px;margin-top:2px}
-  .kpi .mini{position:absolute;top:10px;right:12px;color:var(--fraco);font-size:13px}
-  .grade{display:grid;grid-template-columns:1fr 340px;gap:12px;align-items:start}
-  .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .campos input,.campos select{width:100%;background:var(--painel2);color:var(--texto);
-    border:1px solid var(--linha);border-radius:6px;padding:8px 10px;font:inherit}
-  .tabela-wrap{overflow:auto}
-  table{border-collapse:collapse;width:100%;font-size:12.5px}
-  th,td{border-bottom:1px solid var(--linha);padding:6px 8px;text-align:left;
-    white-space:nowrap;font-variant-numeric:tabular-nums}
-  th{color:var(--suave)}
+  .nota{color:var(--mu2);font-size:10.5px}
+  .mensagem{border-radius:6px;padding:8px 12px;font-size:12px}
+  .mensagem.erro{background:rgba(251,111,132,.1);border:1px solid rgba(251,111,132,.4);color:#f3b7bf}
+  .mensagem.info{background:var(--p);border:1px solid var(--ln);color:var(--mu)}
+  .chips-linha{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px}
+  .chips{display:contents}
+  .chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;
+    font-size:10.5px;font-weight:600;white-space:nowrap;background:rgba(127,145,163,.1);
+    color:var(--mu);box-shadow:inset 0 0 0 1px rgba(127,145,163,.22)}
+  .chip b{font-weight:600}
+  .chip.ambar{background:rgba(245,165,36,.12);color:var(--am);
+    box-shadow:inset 0 0 0 1px rgba(245,165,36,.3)}
+  .chip.azul{background:rgba(45,212,232,.12);color:var(--cy);
+    box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
+  .chips-linha .dir{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
+    color:var(--mu2);letter-spacing:.02em}
+  .vazio{color:var(--mu2);font-size:11px}
+  ul.avisos{margin:10px 0 0;padding-left:18px;color:var(--mu);font-size:11px;line-height:1.6}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);padding:12px 16px;position:relative;overflow:hidden}
+  .kpi .rot{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:600}
+  .kpi .val{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:5px 0 3px;
+    font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--mu);font-weight:500;margin-left:3px}
+  .kpi .nota{color:var(--mu);font-size:10px}
+  .kpi .mini{position:absolute;top:13px;right:13px;opacity:.6}
+  .grade{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:12px;align-items:start}
+  .grade .col-dir{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .campos input,.campos select{width:100%;background:var(--p2);color:var(--tx);
+    border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-family:Inter,sans-serif;font-size:12px}
+  .tabela-wrap{overflow:auto;max-height:480px}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:7px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{color:var(--mu2);font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;
+    position:sticky;top:0;background:#0b1119;z-index:1}
+  th:first-child,td:first-child{padding-left:15px}
+  th:last-child,td:last-child{padding-right:15px}
+  td{border-top:1px solid var(--ln);font-size:11px}
   td.num,th.num{text-align:right}
-  td.car{font-family:ui-monospace,Consolas,monospace;color:#8fd0ff;font-size:12px}
+  td.car{font-family:'IBM Plex Mono',monospace;font-size:11px}
+  td.data{font-family:'IBM Plex Mono',monospace}
+  td.num{font-family:'IBM Plex Mono',monospace}
   th button{background:none;border:0;border-radius:0;color:inherit;font:inherit;
-    padding:0;cursor:pointer}
-  th button:hover{color:var(--texto)}
-  th button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
-  .mostrando{color:var(--fraco);font-size:12px;margin-top:10px}
-  .barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}
-  .barra .nome{color:var(--texto);font-size:12.5px;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis}
-  .barra .num{font-variant-numeric:tabular-nums;color:var(--suave);font-size:12.5px}
-  .barra .trilho{grid-column:1/3;height:5px;background:#16222d;border-radius:3px}
-  .barra .enche{height:5px;border-radius:3px;background:var(--azul)}
-  .barra.pend .enche{background:var(--ambar)} .barra.conf .enche{background:var(--verde)}
-  .barra.canc .enche{background:var(--vermelho)}
-  svg.mapa{width:100%;height:auto;display:block;background:var(--painel2);
-    border:1px solid var(--linha);border-radius:6px}
-  .mapa-estado{color:var(--fraco);font-size:13px;margin-top:8px}
-  footer{max-width:1560px;margin:0 auto;padding:10px 20px 22px;color:var(--fraco);
-    font-size:12px;border-top:1px solid var(--linha)}
-  footer b{color:var(--suave);font-weight:600}
+    padding:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
+  th button:hover{color:var(--tx)}
+  .tabela-rodape{display:flex;align-items:center;gap:10px;border-top:1px solid var(--ln);
+    padding:8px 15px;flex-wrap:wrap}
+  .mostrando{color:var(--mu);font-size:10.5px;margin-right:auto}
+  .barra{margin-bottom:8px}
+  .barra .linha{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .barra .nome{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra .num{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx)}
+  .barra .pct{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);
+    width:36px;text-align:right}
+  .barra .trilho{height:4px;background:#17212c;border-radius:2px}
+  .barra .enche{height:4px;border-radius:2px;background:var(--cy)}
+  .barra.vi .enche{background:var(--vi)} .barra.am .enche{background:var(--am)}
+  .barra.mu .enche{background:var(--mu)} .barra.gr .enche{background:var(--gr)}
+  .subtitulo-barras{font-size:12px;font-weight:500;color:var(--tx);margin:0 0 9px}
+  svg.mapa{width:100%;height:auto;display:block;background:#0a121c;
+    border:1px solid var(--ln);border-radius:6px}
+  .mapa-estado{color:var(--mu2);font-size:11px;margin-top:8px}
+  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
+  footer b{color:var(--mu);font-weight:500}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
     .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <aside class="rail" aria-label="Navegação principal">
-  <div class="marca" aria-hidden="true">⬡</div>
-  <a href="/terralens/consulta.html" aria-current="page" title="Consulta inteligente">⌕</a>
-  <a href="/terralens/" title="Painel municipal">▦</a>
-  <span title="Triagem em lote (S07, em construção)">▤</span>
-  <a class="fim" href="/docs" title="API (OpenAPI)">⚙</a>
+  <a href="/terralens/consulta.html" aria-current="page" title="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+  <a href="/terralens/" title="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></a>
+  <span title="Triagem em lote (S07, em construção)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg></span>
+  <a class="fim" href="/docs" title="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></a>
 </aside>
 <div class="coluna">
 <header>
-  <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#2dd4e8" stroke-width="1.5"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#2dd4e8" opacity=".85"/></svg>TERRALENS<small>Inteligência territorial</small></div>
   <div class="trilha">InovaCAR / Desafio 3 / <b>Consulta inteligente</b></div>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
   </div>
 </header>
-<main>
-  <div class="sub">Exploração / Dados abertos do CAR</div>
-  <div class="titulo-linha">
-    <h1>Pergunte ao território</h1>
-    <span class="nota-titulo">Uma resposta, as suas fontes e os seus limites</span>
-    <span class="dir"><a href="#resultados-cartao"><button type="button" class="secundario">Ver consulta</button></a></span>
+<main id="conteudo">
+  <div>
+    <div class="sub">Exploração / Dados abertos do CAR</div>
+    <div class="titulo-linha">
+      <h1>Pergunte ao território</h1>
+      <span class="nota-titulo">Uma resposta, as suas fontes e os seus limites</span>
+      <span class="dir"><a class="btn secundario" href="#resultados-cartao"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Ver consulta</a></span>
+    </div>
   </div>
-  <div class="aviso"><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
+  <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg><b><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span></b><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
   <section class="cartao pergunta">
-    <label for="pergunta">Escreva a sua pergunta sobre imóveis rurais (CAR)</label>
-    <textarea id="pergunta" rows="2" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
-    <div class="linha-acoes">
-      <button type="button" class="secundario" id="btn-editar-filtros">Editar filtros</button>
-      <button type="button" id="btn-perguntar">Consultar dados →</button>
-      <span class="nota">A pergunta não é registada; só o filtro traduzido é mostrado, para confirmar antes de confiar no resultado.</span>
-    </div>
-    <div class="chips-linha">
-      <div class="chips" id="chips-filtro" style="display:contents"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
-      <span class="dir" id="filtro-estado"></span>
-    </div>
-  </section>
-
-  <section class="kpis" aria-label="Resumo do resultado">
-    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Imóveis no resultado</div><div class="val" id="k-imoveis">—</div><div class="nota">Devolvidos pela consulta</div></div>
-    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Área declarada somada</div><div class="val" id="k-area">—</div><div class="nota" id="k-area-nota">Soma das áreas declaradas</div></div>
-    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
-    <div class="kpi"><span class="mini" aria-hidden="true">▥</span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado</div>
+    <div class="corpo">
+      <div class="pergunta-flex">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>
+        <label class="sr-only" for="pergunta">Escreva a sua pergunta sobre imóveis rurais (CAR)</label>
+        <textarea id="pergunta" rows="2" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
+      </div>
       <div class="linha-acoes">
-        <button type="button" class="secundario" id="btn-csv" disabled>Baixar CSV</button>
-        <button type="button" class="secundario" id="btn-json" disabled>Baixar JSON</button>
+        <button type="button" class="secundario" id="btn-editar-filtros"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg>Editar filtros</button>
+        <button type="button" id="btn-perguntar">Consultar dados<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+        <span class="nota">A pergunta não é registada; só o filtro traduzido é mostrado, para confirmar antes de confiar no resultado.</span>
+      </div>
+      <div class="chips-linha">
+        <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
+        <span class="dir" id="filtro-estado"></span>
       </div>
     </div>
   </section>
 
+  <section class="kpis" aria-label="Resumo do resultado">
+    <div class="kpi"><span class="mini" style="color:var(--am)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Imóveis no resultado</div><div class="val" id="k-imoveis">—</div><div class="nota">Devolvidos pela consulta</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área declarada somada</div><div class="val" id="k-area">—</div><div class="nota" id="k-area-nota">Soma das áreas declaradas</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--gr)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado; botões na tabela</div></div>
+  </section>
+
   <section class="cartao" id="filtros-estruturados" hidden>
-    <h2>Filtros estruturados (sem pergunta)</h2>
+    <div class="ph">Filtros estruturados (sem pergunta)</div>
+    <div class="corpo">
     <form id="form-estruturado">
       <div class="campos">
         <div>
@@ -226,42 +268,53 @@
         <span class="nota">Este caminho não usa o tradutor: funciona mesmo quando ele está em baixo.</span>
       </div>
     </form>
+    </div>
   </section>
 
   <div class="grade">
     <section class="cartao" id="resultados-cartao">
-      <h2 id="resultados-titulo">Resultado em tabela</h2>
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
       <div class="tabela-wrap">
         <table id="resultados">
           <thead id="resultados-head"></thead>
           <tbody id="resultados-body"></tbody>
         </table>
       </div>
-      <p class="vazio" id="resultados-vazio">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
-      <div class="mostrando" id="mostrando"></div>
+      <p class="vazio" id="resultados-vazio" style="padding:10px 15px;margin:0">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
+      <div class="tabela-rodape">
+        <span class="mostrando" id="mostrando"></span>
+        <button type="button" class="secundario small" id="btn-csv" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV</button>
+        <button type="button" class="secundario small" id="btn-json" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON</button>
+      </div>
     </section>
 
-    <div>
+    <div class="col-dir">
       <section class="cartao">
-        <h2>Perfil dos imóveis</h2>
-        <div id="perfil-distribuicao"><span class="vazio">Sem resultado ainda.</span></div>
-        <div id="contexto-bloco" hidden>
-          <h2 style="margin-top:16px" id="contexto-titulo">Contexto</h2>
-          <div id="contexto-barras"></div>
+        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Perfil dos imóveis</div>
+        <div class="corpo">
+          <div id="perfil-distribuicao"><span class="vazio">Sem resultado ainda.</span></div>
+          <div id="contexto-bloco" hidden>
+            <div class="subtitulo-barras" id="contexto-titulo" style="margin-top:12px">Contexto</div>
+            <div id="contexto-barras"></div>
+          </div>
         </div>
       </section>
       <section class="cartao">
-        <h2>Como a resposta foi obtida</h2>
-        <div class="mono" id="consulta-explicada">Ainda não há consulta.</div>
-        <ul class="avisos" id="avisos"></ul>
+        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Como a resposta foi obtida</div>
+        <div class="corpo">
+          <div class="mono" id="consulta-explicada">Ainda não há consulta.</div>
+          <ul class="avisos" id="avisos"></ul>
+        </div>
       </section>
     </div>
   </div>
 
   <section class="cartao">
-    <h2>Mapa do resultado</h2>
-    <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
-    <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
+    <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa do resultado</div>
+    <div class="corpo">
+      <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
+      <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
+    </div>
   </section>
 </main>
 <footer id="fontes">Fontes: —</footer>
@@ -387,8 +440,7 @@ function desenharChips(filtro) {
 function barrasHTML(itens, maximo, classeFn) {
   return itens.map(([nome, n, pct]) => `
     <div class="barra ${classeFn ? classeFn(nome) : ""}">
-      <div class="nome" title="${nome}">${nome}</div>
-      <div class="num">${fmt.format(n)}${pct !== undefined ? " · " + pct : ""}</div>
+      <div class="linha"><span class="nome" title="${nome}">${nome}</span><span class="num">${fmt.format(n)}</span>${pct !== undefined ? `<span class="pct">${pct}</span>` : ""}</div>
       <div class="trilho"><div class="enche" style="width:${maximo ? (100*n/maximo).toFixed(1) : 0}%"></div></div>
     </div>`).join("");
 }
@@ -403,8 +455,9 @@ function desenharPerfil(d) {
     ["Acima de 15", perfil.acima_de_15 || 0, pct(perfil.acima_de_15 || 0)],
     ["Não informado", perfil.nao_informado || 0, pct(perfil.nao_informado || 0)]
   ];
-  $("perfil-distribuicao").innerHTML = "<div class='nota' style='margin-bottom:8px'>Distribuição por módulos fiscais</div>" +
-    barrasHTML(itens, Math.max(...itens.map(x => x[1]), 1), null);
+  $("perfil-distribuicao").innerHTML = "<div class='subtitulo-barras'>Distribuição por módulos fiscais</div>" +
+    barrasHTML(itens, Math.max(...itens.map(x => x[1]), 1),
+      (nome) => nome.startsWith("Acima de 4") ? "vi" : nome.startsWith("Acima de 15") ? "am" : nome === "Não informado" ? "mu" : "");
   $("k-perfil").textContent = fmt.format(perfil.ate_4 || 0);
 }
 
@@ -429,7 +482,7 @@ async function desenharContexto(d, seq) {
     $("contexto-titulo").textContent = "Contexto: analisados com mudança em 2026 · " + fmt.format(totalCtx);
     $("contexto-barras").innerHTML = barrasHTML(comPct,
       Math.max(...itens.map(x => x[1]), 1),
-      (nome) => nome.startsWith("Com pendências") ? "pend" : nome === "Em conformidade" ? "conf" : nome === "Em regularização" ? "canc" : "");
+      (nome) => nome.startsWith("Com pendências") ? "am" : "mu");
     $("contexto-bloco").hidden = false;
   } catch (e) {
     $("contexto-bloco").hidden = true;
@@ -480,6 +533,7 @@ function desenharTabela(linhas) {
     for (const campo of colunas) {
       const td = document.createElement("td");
       if (campo === "cod_imovel") td.className = "car";
+      if (campo === "data_alteracao_condicao") td.className = "data";
       if (campo === "area_ha" || campo === "modulos_fiscais") td.className = "num";
       td.textContent = valorCelula(campo, linha[campo]);
       tr.appendChild(td);
@@ -503,8 +557,10 @@ function ordenarPor(campo) {
     return sinal * String(va).localeCompare(String(vb), "pt-BR");
   });
   desenharTabela(ordenadas);
+  $("resultados-sub").textContent = "Ordenado por " +
+    (ROTULOS_COLUNA[campo] || campo) + " · sem dados do titular";
   $("mostrando").textContent = "Mostrando " + fmt.format(ordenadas.length) +
-    " de " + fmt.format(ultimoTotal) + " · ordenado por " + (ROTULOS_COLUNA[campo] || campo);
+    " de " + fmt.format(ultimoTotal);
 }
 
 function poligonosDe(geometria) {
@@ -568,10 +624,10 @@ function desenharMapa(dados) {
         }).join(" ") + " Z ";
       }
       path.setAttribute("d", d.trim());
-      path.setAttribute("fill", "#4da3ff");
+      path.setAttribute("fill", "#2dd4e8");
       path.setAttribute("fill-opacity", "0.30");
       path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("stroke", "#4da3ff");
+      path.setAttribute("stroke", "#2dd4e8");
       path.setAttribute("stroke-width", "0.8");
       const titulo = document.createElementNS(ns, "title");
       titulo.textContent = texto((f.properties || {}).cod_imovel);
@@ -641,8 +697,9 @@ function mostrarResultado(d, seq) {
   const ordenadas = [...linhasAtuais].sort((a, b) => (b.area_ha || 0) - (a.area_ha || 0));
   desenharTabela(ordenadas);
   $("resultados-titulo").textContent = "Resultado em tabela · " + fmt.format(d.n_resultados) + " imóveis";
+  $("resultados-sub").textContent = "Ordenado pela área declarada · sem dados do titular";
   $("mostrando").textContent = "Mostrando " + fmt.format(linhasAtuais.length) +
-    " de " + fmt.format(d.n_resultados) + " · ordenado pela área declarada · sem dados do titular";
+    " de " + fmt.format(d.n_resultados);
   const avisos = $("avisos");
   avisos.innerHTML = "";
   for (const aviso of (d.avisos || [])) {

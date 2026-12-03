@@ -5,94 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terralens · Painel municipal</title>
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(assets/inter-600.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(assets/inter-700.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/ibm-plex-mono-400.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(assets/ibm-plex-mono-500.ttf) format('truetype')}
   :root{
-    --fundo:#0a0f14; --painel:#101820; --painel2:#0d141b; --linha:#1d2a36;
-    --texto:#dbe6ee; --suave:#8fa3b3; --fraco:#5f7484;
-    --verde:#35c48d; --ambar:#e8a33d; --vermelho:#e05d4f; --azul:#4da3ff;
-    --chip:#16222d; --teal:#2fbf9b;
+    --bg:#06090d; --p:rgba(13,19,27,.78); --p2:rgba(18,26,36,.85);
+    --ln:rgba(130,170,200,.14); --ln2:rgba(130,170,200,.24);
+    --tx:#d9e3ec; --mu:#7f91a3; --mu2:#566676;
+    --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
+    --fundo:#06090d; --painel:rgba(13,19,27,.78); --painel2:rgba(18,26,36,.85);
+    --linha:rgba(130,170,200,.14); --texto:#d9e3ec; --suave:#7f91a3; --fraco:#566676;
+    --verde:#3ddc97; --ambar:#f5a524; --vermelho:#fb6f84; --azul:#5b9cff; --chip:#16222d;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fundo);color:var(--texto);display:flex;
-    font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
-  .rail{width:48px;flex:none;background:var(--painel2);border-right:1px solid var(--linha);
-    display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
+  body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
+    radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
+  :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
+  .rail{width:48px;flex:none;border-right:1px solid var(--ln);background:rgba(8,12,17,.6);
+    display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px;
     position:sticky;top:0;height:100vh}
-  .rail .marca{color:var(--teal);font-size:19px;margin-bottom:12px}
-  .rail a,.rail span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;
-    border-radius:8px;color:var(--suave);text-decoration:none;font-size:16px}
-  .rail a:hover{color:var(--texto);background:var(--chip)}
-  .rail a[aria-current="page"]{color:var(--texto);background:var(--chip);
-    box-shadow:inset 2px 0 0 var(--teal)}
-  .rail span{opacity:.38;cursor:not-allowed}
-  .rail .fim{margin-top:auto}
+  .rail a,.rail span{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;
+    justify-content:center;color:var(--mu2);text-decoration:none}
+  .rail a:hover{color:var(--tx)}
+  .rail a[aria-current="page"]{background:rgba(45,212,232,.1);color:var(--cy);
+    box-shadow:inset 0 0 0 1px rgba(45,212,232,.3)}
+  .rail span{opacity:.45;cursor:not-allowed}
+  .rail .fim{margin-top:auto;margin-bottom:10px}
   .coluna{flex:1;min-width:0}
-  header{display:flex;align-items:center;gap:16px;padding:10px 20px;
-    border-bottom:1px solid var(--linha);background:var(--painel2)}
-  .logo{font-weight:700;letter-spacing:.14em}
-  .logo span{color:var(--suave);font-weight:400;letter-spacing:.02em}
-  .trilha{color:var(--fraco);font-size:12.5px}
-  .trilha b{color:var(--suave);font-weight:600}
-  .nav{display:flex;gap:6px}
-  .nav a{color:var(--suave);text-decoration:none;border:1px solid var(--linha);
-    border-radius:999px;padding:3px 12px;font-size:12.5px;background:var(--chip)}
-  .nav a[aria-current="page"]{color:var(--texto);border-color:var(--azul)}
+  header{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;
+    border-bottom:1px solid var(--ln);background:rgba(8,12,17,.9)}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .logo small{font-weight:500;letter-spacing:.04em;color:var(--mu);font-size:11px;margin-left:4px}
+  .trilha{color:var(--mu);font-size:11.5px}
+  .trilha b{color:var(--tx);font-weight:500}
   header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
-  .pill{border:1px solid var(--linha);border-radius:999px;padding:3px 10px;
-    font-size:12px;color:var(--suave);background:var(--chip)}
-  .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
-    background:var(--verde);margin-right:6px}
-  main{padding:18px 20px 8px;max-width:1560px;margin:0 auto}
-  .aviso{border:1px solid var(--linha);border-left:3px solid var(--ambar);
-    background:var(--painel);padding:8px 12px;border-radius:6px;color:var(--suave);
-    font-size:12.5px;margin-bottom:14px}
-  h1{font-size:20px;margin:2px 0 2px}
-  .sub{color:var(--fraco);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
-  .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:12px 14px}
-  .kpi .rot{color:var(--fraco);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-  .kpi .val{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
-  .kpi .nota{color:var(--suave);font-size:12px;margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
+    border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+  main{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .aviso{display:flex;align-items:center;gap:10px;padding:8px 15px;min-height:34px;
+    border:1px solid var(--ln2);border-radius:8px;background:rgba(217,227,236,.05);
+    font-size:12px;font-weight:600;color:var(--tx)}
+  h1{font-size:23px;font-weight:600;letter-spacing:-.6px;margin:2px 0 0}
+  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);padding:12px 16px;position:relative;overflow:hidden}
+  .kpi .rot{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:600}
+  .kpi .val{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:5px 0 3px;
+    font-variant-numeric:tabular-nums}
+  .kpi .nota{color:var(--mu);font-size:10px;margin-top:2px}
   .grade{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
-  .cartao{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:14px}
-  .cartao h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--suave);margin:0 0 12px;font-weight:600}
+  .cartao{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);padding:14px;position:relative;overflow:hidden}
+  .cartao h2{display:flex;align-items:center;min-height:34px;margin:-14px -14px 12px;
+    padding:0 12px;border-bottom:1px solid var(--ln);font-size:10.5px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600}
   .barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}
-  .barra .nome{color:var(--texto);font-size:12.5px;white-space:nowrap;
+  .barra .nome{color:var(--mu);font-size:11px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  .barra .num{font-variant-numeric:tabular-nums;color:var(--suave);font-size:12.5px}
-  .barra .trilho{grid-column:1/3;height:5px;background:#16222d;border-radius:3px}
-  .barra .enche{height:5px;border-radius:3px;background:var(--azul)}
-  .barra.pend .enche{background:var(--ambar)} .barra.conf .enche{background:var(--verde)}
-  .barra.canc .enche{background:var(--vermelho)}
+  .barra .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;
+    color:var(--tx);font-size:11px}
+  .barra .trilho{grid-column:1/3;height:4px;background:#17212c;border-radius:2px}
+  .barra .enche{height:4px;border-radius:2px;background:var(--bl)}
+  .barra.pend .enche{background:var(--am)} .barra.conf .enche{background:var(--gr)}
+  .barra.canc .enche{background:var(--rs)}
   svg{width:100%;height:auto;display:block}
-  .legenda{display:flex;gap:16px;color:var(--suave);font-size:12px;margin-top:8px}
+  .legenda{display:flex;gap:16px;color:var(--mu);font-size:11px;margin-top:8px}
   .legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
   .mb .linha{display:flex;gap:12px}
   .mb .n{flex:1;text-align:left}
-  .mb .n .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
-  .mb .n .r{color:var(--fraco);font-size:11.5px}
-  .citacao{color:var(--suave);font-size:12px;margin-top:10px}
-  .mapa{color:var(--fraco);border:1px dashed var(--linha);border-radius:6px;
-    padding:26px 16px;text-align:center;font-size:13px}
-  footer{max-width:1560px;margin:0 auto;padding:10px 20px 22px;color:var(--fraco);
-    font-size:12px;border-top:1px solid var(--linha)}
-  footer b{color:var(--suave);font-weight:600}
-  .erro{color:var(--vermelho)}
+  .mb .n .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .mb .n .r{color:var(--mu2);font-size:10px}
+  .citacao{color:var(--mu);font-size:11px;margin-top:10px;line-height:1.6}
+  .mapa{color:var(--mu2);border:1px dashed var(--ln2);border-radius:6px;
+    padding:26px 16px;text-align:center;font-size:12px}
+  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
+  footer b{color:var(--mu);font-weight:500}
+  .erro{color:var(--rs)}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
     .grade{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <aside class="rail" aria-label="Navegação principal">
-  <div class="marca" aria-hidden="true">⬡</div>
-  <a href="/terralens/consulta.html" title="Consulta inteligente">⌕</a>
-  <a href="/terralens/" aria-current="page" title="Painel municipal">▦</a>
-  <span title="Triagem em lote (S07, em construção)">▤</span>
-  <a class="fim" href="/docs" title="API (OpenAPI)">⚙</a>
+  <a href="/terralens/consulta.html" title="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+  <a href="/terralens/" aria-current="page" title="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></a>
+  <span title="Triagem em lote (S07, em construção)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg></span>
+  <a class="fim" href="/docs" title="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></a>
 </aside>
 <div class="coluna">
 <header>
-  <div class="logo">TERRALENS <span>· Inteligência territorial</span></div>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#2dd4e8" stroke-width="1.5"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#2dd4e8" opacity=".85"/></svg>TERRALENS<small>Inteligência territorial</small></div>
   <div class="trilha">InovaCAR / Desafio 3 / <b>Painel municipal</b></div>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
