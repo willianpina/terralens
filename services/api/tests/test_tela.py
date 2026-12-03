@@ -259,15 +259,24 @@ def test_tela_admin_servida_com_a_escolha_do_tradutor(cliente: TestClient) -> No
         'id="inp-modelo-ollama"',
         'id="btn-guardar"',
         'id="btn-guardar-testar"',
-        'id="estado-ativo"',
         'id="chave-estado"',
-        'id="ficheiro-config"',
         'id="teste-resultado"',
+        'id="inp-chave-maritaca"',
+        'id="btn-chave-guardar"',
+        'id="btn-chave-remover"',
+        'id="chave-nota"',
     ):
         assert elemento in r.text, elemento
     assert "Maritaca AI" in r.text
     assert "Ollama (local)" in r.text
     assert "/v1/admin/tradutor" in r.text
+    # A chave lança-se num campo de palavra-passe, nunca pré-preenchido.
+    assert 'type="password"' in r.text
+    # Sem ruído técnico: nada de caminhos de ficheiros nem painéis de
+    # estado redundantes — o estado lê-se no próprio formulário.
+    assert "Guardado em" not in r.text
+    assert "terralens-config" not in r.text
+    assert "O que muda com cada fornecedor" not in r.text
     # A área diz com todas as letras que não tem login.
     assert "Área sem autenticação" in r.text
 

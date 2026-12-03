@@ -49,12 +49,11 @@ partir de `imovel_fato`),
 tradução da pergunta: Maritaca ou Ollama), com JSON ou CSV
 (`"formato": "csv"`). Ela abre um ficheiro DuckDB já ingerido **só
 em leitura**, apontado pela variável de ambiente
-`TERRALENS_DUCKDB_PATH`. Para a Maritaca, a chave vai só no ambiente
-do servidor (`TERRALENS_MARITACA_API_KEY`) — nunca no browser nem no
-repositório:
+`TERRALENS_DUCKDB_PATH`. A chave da Maritaca lança-se apenas na área
+Administrativa (`/terralens/admin.html`) e fica guardada só no
+servidor — nunca é mostrada no browser nem entra no repositório:
 
     $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
-    $env:TERRALENS_MARITACA_API_KEY="a sua chave da Maritaca"
     $env:PYTHONPATH="packages\carcore;services\api"
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 

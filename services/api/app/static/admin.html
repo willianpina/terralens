@@ -85,7 +85,7 @@
     font-weight:400;color:var(--mu2);font-size:10.5px}
   .corpo{padding:12px}
   .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
-  .coluna-flex{display:flex;flex-direction:column;gap:12px}
+  .nota-form{color:var(--mu2);font-size:10.5px;line-height:1.55;margin:10px 2px 0}
   fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
   legend{font-size:11px;color:var(--mu);margin-bottom:8px;padding:0}
   .opcao{display:flex;gap:10px;border:1px solid var(--ln);border-radius:8px;
@@ -95,9 +95,10 @@
   .opcao .nome{font-size:12px;font-weight:600}
   .opcao .desc{color:var(--mu);font-size:11px;line-height:1.5;margin-top:2px}
   .opcao .ctl{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  select,input[type=text]{background:#0b141c;border:1px solid var(--ln2);color:var(--tx);
+  select,input[type=text],input[type=password]{background:#0b141c;border:1px solid var(--ln2);color:var(--tx);
     border-radius:6px;height:28px;padding:0 8px;font-family:Inter,sans-serif;font-size:11.5px}
   select:disabled,input:disabled{opacity:.45}
+  input::placeholder{color:var(--mu2)}
   .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mu);word-break:break-all}
   .chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;
     font-size:10.5px;font-weight:600;white-space:nowrap;background:rgba(127,145,163,.1);
@@ -107,13 +108,9 @@
   .chip.mau{background:rgba(251,111,132,.1);color:var(--rs);
     box-shadow:inset 0 0 0 1px rgba(251,111,132,.32)}
   .botoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  dl.estado{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:11.5px}
-  dl.estado dt{color:var(--mu2)}
-  dl.estado dd{margin:0;word-break:break-word}
   pre.teste{background:#0b141c;border:1px solid var(--ln);border-radius:6px;padding:10px;
     font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.55;
     white-space:pre-wrap;word-break:break-word;margin:10px 0 0}
-  ul.limites{margin:0;padding-left:18px;color:var(--mu);font-size:11px;line-height:1.7}
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   @media (max-width:1000px){.grade{grid-template-columns:1fr}}
@@ -147,7 +144,7 @@
   <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v5m0 3v.5"/></svg><b>Área sem autenticação — ambiente de demonstração local.</b><span class="dir">Não expor publicamente sem login</span></div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
-  <div class="grade">
+  <div>
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Fornecedor de tradução<em>A escolha aplica-se à pergunta seguinte, sem reiniciar</em></div>
       <div class="corpo">
@@ -158,11 +155,18 @@
               <input type="radio" name="fornecedor" value="maritaca" id="rad-maritaca">
               <span>
                 <span class="nome">Maritaca AI</span> <span class="chip" id="chave-estado">Chave: a verificar…</span>
-                <span class="desc" style="display:block">Nuvem da Maritaca AI (Brasil), modelos Sabiá em português. A pergunta sai desta máquina para a API; custo por pergunta. A chave vive só no servidor e nunca aparece aqui — para a configurar, defina <span class="mono">TERRALENS_MARITACA_API_KEY</span> no servidor e reinicie.</span>
+                <span class="desc" style="display:block">Nuvem da Maritaca AI (Brasil), modelos Sabiá em português. A pergunta sai desta máquina para a API; custo por pergunta.</span>
                 <span class="ctl">
                   <label for="sel-modelo-maritaca">Modelo</label>
                   <select id="sel-modelo-maritaca"></select>
                 </span>
+                <span class="ctl">
+                  <label for="inp-chave-maritaca">Chave de API</label>
+                  <input type="password" id="inp-chave-maritaca" placeholder="cole aqui a chave da Maritaca" size="26" autocomplete="off">
+                  <button type="button" class="btn" id="btn-chave-guardar">Guardar chave</button>
+                  <button type="button" class="btn" id="btn-chave-remover">Remover</button>
+                </span>
+                <span class="desc" id="chave-nota" style="display:block">A chave fica guardada no servidor e nunca volta a ser mostrada.</span>
               </span>
             </label>
             <label class="opcao" id="op-ollama">
@@ -181,39 +185,14 @@
             <button type="button" class="btn prim" id="btn-guardar">Guardar</button>
             <button type="button" class="btn" id="btn-guardar-testar">Guardar e testar com uma pergunta</button>
           </div>
+          <pre class="teste" id="teste-resultado" hidden></pre>
+          <p class="nota-form">A escolha e a chave ficam guardadas no servidor e sobrevivem ao reinício; a chave nunca volta a ser mostrada. Nos dois fornecedores, quem valida é o mesmo filtro fechado do motor.</p>
         </form>
       </div>
     </section>
-
-    <div class="coluna-flex">
-      <section class="cartao">
-        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>Estado atual</div>
-        <div class="corpo">
-          <dl class="estado" id="estado-ativo">
-            <dt>Fornecedor ativo</dt><dd id="est-fornecedor">a carregar…</dd>
-            <dt>Modelo ativo</dt><dd id="est-modelo">—</dd>
-            <dt>Chave Maritaca</dt><dd id="est-chave">—</dd>
-            <dt>Guardado em</dt><dd class="mono" id="ficheiro-config">—</dd>
-          </dl>
-          <pre class="teste" id="teste-resultado" hidden></pre>
-        </div>
-      </section>
-
-      <section class="cartao">
-        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>O que muda com cada fornecedor</div>
-        <div class="corpo">
-          <ul class="limites">
-            <li>Nos dois casos, quem valida é o mesmo filtro fechado do motor: o modelo só propõe; campo inventado ou valor fora do esquema é recusado antes de virar consulta.</li>
-            <li>Maritaca: a pergunta (texto) é enviada à API da Maritaca AI. Não envie dados pessoais na pergunta — a consulta é sobre dados públicos do CAR.</li>
-            <li>Ollama: a pergunta nunca sai desta máquina; em contrapartida, sem Ollama instalado a pergunta devolve “tradutor indisponível” e os filtros estruturados continuam a funcionar.</li>
-            <li>A escolha fica guardada no servidor e sobrevive ao reinício. A chave nunca é guardada neste ficheiro nem mostrada no browser.</li>
-          </ul>
-        </div>
-      </section>
-    </div>
   </div>
 </main>
-<footer>Terralens · Administração — a escolha do tradutor fica guardada no servidor, sem segredos; a chave da Maritaca vive só na variável <b>TERRALENS_MARITACA_API_KEY</b>.</footer>
+<footer>Terralens · Administração — a escolha do tradutor e a chave da Maritaca ficam guardadas só no servidor; a chave nunca é mostrada.</footer>
 </div>
 <script>
 (function(){
@@ -236,12 +215,13 @@
     $("inp-modelo-ollama").value=maritaca?"":e.modelo;
     $("ollama-url").textContent=e.ollama.url;
     var chave=$("chave-estado");
-    if(e.maritaca.chave_configurada){ chave.className="chip ok"; chave.textContent="Chave configurada no servidor"; }
-    else { chave.className="chip mau"; chave.textContent="Chave não configurada no servidor"; }
-    $("est-fornecedor").textContent=maritaca?"Maritaca AI":"Ollama (local)";
-    $("est-modelo").textContent=e.modelo;
-    $("est-chave").textContent=e.maritaca.chave_configurada?"configurada (valor nunca mostrado)":"não configurada";
-    $("ficheiro-config").textContent=e.ficheiro_configuracao;
+    if(e.maritaca.chave_configurada){ chave.className="chip ok"; chave.textContent="Chave guardada no servidor"; }
+    else { chave.className="chip mau"; chave.textContent="Chave não configurada"; }
+    $("chave-nota").textContent=e.maritaca.chave_configurada
+      ? "Chave guardada no servidor (nunca mostrada). Para trocar, cole outra e guarde; para apagar, use Remover."
+      : "Sem chave guardada: cole a chave e guarde — fica só no servidor.";
+    $("btn-chave-remover").disabled=!e.maritaca.chave_configurada;
+    $("inp-chave-maritaca").value="";
     sincronizarOpcoes();
   }
   function sincronizarOpcoes(){
@@ -287,6 +267,38 @@
       mostrarMensagem("erro","Escolha guardada, mas o teste falhou: "+erro.message);
     }
   }
+  async function guardarChave(){
+    var valor=$("inp-chave-maritaca").value.trim();
+    if(!valor){ mostrarMensagem("erro","Cole a chave da Maritaca antes de guardar."); return; }
+    limparMensagem();
+    $("btn-chave-guardar").disabled=true;
+    try{
+      var r=await fetch("/v1/admin/tradutor/chave",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({chave:valor})});
+      var corpo=await r.json().catch(function(){return {};});
+      if(!r.ok) throw new Error(corpo.detail||("HTTP "+r.status));
+      pintar(corpo);
+      mostrarMensagem("info","Chave guardada no servidor. Já pode testar a tradução em “Guardar e testar com uma pergunta”.");
+    }catch(erro){
+      mostrarMensagem("erro","Não consegui guardar a chave: "+erro.message);
+    }finally{
+      $("btn-chave-guardar").disabled=false;
+    }
+  }
+  async function removerChave(){
+    limparMensagem();
+    $("btn-chave-remover").disabled=true;
+    try{
+      var r=await fetch("/v1/admin/tradutor/chave",{method:"DELETE"});
+      var corpo=await r.json().catch(function(){return {};});
+      if(!r.ok) throw new Error(corpo.detail||("HTTP "+r.status));
+      pintar(corpo);
+      mostrarMensagem("info","Chave guardada nesta tela removida do servidor.");
+    }catch(erro){
+      mostrarMensagem("erro","Não consegui remover a chave: "+erro.message);
+    }
+  }
+  $("btn-chave-guardar").addEventListener("click",guardarChave);
+  $("btn-chave-remover").addEventListener("click",removerChave);
   document.querySelectorAll('input[name="fornecedor"]').forEach(function(r){
     r.addEventListener("change",sincronizarOpcoes);
   });

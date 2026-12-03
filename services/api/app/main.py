@@ -112,6 +112,16 @@ class EscolhaTradutorHTTP(BaseModel):
     modelo: str | None = None
 
 
+class ChaveMaritacaHTTP(BaseModel):
+    """Corpo do PUT /v1/admin/tradutor/chave: a chave lançada na tela.
+
+    O valor só entra; nunca sai em nenhuma resposta (o estado expõe
+    apenas se existe e de onde veio).
+    """
+
+    chave: str = Field(min_length=1, max_length=300)
+
+
 def escapar_formula(valor: Any) -> str:
     """Proteção contra injeção de fórmula em leitores de CSV (regra 12).
 
@@ -426,6 +436,32 @@ def create_app(
             config.guardar(pedido.fornecedor, pedido.modelo)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        request.app.state.tradutor = config.construir()
+        return config.estado()
+
+    @app.put("/v1/admin/tradutor/chave")
+    def guardar_chave_maritaca(
+        request: Request, pedido: ChaveMaritacaHTTP
+    ) -> dict[str, Any]:
+        """Guarda a chave da Maritaca lançada na tela Administrativa.
+
+        Fica em `terralens-segredos.json` no servidor (fora do
+        repositório) e passa a valer sem reiniciar. A resposta é o
+        estado, que nunca inclui o valor da chave.
+        """
+        config = request.app.state.config_tradutor
+        try:
+            config.guardar_chave_maritaca(pedido.chave)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        request.app.state.tradutor = config.construir()
+        return config.estado()
+
+    @app.delete("/v1/admin/tradutor/chave")
+    def remover_chave_maritaca(request: Request) -> dict[str, Any]:
+        """Apaga a chave guardada na tela (a do ambiente não se toca)."""
+        config = request.app.state.config_tradutor
+        config.remover_chave_maritaca()
         request.app.state.tradutor = config.construir()
         return config.estado()
 

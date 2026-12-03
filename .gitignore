@@ -5,6 +5,8 @@
 
 # Escolha do tradutor feita na área Administrativa (local, sem segredos)
 terralens-config.json*
+# Chave da Maritaca lançada na tela Administrativa (segredo local)
+terralens-segredos.json*
 
 # Dados brutos e sensíveis (LGPD)
 data/raw/

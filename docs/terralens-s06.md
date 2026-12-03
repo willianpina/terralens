@@ -88,6 +88,14 @@ rate-limit (sem política definida) e deploy.
   máquina para `chat.maritaca.ai` — registado na própria página; com o
   Ollama, nada sai. O Grok continua só na medição das 30 perguntas. A
   validação (`Filtro` fechado) é idêntica nos três adaptadores.
+  **Adenda 2 (03/12/2026, decisão do mantenedor):** a chave da Maritaca
+  lança-se **apenas** na tela Administrativa — o caminho por variável
+  de ambiente foi removido do código — e fica em
+  `terralens-segredos.json` no servidor, fora do repositório, sem
+  nunca ser devolvida pela API (o estado expõe só
+  `chave_configurada`). A página foi simplificada para uma coluna
+  (formulário + teste): os painéis de estado e de explicações saíram
+  por serem ruído — o estado lê-se no próprio formulário.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar

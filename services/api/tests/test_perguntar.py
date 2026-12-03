@@ -191,14 +191,12 @@ def test_grok_sem_chave_indisponivel(monkeypatch) -> None:
         GrokTradutor().traduzir("qualquer pergunta")
 
 
-def test_maritaca_sem_chave_indisponivel(monkeypatch) -> None:
-    monkeypatch.delenv("TERRALENS_MARITACA_API_KEY", raising=False)
-    with pytest.raises(TradutorIndisponivel, match="TERRALENS_MARITACA_API_KEY"):
+def test_maritaca_sem_chave_indisponivel() -> None:
+    with pytest.raises(TradutorIndisponivel, match="área Administrativa"):
         MaritacaTradutor().traduzir("qualquer pergunta")
 
 
 def test_maritaca_traduz_com_resposta_da_api(monkeypatch) -> None:
-    monkeypatch.setenv("TERRALENS_MARITACA_API_KEY", "chave-de-teste")
     chamadas: list[dict[str, Any]] = []
 
     def post_falso(url: str, corpo: dict[str, Any], timeout: float, cabecalhos=None):
@@ -214,7 +212,7 @@ def test_maritaca_traduz_com_resposta_da_api(monkeypatch) -> None:
         }
 
     monkeypatch.setattr("app.tradutor._post_json", post_falso)
-    obtido = MaritacaTradutor().traduzir("Imóveis de Sorriso")
+    obtido = MaritacaTradutor(chave="chave-de-teste").traduzir("Imóveis de Sorriso")
     assert obtido == {"cod_municipio_ibge": ["5107925"]}
     assert chamadas[0]["url"] == "https://chat.maritaca.ai/api/chat/completions"
     assert chamadas[0]["corpo"]["model"] == "sabia-3"

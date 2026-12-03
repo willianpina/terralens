@@ -10,8 +10,9 @@ pela área Administrativa): ``MaritacaTradutor`` (Maritaca AI, modelo
 ``sabia-3``; defeito desde 03/12/2026 — a pergunta sai desta máquina
 para a API da Maritaca), ``OllamaTradutor`` (modelo aberto local;
 custo zero, sem rede externa) e ``GrokTradutor`` (xAI; só para a
-medição das 30 perguntas). A chave da Maritaca vive só no ambiente do
-servidor (``TERRALENS_MARITACA_API_KEY``) e nunca chega ao browser.
+medição das 30 perguntas). A chave da Maritaca vive só no servidor
+(ambiente ou ficheiro de segredos da área Administrativa) e nunca é
+devolvida ao browser.
 Sem dependências novas: HTTP com ``urllib`` da biblioteca padrão.
 """
 
@@ -32,7 +33,6 @@ ENV_TRADUTOR = "TERRALENS_TRADUTOR"
 ENV_OLLAMA_URL = "TERRALENS_OLLAMA_URL"
 ENV_OLLAMA_MODELO = "TERRALENS_OLLAMA_MODELO"
 ENV_MARITACA_MODELO = "TERRALENS_MARITACA_MODELO"
-ENV_MARITACA_API_KEY = "TERRALENS_MARITACA_API_KEY"
 ENV_GROK_MODELO = "TERRALENS_GROK_MODELO"
 ENV_XAI_API_KEY = "XAI_API_KEY"
 ENV_TIMEOUT = "TERRALENS_TRADUTOR_TIMEOUT"
@@ -146,21 +146,23 @@ def _extrair_json(texto: str) -> dict[str, Any]:
 class MaritacaTradutor:
     """Maritaca AI (sabia-3 por defeito): API paga brasileira, PT forte.
 
-    A pergunta sai desta máquina para `chat.maritaca.ai`; a chave vem
-    só de ``TERRALENS_MARITACA_API_KEY`` no servidor.
+    A pergunta sai desta máquina para `chat.maritaca.ai`. A chave é
+    injetada pela configuração — lançada na área Administrativa e
+    guardada só no servidor; não há outro caminho para ela.
     """
 
     fornecedor = "maritaca"
 
-    def __init__(self, modelo: str | None = None) -> None:
+    def __init__(self, modelo: str | None = None, chave: str | None = None) -> None:
         self.modelo = modelo or os.environ.get(ENV_MARITACA_MODELO) or MARITACA_PADRAO_MODELO
+        self._chave = chave
         self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
 
     def traduzir(self, pergunta: str) -> dict[str, Any]:
-        chave = os.environ.get(ENV_MARITACA_API_KEY)
+        chave = self._chave
         if not chave:
             raise TradutorIndisponivel(
-                f"defina {ENV_MARITACA_API_KEY} no servidor para usar a Maritaca"
+                "chave da Maritaca não configurada: lance-a na área Administrativa"
             )
         resposta = _post_json(
             MARITACA_URL,
@@ -232,11 +234,13 @@ class GrokTradutor:
         return _extrair_json(conteudo or "")
 
 
-def construir_tradutor(fornecedor: str, modelo: str | None = None) -> Tradutor:
+def construir_tradutor(
+    fornecedor: str, modelo: str | None = None, chave_maritaca: str | None = None
+) -> Tradutor:
     """Adaptador pelo nome (maritaca, ollama ou grok) e modelo opcional."""
     nome = fornecedor.lower()
     if nome == "maritaca":
-        return MaritacaTradutor(modelo=modelo)
+        return MaritacaTradutor(modelo=modelo, chave=chave_maritaca)
     if nome == "ollama":
         return OllamaTradutor(modelo=modelo)
     if nome == "grok":
