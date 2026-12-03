@@ -251,6 +251,11 @@ def create_app(
     app.state.tradutor = (
         tradutor if tradutor is not None else app.state.config_tradutor.construir()
     )
+    # Memória da indisponibilidade da geometria neste ambiente: uma
+    # vez falhado o `LOAD spatial`, não se volta a tentar neste
+    # processo (no Windows, cada tentativa pode abrir a janela de
+    # erro do sistema sobre a DLL bloqueada).
+    app.state.mapa_indisponivel = False
 
     # A tela é servida pela própria API (mesma origem; sem CORS): os
     # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
@@ -325,9 +330,17 @@ def create_app(
             for linha in resultado["linhas"]
             if linha.get("cod_imovel")
         ]
+        if request.app.state.mapa_indisponivel:
+            # Já se sabe que a geometria não pode ser lida neste
+            # ambiente: responde-se sem repetir o `LOAD spatial`.
+            raise HTTPException(
+                status_code=503,
+                detail="geometria indisponível neste ambiente",
+            )
         try:
             geometrias = geometrias_dos_imoveis(request.app.state.con, codigos)
         except duckdb.Error as exc:
+            request.app.state.mapa_indisponivel = True
             raise HTTPException(
                 status_code=503,
                 detail="geometria indisponível neste ambiente",

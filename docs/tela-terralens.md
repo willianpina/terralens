@@ -114,7 +114,11 @@ Entregue nesta rodada, na mesma origem e sem números escritos à mão:
   páginas.
 - **Mapa** `POST /v1/mapa` (corpo `ConsultaHTTP`): corre a consulta,
   lê as geometrias dos imóveis devolvidos (teto do `limite`) e monta
-  a FeatureCollection; geometria sem simplificação na v1. A prova do
+  a FeatureCollection; geometria sem simplificação na v1. Quando a
+  geometria falha uma vez neste ambiente (extensão `spatial`
+  ausente/bloqueada), a API memoriza (`app.state.mapa_indisponivel`)
+  e responde 503 sem repetir o `LOAD` — no Windows cada tentativa
+  podia abrir a janela de erro do sistema sobre a DLL bloqueada. A prova do
   caminho feliz com `spatial` é no CI e na máquina da demonstração
   (teste `spatial` em `packages/carcore/tests/test_geometria_s06.py`);
   neste PC provam-se a montagem com `con` falso, a montagem da

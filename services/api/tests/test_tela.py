@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import app.main as main_mod
+import duckdb
 import pytest
 from app.main import create_app
 from fastapi.testclient import TestClient
@@ -167,6 +168,33 @@ def test_mapa_degradado_sem_spatial_503_e_restantes_vivos(cliente: TestClient) -
     assert cliente.get("/terralens/consulta.html").status_code == 200
 
 
+def test_mapa_indisponivel_fica_memorizado(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sem geometria neste ambiente, o `LOAD spatial` tenta-se uma vez.
+
+    No Windows, cada tentativa pode abrir a janela de erro do sistema
+    sobre a DLL bloqueada; a API lembra a falha e responde 503 sem
+    voltar a tentar neste processo.
+    """
+    con = _banco.construir_banco()
+    try:
+        app = create_app(con)
+        chamadas = {"n": 0}
+
+        def geometrias_em_falha(con_: Any, codigos: list[str]) -> dict[str, Any]:
+            chamadas["n"] += 1
+            raise duckdb.Error("extensão spatial bloqueada neste ambiente")
+
+        monkeypatch.setattr(main_mod, "geometrias_dos_imoveis", geometrias_em_falha)
+        with TestClient(app) as cliente_mapa:
+            r1 = cliente_mapa.post("/v1/mapa", json=PEDIDO_PENDENTES_2026)
+            r2 = cliente_mapa.post("/v1/mapa", json=PEDIDO_PENDENTES_2026)
+        assert r1.status_code == 503
+        assert r2.status_code == 503
+        assert chamadas["n"] == 1
+    finally:
+        con.close()
+
+
 def test_mapa_filtro_invalido_422(cliente: TestClient) -> None:
     r = cliente.post("/v1/mapa", json={"campo_que_nao_existe": 1})
     assert r.status_code == 422
@@ -191,6 +219,9 @@ def test_mapa_monta_feature_collection_do_resultado(
         return {cod: poligono for cod in codigos[:2]}
 
     monkeypatch.setattr(main_mod, "geometrias_dos_imoveis", geometrias_falsas)
+    # A app partilhada pode já ter memorizado a indisponibilidade da
+    # geometria (teste da degradação); este cenário injeta geometrias.
+    cliente.app.state.mapa_indisponivel = False
 
     pedido = {**PEDIDO_PENDENTES_2026, "limite": 3}
     devolvidos = cliente.post("/v1/consultas", json=pedido).json()["linhas"]
