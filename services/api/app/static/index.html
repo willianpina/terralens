@@ -59,24 +59,25 @@
   .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
     border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
   .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
-  main{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
-  .aviso{display:flex;align-items:center;gap:10px;padding:8px 15px;min-height:34px;
-    border:1px solid var(--ln2);border-radius:8px;background:rgba(217,227,236,.05);
-    font-size:12px;font-weight:600;color:var(--tx)}
-  h1{font-size:23px;font-weight:600;letter-spacing:-.6px;margin:2px 0 0}
-  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  .kpi{background:var(--p);border:1px solid var(--ln);border-radius:8px;
-    backdrop-filter:blur(10px);padding:12px 16px;position:relative;overflow:hidden}
-  .kpi .rot{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:600}
-  .kpi .val{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:5px 0 3px;
-    font-variant-numeric:tabular-nums}
+  main{padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
+  .aviso{display:flex;align-items:center;gap:10px;padding:7px 12px;min-height:32px;
+    border:1px solid var(--ln2);border-radius:6px;background:rgba(217,227,236,.04);
+    font-size:11.5px;font-weight:600;color:var(--tx)}
+  h1{font-size:22px;font-weight:600;letter-spacing:-.55px;margin:2px 0 0}
+  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kpi{background:var(--p);border:1px solid var(--ln);border-radius:6px;
+    backdrop-filter:blur(10px);padding:11px 14px;position:relative;overflow:hidden}
+  .kpi .rot{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600}
+  .kpi .val{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:4px 0 2px;
+    font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
   .kpi .nota{color:var(--mu);font-size:10px;margin-top:2px}
-  .grade{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
-  .cartao{background:var(--p);border:1px solid var(--ln);border-radius:8px;
-    backdrop-filter:blur(10px);padding:14px;position:relative;overflow:hidden}
-  .cartao h2{display:flex;align-items:center;min-height:34px;margin:-14px -14px 12px;
-    padding:0 12px;border-bottom:1px solid var(--ln);font-size:10.5px;
+  .grade{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px}
+  .cartao{background:var(--p);border:1px solid var(--ln);border-radius:6px;
+    backdrop-filter:blur(10px);padding:12px;position:relative;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.02)}
+  .cartao h2{display:flex;align-items:center;min-height:32px;margin:-12px -12px 10px;
+    padding:0 11px;border-bottom:1px solid var(--ln);font-size:10px;
     letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600}
   .barra{display:grid;grid-template-columns:1fr auto auto;gap:0 10px;margin-bottom:12px}
   .barra .nome{color:var(--mu);font-size:10px;white-space:nowrap;
@@ -95,11 +96,21 @@
   .legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
   .mb .linha{display:flex;gap:12px}
   .mb .n{flex:1;text-align:left}
-  .mb .n .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .mb .n .v{font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace;
+    font-variant-numeric:tabular-nums}
   .mb .n .r{color:var(--mu2);font-size:10px}
-  .citacao{color:var(--mu);font-size:11px;margin-top:10px;line-height:1.6}
-  .mapa{color:var(--mu2);border:1px dashed var(--ln2);border-radius:6px;
-    padding:26px 16px;text-align:center;font-size:12px}
+  .citacao{color:var(--mu);font-size:11px;margin-top:8px;line-height:1.55}
+  .mapa-shell{position:relative;background:#080e15;border:1px solid var(--ln);
+    border-radius:5px;min-height:280px;overflow:hidden}
+  .mapa-shell svg{display:block;width:100%;height:280px}
+  .mapa-estado{margin-top:8px;color:var(--mu);font-size:11px;line-height:1.55}
+  .mapa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .mapa-chips span{display:inline-flex;align-items:center;height:20px;padding:0 8px;
+    border-radius:4px;font-size:10px;font-weight:600;color:var(--cy);
+    background:rgba(45,212,232,.08);box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
+  .mapa-chips a{color:var(--tx);text-decoration:none;border-bottom:1px solid var(--ln2);
+    font-size:11px;margin-left:auto;align-self:center}
+  .mapa-chips a:hover{color:var(--cy);border-color:var(--cy)}
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer b{color:var(--mu);font-weight:500}
@@ -195,16 +206,24 @@
     </div>
   </section>
 
-  <section class="cartao" style="margin-top:12px">
+  <section class="cartao">
+    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa dos perímetros<span class="leg primeiro">Amostra local · sem tiles</span></h2>
+    <div class="mapa-chips">
+      <span id="mapa-chip-mun">Sorriso / MT</span>
+      <span id="mapa-chip-limite">Amostra até o teto da API</span>
+      <a href="/terralens/consulta.html">Consultar recorte completo →</a>
+    </div>
+    <div class="mapa-shell">
+      <svg id="mapa" viewBox="0 0 720 280" role="img" aria-label="Amostra de perímetros do município"></svg>
+    </div>
+    <div class="mapa-estado" id="mapa-estado">A carregar a geometria dos perímetros…</div>
+  </section>
+
+  <section class="cartao">
     <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Última mudança de condição por mês · 2026<span class="leg primeiro"><i style="border-color:#2d5a6b;background:rgba(45,90,107,.2)"></i>Todos</span><span class="leg"><i style="border-color:#f5a524;background:rgba(245,165,36,.2)"></i>Com pendências</span></h2>
     <svg id="serie" viewBox="0 0 1044 150" role="img" aria-label="Série mensal de mudanças de condição em 2026"></svg>
     <div id="serie-tabela"></div>
     <div class="src" id="serie-nota" style="margin-top:6px"></div>
-  </section>
-
-  <section class="cartao" style="margin-top:12px">
-    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa dos perímetros</h2>
-    <div class="mapa">O mapa dos imóveis de uma consulta já funciona na Consulta inteligente. O mapa municipal de perímetros entra numa fase seguinte; os números acima já são os reais da API.</div>
   </section>
 </main>
 <footer id="fontes">Fontes: —</footer>
@@ -317,15 +336,148 @@ async function carregar() {
       $("mb-cruz").textContent = fmt.format(d.mapbiomas.alertas_cruzados_imoveis);
       $("mb-imov").textContent = fmt.format(d.mapbiomas.imoveis_com_alerta);
       $("mb-citacao").textContent = d.mapbiomas.citacao || "";
+      // Aviso derivado do resumo (cobertura / citação da API), não texto fixo.
+      const avisoMb = (d.avisos || []).find((a) => /mapbiomas/i.test(a));
+      $("mb-aviso").textContent = avisoMb ||
+        ((d.mapbiomas.citacao || "") +
+          " Cobertura confirmada para este município no snapshot.");
+    } else {
+      $("k-mb").textContent = "não informado";
+      $("mb-total").textContent = "não informado";
+      $("mb-cruz").textContent = "não informado";
+      $("mb-imov").textContent = "não informado";
+      $("mb-citacao").textContent = "";
+      $("mb-aviso").textContent =
+        "MapBiomas Alerta não consultado neste município neste snapshot — não significa ausência de alerta.";
     }
     if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
     desenharSerie(d.ultima_mudanca_mensal_2026 || []);
     const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
     $("fontes").innerHTML = "<b>Fontes:</b> " + (f || "não informado");
+    carregarMapaMunicipal(d.wfs_imoveis || 0);
   } catch (e) {
     $("aviso").innerHTML = "<span class='erro'>Não consegui carregar o resumo do município.</span> " + e.message;
+    $("mapa-estado").textContent =
+      "Sem resumo não peço o mapa; os blocos acima ficam sem dados até a API responder.";
   }
 }
+
+function poligonosDe(geometria) {
+  if (!geometria) return [];
+  if (geometria.type === "Polygon") return [geometria.coordinates || []];
+  if (geometria.type === "MultiPolygon") return geometria.coordinates || [];
+  if (geometria.type === "GeometryCollection") {
+    return (geometria.geometries || []).flatMap(poligonosDe);
+  }
+  return [];
+}
+
+function visitarCoordenadas(coords, fn) {
+  if (!Array.isArray(coords)) return;
+  if (typeof coords[0] === "number") { fn(coords[0], coords[1]); return; }
+  for (const parte of coords) visitarCoordenadas(parte, fn);
+}
+
+function desenharMapaMunicipal(dados, wfsTotal) {
+  const svg = $("mapa");
+  const estado = $("mapa-estado");
+  svg.innerHTML = "";
+  const features = dados.features || [];
+  if (!features.length) {
+    estado.textContent =
+      "Nenhum polígono nesta amostra; os números do observatório acima continuam válidos.";
+    return;
+  }
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const f of features) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      for (const anel of poligono) {
+        visitarCoordenadas(anel, (lon, lat) => {
+          minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+          minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+        });
+      }
+    }
+  }
+  if (!isFinite(minLon)) {
+    estado.textContent =
+      "Nenhum polígono nesta amostra; os números do observatório acima continuam válidos.";
+    return;
+  }
+  const largura = 720, altura = 280, margem = 12;
+  const dLon = (maxLon - minLon) || 1, dLat = (maxLat - minLat) || 1;
+  const escala = Math.min((largura - 2 * margem) / dLon, (altura - 2 * margem) / dLat);
+  const sobraX = (largura - dLon * escala) / 2, sobraY = (altura - dLat * escala) / 2;
+  const projetar = (lon, lat) => [
+    sobraX + (lon - minLon) * escala,
+    altura - sobraY - (lat - minLat) * escala
+  ];
+  const ns = "http://www.w3.org/2000/svg";
+  for (const f of features) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      const path = document.createElementNS(ns, "path");
+      let d = "";
+      for (const anel of poligono) {
+        d += anel.map((ponto, i) => {
+          const [x, y] = projetar(ponto[0], ponto[1]);
+          return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ") + " Z ";
+      }
+      path.setAttribute("d", d.trim());
+      path.setAttribute("fill", "#2dd4e8");
+      path.setAttribute("fill-opacity", "0.22");
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("stroke", "#2dd4e8");
+      path.setAttribute("stroke-width", "0.55");
+      const titulo = document.createElementNS(ns, "title");
+      titulo.textContent = (f.properties || {}).cod_imovel || "não informado";
+      path.appendChild(titulo);
+      svg.appendChild(path);
+    }
+  }
+  const nGeo = dados.n_geometrias || features.length;
+  const nDev = dados.n_devolvidos || nGeo;
+  const nTot = dados.n_resultados || wfsTotal || nDev;
+  let msg = "Amostra com " + fmt.format(nGeo) + " polígonos de " +
+    fmt.format(nDev) + " imóveis devolvidos (" + fmt.format(nTot) + " no WFS do município).";
+  if (dados.truncado || (wfsTotal && nDev < wfsTotal)) {
+    msg += " Truncado ao teto da API; use a Consulta para um recorte filtrado.";
+  }
+  if ((dados.avisos || []).length) {
+    msg += " " + dados.avisos.join(" ");
+  }
+  estado.textContent = msg;
+  $("mapa-chip-limite").textContent = "Amostra " + fmt.format(nDev) + " de " + fmt.format(nTot);
+}
+
+async function carregarMapaMunicipal(wfsTotal) {
+  const estado = $("mapa-estado");
+  $("mapa").innerHTML = "";
+  estado.textContent = "A carregar a geometria dos perímetros…";
+  try {
+    const r = await fetch("/v1/mapa", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({cod_municipio_ibge: ["5107925"], limite: 1000})
+    });
+    if (!r.ok) {
+      let detalhe = "geometria indisponível neste ambiente";
+      try {
+        const corpo = await r.json();
+        if (typeof corpo.detail === "string") detalhe = corpo.detail;
+      } catch (_) {}
+      estado.textContent = detalhe +
+        " Os números do observatório acima continuam válidos; polígonos filtrados na Consulta.";
+      return;
+    }
+    const dados = await r.json();
+    desenharMapaMunicipal(dados, wfsTotal);
+  } catch (e) {
+    estado.textContent =
+      "Não consegui pedir o mapa neste ambiente. Os números do observatório acima continuam válidos.";
+  }
+}
+
 carregar();
 fetch("/v1/demo").then(r => r.json()).then(d => {
   if (d.modo_publico) {

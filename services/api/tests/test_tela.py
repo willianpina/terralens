@@ -61,6 +61,15 @@ def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     assert "2.897" not in r.text
     assert "9.111" not in r.text
     assert "1.138" not in r.text
+    # Mapa municipal amostra A: pede /v1/mapa; sem placeholder “fase seguinte”.
+    assert "/v1/mapa" in r.text
+    assert 'id="mapa"' in r.text
+    assert 'id="mapa-estado"' in r.text
+    assert "fase seguinte" not in r.text.lower()
+    assert "limite: 1000" in r.text  # amostra no teto vigente
+    assert "mapbiomas.citacao" in r.text or "d.mapbiomas.citacao" in r.text
+    assert "não consultado neste município" in r.text  # ramo sem cobertura
+    assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
 
 
 PEDIDO_PENDENTES_2026 = {

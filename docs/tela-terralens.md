@@ -15,7 +15,7 @@ repositório) não se edita.
 | Tela | O que é | Endpoint(s) | Estado |
 | --- | --- | --- | --- |
 | `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa` |
-| `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Entregue.** Medido contra `d3-3-minima` (ver "Alinhamento visual ao modelo aprovado") |
+| `d3-3` Painel municipal | Observatório: WFS/Temas, condição dos perímetros, sobreposições, série 2026, MapBiomas, mapa amostra | `GET /v1/municipios/{ibge}/resumo`, `POST /v1/mapa` (amostra ≤ teto) | **Entregue + densificado (04/12/2026).** Layout Palantir; mapa amostra A (cor única, truncagem/503 honestos); sem cartões IBAMA/DETER/PRODES municipais |
 | `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
 | Administração (operacional, fora das `d3-*`) | Fornecedor que traduz a pergunta: Maritaca AI (`sabia-4`; também `sabiazinho-4` e `S5`) ou Ollama local, modelo e o lançamento da chave da Maritaca | `GET/PUT /v1/admin/tradutor`, `PUT/DELETE /v1/admin/tradutor/chave` | **Entregue (03/12/2026) — só local.** Página em `/terralens/admin.html`. Sem autenticação: **proibida na internet**. No deploy público estas rotas não se expõem; a chave entra por secret do host. Gov.br = pós-inscrição. Ver `docs/decisao-publicacao-terralens.md` e adenda 4 em `docs/terralens-s06.md` |
 | Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
@@ -23,26 +23,11 @@ repositório) não se edita.
 ## Deltas a reconciliar (por tela)
 
 **`d3-3` Painel municipal**
-1. A tela pede a **distribuição completa da condição dos 2.897**
-   (1.138 aguardando análise, 893 aguardando regularização, 346 em
-   conformidade, …). O resumo da API hoje só devolve o recorte
-   `contexto_2026` (525 com mudança em 2026). → Estender
-   `resumo_municipio` com a distribuição completa, ou a tela corta as
-   barras. Recomendação: estender a API (é uma agregação simples e o
-   painel é a cara do produto).
-2. A tela mostra agregados municipais de **embargo IBAMA (84), DETER
-   (12) e PRODES (28,7 ha)** vindos das amostras de planejamento. A API
-   não os publica (a relação por imóvel dessas fontes só existe para
-   os 7 códigos da triagem). → Ou nova ingestão/agregação municipal
-   (decisão do Winston/John), ou a tela retira os três cartões. Nunca
-   os misturar com MapBiomas.
-3. A tela é anterior à R13: **falta o bloco MapBiomas** (80 no
-   município / 69 cruzados / 63 imóveis, com citação e aviso de
-   cobertura), que a API já entrega em `mapbiomas`. → Acrescentar o
-   bloco ao desenho ao construir, separado e rotulado.
-4. "APP a recompor: 422 feições / 369 imóveis" na tela vs `369` da API:
-   compatível (feições ≠ imóveis); a tela deve rotular os dois como a
-   API os distingue.
+1. Distribuição completa da condição — **resolvido** (`condicao_distribuicao` no resumo + barras no painel).
+2. Agregados municipais **embargo IBAMA / DETER / PRODES** — **fora** desta fatia (sem agregação no resumo; decisão 04/12/2026: não inventar cartões).
+3. Bloco **MapBiomas** — **entregue** (totais + citação + aviso de cobertura / não consultado).
+4. Mapa municipal — **amostra A (04/12/2026):** `POST /v1/mapa` com município e `limite` no teto, cor única, aviso de truncagem ou 503; o observatório permanece utilizável sem geometria. Choropleth por condição fica para depois.
+5. "APP a recompor" na API é por imóvel; feições vs imóveis no mockup antigo — manter rótulos honestos.
 
 **`d3-1` Consulta inteligente**
 1. O mapa mostra os **polígonos do resultado** ("86 dos 94 imóveis");
