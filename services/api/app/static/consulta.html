@@ -1079,24 +1079,25 @@ function pontoSvgDoEvento(ev) {
   return {x: p.x, y: p.y};
 }
 
+function pontoCenaDoEvento(ev) {
+  // Overlay da borracha em px do contentor — evita desalinhamento por
+  // letterboxing do viewBox (preserveAspectRatio) no SVG.
+  const cenaRect = $("mapa-cena").getBoundingClientRect();
+  return {
+    x: ev.clientX - cenaRect.left,
+    y: ev.clientY - cenaRect.top
+  };
+}
+
 function actualizarBorracha(x0, y0, x1, y1) {
-  const cena = $("mapa-cena");
   const sel = $("mapa-sel");
-  const svg = $("mapa");
-  const rect = svg.getBoundingClientRect();
-  const cenaRect = cena.getBoundingClientRect();
-  const vb = mapaVista;
-  const toLocal = (svgX, svgY) => ({
-    left: rect.left - cenaRect.left + ((svgX - vb.x) / vb.w) * rect.width,
-    top: rect.top - cenaRect.top + ((svgY - vb.y) / vb.h) * rect.height
-  });
-  const a = toLocal(Math.min(x0, x1), Math.min(y0, y1));
-  const b = toLocal(Math.max(x0, x1), Math.max(y0, y1));
+  const left = Math.min(x0, x1);
+  const top = Math.min(y0, y1);
   sel.style.display = "block";
-  sel.style.left = a.left + "px";
-  sel.style.top = a.top + "px";
-  sel.style.width = Math.max(0, b.left - a.left) + "px";
-  sel.style.height = Math.max(0, b.top - a.top) + "px";
+  sel.style.left = left + "px";
+  sel.style.top = top + "px";
+  sel.style.width = Math.abs(x1 - x0) + "px";
+  sel.style.height = Math.abs(y1 - y0) + "px";
 }
 
 function ligarInteracaoMapa() {
@@ -1162,10 +1163,15 @@ function ligarInteracaoMapa() {
       return;
     }
     if (ev.button !== 0) return;
-    const p = pontoSvgDoEvento(ev);
-    if (!p) return;
-    mapaArrasto = {x0: p.x, y0: p.y, x1: p.x, y1: p.y, arrastou: false};
-    actualizarBorracha(p.x, p.y, p.x, p.y);
+    const svgPt = pontoSvgDoEvento(ev);
+    const cenaPt = pontoCenaDoEvento(ev);
+    if (!svgPt) return;
+    mapaArrasto = {
+      sx0: svgPt.x, sy0: svgPt.y, sx1: svgPt.x, sy1: svgPt.y,
+      cx0: cenaPt.x, cy0: cenaPt.y, cx1: cenaPt.x, cy1: cenaPt.y,
+      arrastou: false
+    };
+    actualizarBorracha(cenaPt.x, cenaPt.y, cenaPt.x, cenaPt.y);
     ev.preventDefault();
   });
 
@@ -1173,20 +1179,35 @@ function ligarInteracaoMapa() {
     if (mapaPan) {
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const dx = (ev.clientX - mapaPan.clientX) * (mapaPan.w / rect.width);
-      const dy = (ev.clientY - mapaPan.clientY) * (mapaPan.h / rect.height);
-      aplicarVistaMapa(mapaPan.x - dx, mapaPan.y - dy, mapaPan.w, mapaPan.h);
+      // CTM já inclui letterboxing; pan em unidades SVG a partir do delta em ecrã.
+      const p0 = svg.createSVGPoint();
+      p0.x = mapaPan.clientX; p0.y = mapaPan.clientY;
+      const p1 = svg.createSVGPoint();
+      p1.x = ev.clientX; p1.y = ev.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const a = p0.matrixTransform(ctm.inverse());
+      const b = p1.matrixTransform(ctm.inverse());
+      aplicarVistaMapa(
+        mapaPan.x - (b.x - a.x),
+        mapaPan.y - (b.y - a.y),
+        mapaPan.w,
+        mapaPan.h
+      );
       return;
     }
     if (!mapaArrasto) return;
-    const p = pontoSvgDoEvento(ev);
-    if (!p) return;
-    mapaArrasto.x1 = p.x;
-    mapaArrasto.y1 = p.y;
-    if (Math.hypot(p.x - mapaArrasto.x0, p.y - mapaArrasto.y0) > 4) {
+    const svgPt = pontoSvgDoEvento(ev);
+    const cenaPt = pontoCenaDoEvento(ev);
+    if (!svgPt) return;
+    mapaArrasto.sx1 = svgPt.x;
+    mapaArrasto.sy1 = svgPt.y;
+    mapaArrasto.cx1 = cenaPt.x;
+    mapaArrasto.cy1 = cenaPt.y;
+    if (Math.hypot(cenaPt.x - mapaArrasto.cx0, cenaPt.y - mapaArrasto.cy0) > 4) {
       mapaArrasto.arrastou = true;
     }
-    actualizarBorracha(mapaArrasto.x0, mapaArrasto.y0, mapaArrasto.x1, mapaArrasto.y1);
+    actualizarBorracha(mapaArrasto.cx0, mapaArrasto.cy0, mapaArrasto.cx1, mapaArrasto.cy1);
   });
 
   window.addEventListener("mouseup", () => {
@@ -1202,14 +1223,14 @@ function ligarInteracaoMapa() {
       sel.style.display = "none";
       return;
     }
-    const {x0, y0, x1, y1, arrastou} = mapaArrasto;
+    const {sx0, sy0, sx1, sy1, cx0, cy0, cx1, cy1, arrastou} = mapaArrasto;
     mapaArrasto = null;
     sel.style.display = "none";
-    if (!arrastou || Math.hypot(x1 - x0, y1 - y0) < 12) return;
+    if (!arrastou || Math.hypot(cx1 - cx0, cy1 - cy0) < 12) return;
     mapaIgnorarClick = true;
     setTimeout(() => { mapaIgnorarClick = false; }, 0);
-    const [lon0, lat0] = mapaContexto.inverso(Math.min(x0, x1), Math.max(y0, y1));
-    const [lon1, lat1] = mapaContexto.inverso(Math.max(x0, x1), Math.min(y0, y1));
+    const [lon0, lat0] = mapaContexto.inverso(Math.min(sx0, sx1), Math.max(sy0, sy1));
+    const [lon1, lat1] = mapaContexto.inverso(Math.max(sx0, sx1), Math.min(sy0, sy1));
     abrirZoomMapa({
       minLon: Math.min(lon0, lon1),
       maxLon: Math.max(lon0, lon1),
