@@ -130,8 +130,9 @@
   .kpi .mini{position:absolute;top:13px;right:13px;opacity:.6}
   .medidor{color:var(--mu);font-size:11px;margin:0}
   .medidor b{color:var(--tx);font-weight:600}
-  .grade{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:12px;align-items:start}
+  .grade{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,380px);gap:12px;align-items:start}
   .grade .col-dir{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .grade-distribuicao{margin-bottom:0}
   .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .campos input,.campos select{width:100%;background:var(--p2);color:var(--tx);
     border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-family:Inter,sans-serif;font-size:12px}
@@ -164,7 +165,7 @@
   .barra.vi .enche{background:var(--vi)} .barra.am .enche{background:var(--am)}
   .barra.mu .enche{background:var(--mu)} .barra.gr .enche{background:var(--gr)}
   .subtitulo-barras{font-size:12px;font-weight:500;color:var(--tx);margin:0 0 9px}
-  svg.mapa{width:100%;height:auto;display:block;background:#0a121c;
+  svg.mapa{width:100%;height:auto;max-height:240px;display:block;background:#0a121c;
     border:1px solid var(--ln);border-radius:6px}
   .mapa-estado{color:var(--mu2);font-size:11px;margin-top:8px}
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
@@ -221,7 +222,7 @@
     <div class="titulo-linha">
       <h1>Pergunte ao território</h1>
       <span class="nota-titulo">Uma resposta, as suas fontes e os seus limites</span>
-      <span class="dir"><a class="btn secundario" href="#resultados-cartao"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Ver consulta</a></span>
+      <span class="dir"><a class="btn secundario" href="#distribuicao"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Ver consulta</a></span>
     </div>
   </div>
   <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg><b><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span></b><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
@@ -309,23 +310,14 @@
     </div>
   </section>
 
-  <div class="grade">
-    <section class="cartao" id="resultados-cartao">
-      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
-      <div class="tabela-wrap">
-        <table id="resultados">
-          <thead id="resultados-head"></thead>
-          <tbody id="resultados-body"></tbody>
-        </table>
-      </div>
-      <p class="vazio" id="resultados-vazio" style="padding:10px 15px;margin:0">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
-      <div class="tabela-rodape">
-        <span class="mostrando" id="mostrando"></span>
-        <button type="button" class="secundario small" id="btn-csv" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV</button>
-        <button type="button" class="secundario small" id="btn-json" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON</button>
+  <div class="grade grade-distribuicao" id="distribuicao">
+    <section class="cartao">
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Polígonos do filtro · sem tiles</em></div>
+      <div class="corpo">
+        <svg class="mapa" id="mapa" viewBox="0 0 720 240" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
+        <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
       </div>
     </section>
-
     <div class="col-dir">
       <section class="cartao">
         <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Perfil dos imóveis</div>
@@ -347,11 +339,19 @@
     </div>
   </div>
 
-  <section class="cartao">
-    <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa do resultado</div>
-    <div class="corpo">
-      <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
-      <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
+  <section class="cartao" id="resultados-cartao">
+    <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
+    <div class="tabela-wrap">
+      <table id="resultados">
+        <thead id="resultados-head"></thead>
+        <tbody id="resultados-body"></tbody>
+      </table>
+    </div>
+    <p class="vazio" id="resultados-vazio" style="padding:10px 15px;margin:0">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
+    <div class="tabela-rodape">
+      <span class="mostrando" id="mostrando"></span>
+      <button type="button" class="secundario small" id="btn-csv" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV</button>
+      <button type="button" class="secundario small" id="btn-json" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON</button>
     </div>
   </section>
 </main>
@@ -641,8 +641,8 @@ function desenharMapa(dados) {
     estado.textContent = "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.";
     return;
   }
-  // Projeção linear lon/lat com escala única (sem distorcer a forma).
-  const largura = 720, altura = 420, margem = 16;
+  // Projeção linear lon/lat; altura compacta (mockup d3-1 / demo).
+  const largura = 720, altura = 240, margem = 12;
   const dLon = (maxLon - minLon) || 1, dLat = (maxLat - minLat) || 1;
   const escala = Math.min((largura - 2 * margem) / dLon, (altura - 2 * margem) / dLat);
   const sobraX = (largura - dLon * escala) / 2, sobraY = (altura - dLat * escala) / 2;
@@ -662,11 +662,11 @@ function desenharMapa(dados) {
         }).join(" ") + " Z ";
       }
       path.setAttribute("d", d.trim());
-      path.setAttribute("fill", "#2dd4e8");
-      path.setAttribute("fill-opacity", "0.30");
+      path.setAttribute("fill", "#f5a524");
+      path.setAttribute("fill-opacity", "0.35");
       path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("stroke", "#2dd4e8");
-      path.setAttribute("stroke-width", "0.8");
+      path.setAttribute("stroke", "#f5a524");
+      path.setAttribute("stroke-width", "0.7");
       const titulo = document.createElementNS(ns, "title");
       titulo.textContent = texto((f.properties || {}).cod_imovel);
       path.appendChild(titulo);
@@ -698,7 +698,7 @@ async function pedirMapa(filtro, seq) {
       if (!pedidoRecente(seq)) return;
       // Degradação honesta: sem geometria, a tabela continua a mandar.
       estado.textContent = (detalhe || "geometria indisponível neste ambiente") +
-        " A tabela acima continua completa e utilizável.";
+        " A tabela abaixo continua completa e utilizável.";
       return;
     }
     const dados = await r.json();
@@ -706,7 +706,7 @@ async function pedirMapa(filtro, seq) {
     desenharMapa(dados);
   } catch (e) {
     if (!pedidoRecente(seq)) return;
-    estado.textContent = "Não consegui pedir o mapa neste ambiente. A tabela acima continua completa e utilizável.";
+    estado.textContent = "Não consegui pedir o mapa neste ambiente. A tabela abaixo continua completa e utilizável.";
   }
 }
 
