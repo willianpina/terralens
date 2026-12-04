@@ -128,6 +128,14 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "não consegui traduzir" in r.text
 
 
+def test_telas_d3_tem_breakpoints_de_celular(cliente: TestClient) -> None:
+    """Desafio 3 no telemóvel: as três páginas partilham o layout ≤720px."""
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        texto = cliente.get(url).text
+        assert "max-width:720px" in texto, url
+        assert "position:fixed" in texto and "bottom:0" in texto, url
+
+
 def test_navegacao_painel_consulta_nas_duas_paginas(cliente: TestClient) -> None:
     painel = cliente.get("/terralens/")
     consulta = cliente.get("/terralens/consulta.html")

@@ -18,7 +18,7 @@ repositório) não se edita.
 | `d3-3` Painel municipal | Observatório: WFS/Temas, condição dos perímetros, sobreposições, série 2026, MapBiomas, mapa amostra | `GET /v1/municipios/{ibge}/resumo`, `POST /v1/mapa` (amostra ≤ teto) | **Entregue + densificado (04/12/2026).** Layout Palantir; mapa amostra A (cor única, truncagem/503 honestos); sem cartões IBAMA/DETER/PRODES municipais |
 | `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
 | Administração (operacional, fora das `d3-*`) | Fornecedor que traduz a pergunta: Maritaca AI (`sabia-4`; também `sabiazinho-4` e `S5`) ou Ollama local, modelo e o lançamento da chave da Maritaca | `GET/PUT /v1/admin/tradutor`, `PUT/DELETE /v1/admin/tradutor/chave` | **Entregue (03/12/2026) — só local.** Página em `/terralens/admin.html`. Sem autenticação: **proibida na internet**. No deploy público estas rotas não se expõem; a chave entra por secret do host. Gov.br = pós-inscrição. Ver `docs/decisao-publicacao-terralens.md` e adenda 4 em `docs/terralens-s06.md` |
-| Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
+| Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Entregue (04/12/2026).** Em ≤720px: rail vira barra inferior, KPIs/grelhas empilham, tabelas com scroll, tipografia legível (sem as `c-m*` do Prumo) |
 
 ## Deltas a reconciliar (por tela)
 
@@ -79,8 +79,8 @@ público; (2) chave da Maritaca por secret do host; (3) URL e data na
 ficha.
 
 Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
-`d3-1` — **entregue** (ver abaixo); (4) responsivo; (5) triagem
-`d3-2` com a S07 — **entregue** (ver "Entrega — S07: triagem `d3-2`").
+`d3-1` — **entregue**; (4) responsivo das `d3-*` — **entregue**
+(04/12/2026); (5) triagem `d3-2` — **entregue**.
 
 ## Entrega — fase 3: consulta `d3-1`
 
