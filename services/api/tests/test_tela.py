@@ -126,18 +126,22 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     # Degradação desenhada: sem geometria, a tabela continua a mandar.
     assert "geometria indisponível neste ambiente" in r.text
     assert "não consegui traduzir" in r.text
-    # Composição d3-1: dual-mapa (município ciano + zoom âmbar) acima da tabela.
+    # Composição d3-1: painel alto dual-mapa (contexto + zoom âmbar) acima da tabela.
     assert "Distribuição do resultado" in r.text
     assert 'id="distribuicao"' in r.text
     assert 'href="#distribuicao"' in r.text
     assert 'id="mapa-mun"' in r.text
     assert "Município inteiro" in r.text
     assert "mapa-duo" in r.text
-    assert 'viewBox="0 0 720 240"' in r.text
-    assert "altura = 240" in r.text
+    assert "mapa-legenda" in r.text
+    assert "Resultado da consulta" in r.text
+    assert "Demais perímetros" in r.text
+    assert 'viewBox="0 0 380 465"' in r.text
+    assert "MAPA_ALTURA = 465" in r.text
     assert 'fill: "#f5a524"' in r.text
-    assert 'fill: "#2dd4e8"' in r.text
+    assert 'stroke: "#354d60"' in r.text
     assert "limite: 1000" in r.text
+    assert "desenharDualMapa" in r.text
     assert r.text.index('id="mapa-mun"') < r.text.index('id="mapa"')
     assert r.text.index('id="mapa"') < r.text.index('id="resultados"')
 
