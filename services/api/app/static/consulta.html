@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terralens · Consulta inteligente</title>
+<link rel="icon" href="/terralens/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(assets/inter-600.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(assets/inter-700.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/ibm-plex-mono-400.ttf) format('truetype')}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(assets/ibm-plex-mono-500.ttf) format('truetype')}
+  :root{
+    --bg:#06090d; --p:rgba(13,19,27,.78); --p2:rgba(18,26,36,.85);
+    --ln:rgba(130,170,200,.14); --ln2:rgba(130,170,200,.24);
+    --tx:#d9e3ec; --mu:#7f91a3; --mu2:#566676;
+    --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
+    radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
+  :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:9}
+  .skip:focus{left:60px;padding:6px 12px;border-radius:6px;background:#0b141c;color:#e6fbff}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.6;color:var(--mu);
+    background:#080e15;border:1px solid var(--ln);border-radius:5px;padding:11px;
+    white-space:pre-wrap;word-break:break-word}
+  /* Rail fixed: tip overflow deixa de ficar atrás dos cartões com alpha. */
+  .rail{position:fixed;left:0;top:0;width:48px;height:100vh;z-index:1000;overflow:visible;
+    border-right:1px solid var(--ln);background:#080c11;
+    display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px}
+  /* Só o ícone do rail (filho direto) — nunca o span.tip. */
+  .rail > a,.rail > span{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;
+    justify-content:center;color:var(--mu2);text-decoration:none;position:relative;overflow:visible}
+  .rail a:hover{color:var(--tx)}
+  .rail a[aria-current="page"]{background:rgba(45,212,232,.1);color:var(--cy);
+    box-shadow:inset 0 0 0 1px rgba(45,212,232,.3)}
+  .rail > span{cursor:not-allowed}
+  .rail > span svg{opacity:.45}
+  .rail .fim{margin-top:auto;margin-bottom:10px}
+  .tip{position:absolute;left:40px;top:50%;width:220px;height:auto;margin-top:-28px;z-index:2;
+    pointer-events:none;visibility:hidden;display:block;box-sizing:border-box;
+    background:#121a24;border:1px solid rgba(160,190,210,.55);border-radius:6px;
+    padding:8px 10px;color:#e8f0f6;font-family:Inter,sans-serif;font-size:12px;
+    line-height:1.45;text-align:left;white-space:normal;
+    box-shadow:inset 0 0 0 1px #121a24,0 18px 40px rgba(0,0,0,.95)}
+  .tip b{display:block;font-weight:600;color:#f2f7fb}
+  .tip small{display:block;color:#b7c7d6;font-size:11px;margin-top:2px}
+  .rail a:hover .tip,.rail a:focus-visible .tip,.rail>span:hover .tip{visibility:visible}
+  .coluna{flex:1;min-width:0;margin-left:48px}
+  header{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;
+    border-bottom:1px solid var(--ln);background:rgba(8,12,17,.9)}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .logo small{font-weight:500;letter-spacing:.04em;color:var(--mu);font-size:11px;margin-left:4px}
+  .trilha{color:var(--mu);font-size:11.5px}
+  .trilha b{color:var(--tx);font-weight:500}
+  header .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
+    border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+  main{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .titulo-linha{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}
+  h1{font-size:23px;font-weight:600;letter-spacing:-.6px;margin:2px 0 0}
+  .titulo-linha .nota-titulo{color:var(--mu);font-size:11.5px}
+  .titulo-linha .dir{margin-left:auto}
+  .aviso{display:flex;align-items:center;gap:10px;padding:0 15px;min-height:34px;
+    border:1px solid var(--ln2);border-radius:8px;background:rgba(217,227,236,.05)}
+  .aviso svg{flex:none;color:var(--mu)}
+  .aviso b{font-size:12px;font-weight:600;color:var(--tx)}
+  .aviso .dir{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
+    color:var(--mu2);letter-spacing:.02em;white-space:nowrap}
+  .cartao{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .cartao::before{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%)}
+  .cartao.destaque{border-color:rgba(245,165,36,.5)}
+  .ph{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;
+    border-bottom:1px solid var(--ln);font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--mu);font-weight:600}
+  .ph svg{flex:none}
+  .ph em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;
+    font-weight:400;color:var(--mu2);font-size:10.5px}
+  .corpo{padding:12px}
+  label{display:block;color:var(--mu);font-size:11px;margin-bottom:5px}
+  .pergunta-flex{display:flex;gap:11px;align-items:flex-start}
+  .pergunta-flex svg{flex:none;color:var(--cy);margin-top:2px}
+  .cartao.pergunta{border-color:rgba(45,212,232,.28);
+    background:linear-gradient(120deg,rgba(45,212,232,.06),rgba(13,19,27,.9))}
+  textarea{flex:1;background:transparent;color:var(--tx);border:0;padding:0;
+    font-family:Inter,sans-serif;font-size:15px;resize:vertical;line-height:1.45}
+  .linha-acoes{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+  button,.btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;
+    border-radius:6px;font-family:Inter,sans-serif;font-size:11.5px;font-weight:600;
+    border:1px solid rgba(45,212,232,.5);color:#e6fbff;cursor:pointer;text-decoration:none;
+    background:linear-gradient(180deg,rgba(45,212,232,.25),rgba(45,212,232,.12))}
+  button.secundario,.btn.secundario{border-color:var(--ln2);color:var(--tx);
+    background:rgba(255,255,255,.03)}
+  button.small{height:26px;padding:0 10px;font-size:11px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .nota{color:var(--mu2);font-size:10.5px}
+  .mensagem{border-radius:6px;padding:8px 12px;font-size:12px}
+  .mensagem.erro{background:rgba(251,111,132,.1);border:1px solid rgba(251,111,132,.4);color:#f3b7bf}
+  .mensagem.info{background:var(--p);border:1px solid var(--ln);color:var(--mu)}
+  .chips-linha{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px}
+  .chips{display:contents}
+  .chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;
+    font-size:10.5px;font-weight:600;white-space:nowrap;background:rgba(127,145,163,.1);
+    color:var(--mu);box-shadow:inset 0 0 0 1px rgba(127,145,163,.22)}
+  .chip b{font-weight:600}
+  .chip.ambar{background:rgba(245,165,36,.12);color:var(--am);
+    box-shadow:inset 0 0 0 1px rgba(245,165,36,.3)}
+  .chip.azul{background:rgba(45,212,232,.12);color:var(--cy);
+    box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
+  .chips-linha .dir{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
+    color:var(--mu2);letter-spacing:.02em}
+  .vazio{color:var(--mu2);font-size:11px}
+  ul.avisos{margin:10px 0 0;padding-left:18px;color:var(--mu);font-size:11px;line-height:1.6}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:var(--p);border:1px solid var(--ln);border-radius:8px;
+    backdrop-filter:blur(10px);padding:12px 16px;position:relative;overflow:hidden}
+  .kpi .rot{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:600}
+  .kpi .val{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:5px 0 3px;
+    font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--mu);font-weight:500;margin-left:3px}
+  .kpi .nota{color:var(--mu);font-size:10px}
+  .kpi .mini{position:absolute;top:13px;right:13px;opacity:.6}
+  .medidor{color:var(--mu);font-size:11px;margin:0}
+  .medidor b{color:var(--tx);font-weight:600}
+  .grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:12px;align-items:stretch}
+  .grade .col-dir{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .grade-distribuicao{margin-bottom:0}
+  .mapa-cartao .corpo{padding:0}
+  .mapa-shell{background:radial-gradient(circle at 50% 45%,#0d1620,#070b10 75%)}
+  .mapa-cena{position:relative;height:420px;min-height:280px;cursor:crosshair;user-select:none}
+  .mapa-chips{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;margin:0;
+    pointer-events:none}
+  .mapa-chips span{display:inline-flex;align-items:center;height:20px;padding:0 8px;
+    border-radius:999px;border:1px solid var(--ln2);background:rgba(13,22,32,.88);
+    color:var(--mu);font-size:10px;letter-spacing:.02em}
+  .mapa-chips span.am{color:var(--am);border-color:rgba(245,165,36,.45)}
+  .mapa-zoom-ctrls{position:absolute;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;
+    gap:0;pointer-events:auto;border:1px solid var(--ln2);border-radius:7px;overflow:hidden;
+    background:rgba(13,22,32,.95)}
+  .mapa-zoom-ctrls button{width:30px;height:30px;margin:0;padding:0;border:0;border-radius:0;
+    border-bottom:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .mapa-zoom-ctrls button:last-child{border-bottom:0}
+  .mapa-zoom-ctrls button svg{display:block;flex:none}
+  .mapa-zoom-ctrls button:hover{background:rgba(45,212,232,.08);color:var(--cy)}
+  .mapa-zoom-ctrls button:disabled{opacity:.35;cursor:default;color:var(--mu2)}
+  .mapa-norte{position:absolute;left:14px;bottom:52px;z-index:3;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mapa-norte svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+  .mapa-escala{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;
+    color:#7f91a3;font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1}
+  .mapa-escala .barra{display:block;height:5px;border:1px solid #7f91a3;border-top:0;
+    margin-bottom:3px;box-sizing:border-box}
+  .mapa-cena.pan{cursor:grab}
+  .mapa-cena.pan.arrastando{cursor:grabbing}
+  svg.mapa{width:100%;height:100%;display:block;background:transparent;border:0;border-radius:0;max-height:none}
+  svg.mapa path.resultado{cursor:pointer}
+  svg.mapa path.resultado:hover{fill-opacity:.55;stroke-width:1.1}
+  .mapa-sel{position:absolute;z-index:4;border:1px solid var(--cy);background:rgba(45,212,232,.12);
+    pointer-events:none;display:none}
+  .mapa-zoom{position:absolute;right:14px;bottom:14px;width:min(46%,400px);height:62%;
+    z-index:6;display:flex;flex-direction:column;background:rgba(8,14,21,.96);
+    border:1px solid var(--ln2);border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.55);
+    overflow:hidden}
+  .mapa-zoom[hidden]{display:none !important}
+  .mapa-zoom-ph{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;
+    border-bottom:1px solid var(--ln);font-size:11px;color:var(--mu);flex:none}
+  .mapa-zoom-ph .am{color:var(--am)}
+  .mapa-zoom-ph button{margin-left:auto;background:transparent;border:1px solid var(--ln2);
+    color:var(--mu);border-radius:5px;padding:3px 8px;font-size:10px;cursor:pointer}
+  .mapa-zoom-ph button:hover{color:var(--tx);border-color:var(--mu)}
+  .mapa-zoom svg{flex:1;width:100%;min-height:0;background:#070b10}
+  .mapa-zoom-nota{margin:0;padding:6px 10px;font-size:10px;color:var(--mu2);border-top:1px solid var(--ln);
+    flex:none}
+  .mapa-legenda{display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-height:42px;
+    padding:8px 15px;border-top:1px solid var(--ln);font-size:11px;color:var(--mu)}
+  .mapa-legenda i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;
+    vertical-align:middle}
+  .mapa-legenda .leg-am{border:1px solid #f5a524;background:#f5a52433}
+  .mapa-legenda .leg-out{border:1px solid #607b8e;background:transparent}
+  .mapa-legenda .leg-lim{border:1px solid #8fa3b3;background:transparent}
+  .mapa-estado{color:var(--mu2);font-size:10.5px;line-height:1.4;margin:0 0 0 auto;max-width:48%;
+    text-align:right}
+  .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .campos input,.campos select{width:100%;background:var(--p2);color:var(--tx);
+    border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-family:Inter,sans-serif;font-size:12px}
+  .tabela-wrap{overflow:auto;max-height:480px}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:7px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{color:var(--mu2);font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;
+    position:sticky;top:0;background:#0b1119;z-index:1}
+  th:first-child,td:first-child{padding-left:15px}
+  th:last-child,td:last-child{padding-right:15px}
+  td{border-top:1px solid var(--ln);font-size:11px}
+  td.num,th.num{text-align:right}
+  td.car{font-family:'IBM Plex Mono',monospace;font-size:11px}
+  td.data{font-family:'IBM Plex Mono',monospace}
+  td.num{font-family:'IBM Plex Mono',monospace}
+  th button{background:none;border:0;border-radius:0;color:inherit;font:inherit;
+    padding:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
+  th button:hover{color:var(--tx)}
+  .tabela-rodape{display:flex;align-items:center;gap:10px;border-top:1px solid var(--ln);
+    padding:8px 15px;flex-wrap:wrap}
+  .mostrando{color:var(--mu);font-size:10.5px;margin-right:auto}
+  .barra{margin-bottom:8px}
+  .barra .linha{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .barra .nome{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra .num{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx)}
+  .barra .pct{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);
+    width:36px;text-align:right}
+  .barra .trilho{height:4px;background:#17212c;border-radius:2px}
+  .barra .enche{height:4px;border-radius:2px;background:var(--cy)}
+  .barra.vi .enche{background:var(--vi)} .barra.am .enche{background:var(--am)}
+  .barra.mu .enche{background:var(--mu)} .barra.gr .enche{background:var(--gr)}
+  .subtitulo-barras{font-size:12px;font-weight:500;color:var(--tx);margin:0 0 9px}
+  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
+  footer b{color:var(--mu);font-weight:500}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
+    .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}
+    .mapa-cena{height:320px}
+    .mapa-zoom{width:min(70%,340px);height:55%}
+    .mapa-estado{max-width:100%;text-align:left;margin:6px 0 0}}
+  @media (max-width:720px){
+    body{flex-direction:column;padding-bottom:56px}
+    .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:52px;
+      flex-direction:row;justify-content:space-around;align-items:center;
+      padding:0 6px;border-right:0;border-top:1px solid var(--ln);
+      background:rgba(6,9,13,.97);z-index:60;overflow:visible}
+    .coluna{margin-left:0}
+    .rail .fim{margin:0}
+    .rail .tip{display:none}
+    header{height:auto;min-height:44px;flex-wrap:wrap;padding:8px 12px;gap:8px}
+    .trilha,.logo small{display:none}
+    header .dir{margin-left:0}
+    main{padding:10px 12px 18px;gap:10px}
+    h1{font-size:20px}
+    .aviso .dir{display:none}
+    .pergunta-flex svg{display:none}
+    textarea{font-size:16px} /* evita zoom iOS */
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi .val{font-size:22px}
+    .tabela-wrap{max-height:360px}
+    footer{font-size:9px;padding:8px 12px 14px}
+  }
+  @media (max-width:420px){.kpis{grid-template-columns:1fr}}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<aside class="rail" aria-label="Navegação principal">
+  <a href="/terralens/consulta.html" aria-current="page" aria-label="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tip"><b>Consulta inteligente</b><small>Faça perguntas em português ou filtre por município, condição e datas.</small></span></a>
+  <a href="/terralens/" aria-label="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span class="tip"><b>Painel municipal</b><small>Resumo do município: perímetros, condições, série de 2026 e alertas.</small></span></a>
+  <a href="/terralens/triagem.html" aria-label="Triagem em lote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span class="tip"><b>Triagem em lote</b><small>Fatos públicos imóvel a imóvel: lote, rastreabilidade e exportação. Sem score.</small></span></a>
+  <a href="/terralens/admin.html" aria-label="Administração"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tip"><b>Administração</b><small>Fornecedor que traduz a pergunta (Maritaca ou Ollama) e modelo. A chave vive só no servidor.</small></span></a>
+  <a class="fim" href="/docs" aria-label="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="tip"><b>API (OpenAPI)</b><small>Documentação técnica: endpoints, filtros e esquemas de resposta.</small></span></a>
+</aside>
+<div class="coluna">
+<header>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#2dd4e8" stroke-width="1.5"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#2dd4e8" opacity=".85"/></svg>TERRALENS<small>Inteligência territorial</small></div>
+  <div class="trilha">InovaCAR / Desafio 3 / <b>Consulta inteligente</b></div>
+  <div class="dir">
+    <span class="pill"><span class="dot"></span>Dados públicos reais</span>
+  </div>
+</header>
+<main id="conteudo">
+  <div>
+    <div class="sub">Exploração / Dados abertos do CAR</div>
+    <div class="titulo-linha">
+      <h1>Pergunte ao território</h1>
+      <span class="nota-titulo">Uma resposta, as suas fontes e os seus limites</span>
+      <span class="dir"><a class="btn secundario" href="#distribuicao"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Ver consulta</a></span>
+    </div>
+  </div>
+  <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg><b><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span></b><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
+  <div class="mensagem" id="mensagem" role="alert" hidden></div>
+
+  <section class="cartao pergunta">
+    <div class="corpo">
+      <div class="pergunta-flex">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>
+        <label class="sr-only" for="pergunta">Escreva a sua pergunta sobre imóveis rurais (CAR)</label>
+        <textarea id="pergunta" rows="2" placeholder="Por exemplo: quais imóveis pendentes neste município mudaram de condição neste ano?"></textarea>
+      </div>
+      <div class="linha-acoes">
+        <button type="button" class="secundario" id="btn-editar-filtros"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg>Editar filtros</button>
+        <button type="button" id="btn-perguntar">Consultar dados<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+        <span class="nota">A pergunta não é registada; só o filtro traduzido é mostrado, para confirmar antes de confiar no resultado.</span>
+      </div>
+      <div class="chips-linha">
+        <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
+        <span class="dir" id="filtro-estado"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Resumo do resultado">
+    <div class="kpi"><span class="mini" style="color:var(--am)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Imóveis no resultado</div><div class="val" id="k-imoveis">—</div><div class="nota">Devolvidos pela consulta</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área declarada somada</div><div class="val" id="k-area">—</div><div class="nota" id="k-area-nota">Soma das áreas declaradas</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--gr)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado; botões na tabela</div></div>
+  </section>
+  <p class="medidor" id="medidor" hidden></p>
+
+  <section class="cartao" id="filtros-estruturados" hidden>
+    <div class="ph">Filtros estruturados (sem pergunta)</div>
+    <div class="corpo">
+    <form id="form-estruturado">
+      <div class="campos">
+        <div>
+          <label for="f-municipio">Município (código IBGE)</label>
+          <input id="f-municipio" type="text" inputmode="numeric" autocomplete="off" placeholder="Código de 7 dígitos">
+        </div>
+        <div>
+          <label for="f-grupo">Grupo de condição</label>
+          <select id="f-grupo">
+            <option value="">Qualquer</option>
+            <option value="aguardando_analise">Aguardando análise</option>
+            <option value="em_analise">Em análise</option>
+            <option value="analisado_com_pendencias">Analisado, com pendências</option>
+            <option value="analisado_aguardando_regularizacao">Analisado, aguardando regularização</option>
+            <option value="analisado_em_conformidade">Analisado, em conformidade</option>
+            <option value="em_regularizacao">Em regularização</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-limite">Limite de imóveis</label>
+          <input id="f-limite" type="number" min="1" step="1" placeholder="Padrão da consulta">
+        </div>
+        <div>
+          <label for="f-de">Mudança de condição desde</label>
+          <input id="f-de" type="date">
+        </div>
+        <div>
+          <label for="f-ate">Mudança de condição até</label>
+          <input id="f-ate" type="date">
+        </div>
+        <div>
+          <label for="f-alerta">Alerta MapBiomas desde</label>
+          <input id="f-alerta" type="date">
+        </div>
+        <div>
+          <label for="f-app">APP a recompor</label>
+          <select id="f-app">
+            <option value="">Qualquer</option>
+            <option value="true">Com APP a recompor</option>
+            <option value="false">Sem APP a recompor</option>
+          </select>
+        </div>
+      </div>
+      <div class="linha-acoes">
+        <button type="submit" id="btn-estruturada">Consultar com estes filtros</button>
+        <span class="nota">Este caminho não usa o tradutor: funciona mesmo quando ele está em baixo.</span>
+      </div>
+    </form>
+    </div>
+  </section>
+
+  <div class="grade grade-distribuicao" id="distribuicao">
+    <section class="cartao mapa-cartao">
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Roda para zoom · Shift+arrastar para pan · sem tiles</em></div>
+      <div class="corpo">
+        <div class="mapa-shell">
+          <div class="mapa-cena" id="mapa-cena">
+            <div class="mapa-chips">
+              <span id="mapa-mun-titulo">Município</span>
+              <span id="mapa-mun-chip">Amostra até o teto da API</span>
+              <span>Arraste área = painel</span>
+            </div>
+            <div class="mapa-zoom-ctrls" role="group" aria-label="Zoom do mapa">
+              <button type="button" id="mapa-btn-mais" title="Aproximar (+)" aria-label="Aproximar">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button type="button" id="mapa-btn-menos" title="Afastar (−)" aria-label="Afastar">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button type="button" id="mapa-btn-reset" title="Vista completa do município" aria-label="Vista completa">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 7h4M7 5v4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa do município com o resultado destacado"></svg>
+            <div class="mapa-norte" id="mapa-norte" aria-hidden="true">
+              <svg width="28" height="36" viewBox="-14 -22 28 36">
+                <circle r="13" fill="rgba(8,12,17,.7)" stroke="rgba(130,170,200,.25)"/>
+                <path d="M0-8 4 4 0 1-4 4Z" fill="#d9e3ec"/>
+                <text y="-16" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#7f91a3">N</text>
+              </svg>
+            </div>
+            <div class="mapa-escala" id="mapa-escala" aria-hidden="true">
+              <span class="barra" id="mapa-escala-barra"></span>
+              <span id="mapa-escala-texto">—</span>
+            </div>
+            <div class="mapa-sel" id="mapa-sel" aria-hidden="true"></div>
+            <aside class="mapa-zoom" id="mapa-zoom-painel" hidden>
+              <div class="mapa-zoom-ph">
+                <span class="am" id="mapa-zoom-chip">Zoom</span>
+                <button type="button" id="mapa-zoom-fechar">Fechar</button>
+              </div>
+              <svg id="mapa-zoom" viewBox="0 0 360 260" role="img" aria-label="Zoom da área selecionada"></svg>
+              <p class="mapa-zoom-nota" id="mapa-zoom-nota">Selecione uma área no mapa.</p>
+            </aside>
+          </div>
+          <div class="mapa-legenda">
+            <span><i class="leg-am"></i>Resultado da consulta</span>
+            <span><i class="leg-out"></i>Demais perímetros</span>
+            <span><i class="leg-lim"></i>Contorno da amostra municipal</span>
+            <p class="mapa-estado" id="mapa-estado">Roda do rato ou +/− para zoom; Shift+arrastar para pan; clique ou arraste área para o painel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="col-dir">
+      <section class="cartao">
+        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Perfil dos imóveis</div>
+        <div class="corpo">
+          <div id="perfil-distribuicao"><span class="vazio">Sem resultado ainda.</span></div>
+          <div id="contexto-bloco" hidden>
+            <div class="subtitulo-barras" id="contexto-titulo" style="margin-top:12px">Contexto</div>
+            <div id="contexto-barras"></div>
+          </div>
+        </div>
+      </section>
+      <section class="cartao">
+        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Como a resposta foi obtida</div>
+        <div class="corpo">
+          <div class="mono" id="consulta-explicada">Ainda não há consulta.</div>
+          <ul class="avisos" id="avisos"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="cartao" id="resultados-cartao">
+    <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
+    <div class="tabela-wrap">
+      <table id="resultados">
+        <thead id="resultados-head"></thead>
+        <tbody id="resultados-body"></tbody>
+      </table>
+    </div>
+    <p class="vazio" id="resultados-vazio" style="padding:10px 15px;margin:0">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
+    <div class="tabela-rodape">
+      <span class="mostrando" id="mostrando"></span>
+      <button type="button" class="secundario small" id="btn-csv" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV</button>
+      <button type="button" class="secundario small" id="btn-json" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON</button>
+    </div>
+  </section>
+</main>
+<footer id="fontes">Fontes: —</footer>
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat("pt-BR");
+const fmtArea = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const $ = (id) => document.getElementById(id);
+
+let ultimoFiltro = null;
+let linhasAtuais = [];
+let ordenacao = {campo: null, crescente: true};
+
+// Token de sequência: só o pedido mais recente pode pintar o ecrã.
+// Sem isto, uma resposta lenta (pergunta ao Ollama, mapa) podia
+// sobrepor o resultado de uma consulta mais recente.
+let sequencia = 0;
+const novoPedido = () => ++sequencia;
+const pedidoRecente = (seq) => seq === sequencia;
+
+const ROTULOS_FILTRO = {
+  cod_municipio_ibge: "Município (IBGE)",
+  condicao_grupo: "Grupo de condição",
+  condicao_alterada_de: "Mudança de condição desde",
+  condicao_alterada_ate: "Mudança de condição até",
+  tem_alerta_mapbiomas_desde: "Alerta MapBiomas desde",
+  tem_app_a_recompor: "APP a recompor",
+  modulos_fiscais_min: "Módulos fiscais (mín.)",
+  modulos_fiscais_max: "Módulos fiscais (máx.)",
+  area_ha_min: "Área (mín., ha)",
+  area_ha_max: "Área (máx., ha)",
+  limite: "Limite"
+};
+const ROTULOS_COLUNA = {
+  cod_imovel: "Registro CAR",
+  condicao_temas: "Condição no Temas",
+  data_alteracao_condicao: "Última mudança",
+  area_ha: "Área (ha)",
+  modulos_fiscais: "Módulos fiscais",
+  condicao_wfs: "Condição no WFS",
+  status_imovel: "Estado",
+  uf: "UF",
+  cod_municipio_ibge: "Município"
+};
+const ORDEM_COLUNAS = ["cod_imovel", "condicao_temas", "data_alteracao_condicao",
+  "area_ha", "modulos_fiscais", "condicao_wfs", "status_imovel", "uf", "cod_municipio_ibge"];
+
+function texto(valor) {
+  if (valor === null || valor === undefined || valor === "") return "não informado";
+  if (Array.isArray(valor)) return valor.join(", ");
+  if (typeof valor === "boolean") return valor ? "sim" : "não";
+  return String(valor);
+}
+
+function mostrarMensagem(conteudo, erro) {
+  const caixa = $("mensagem");
+  caixa.textContent = conteudo;
+  caixa.className = "mensagem " + (erro ? "erro" : "info");
+  caixa.hidden = false;
+}
+
+function limparMensagem() {
+  $("mensagem").hidden = true;
+  $("mensagem").textContent = "";
+}
+
+async function detalheDe(resposta) {
+  try {
+    const corpo = await resposta.json();
+    if (typeof corpo.detail === "string") return corpo.detail;
+    if (Array.isArray(corpo.detail)) {
+      return corpo.detail.map((item) => item.msg || texto(item)).join("; ");
+    }
+    return "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function classeChip(campo) {
+  if (campo.startsWith("condicao")) return "ambar";
+  if (campo.includes("_de") || campo.includes("_ate") || campo.includes("desde")) return "azul";
+  return "";
+}
+
+const CAMPOS_INTERNOS = new Set(["campos", "limite", "cursor"]);
+const GRUPO_ROTULOS = {
+  aguardando_analise: "aguardando análise",
+  em_analise: "em análise",
+  analisado_com_pendencias: "analisado, com pendências",
+  analisado_aguardando_regularizacao: "analisado, aguardando regularização",
+  analisado_em_conformidade: "analisado, em conformidade",
+  em_regularizacao: "em regularização",
+  cancelado: "cancelado"
+};
+
+function desenharChips(filtro) {
+  const caixa = $("chips-filtro");
+  caixa.innerHTML = "";
+  const itens = Object.entries(filtro || {}).filter(([campo, v]) =>
+    !CAMPOS_INTERNOS.has(campo) && v !== null && v !== undefined &&
+    !(Array.isArray(v) && v.length === 0));
+  if (!itens.length) {
+    const vazio = document.createElement("span");
+    vazio.className = "vazio";
+    vazio.textContent = "Sem recortes: todos os imóveis do âmbito da consulta.";
+    caixa.appendChild(vazio);
+    return;
+  }
+  for (const [campo, valor] of itens) {
+    const chip = document.createElement("span");
+    chip.className = "chip " + classeChip(campo);
+    const rotulo = document.createElement("b");
+    rotulo.textContent = (ROTULOS_FILTRO[campo] || campo) + ": ";
+    chip.appendChild(rotulo);
+    const legivel = campo === "condicao_grupo" ? (GRUPO_ROTULOS[valor] || valor) : valor;
+    chip.appendChild(document.createTextNode(texto(legivel)));
+    caixa.appendChild(chip);
+  }
+}
+
+function barrasHTML(itens, maximo, classeFn) {
+  return itens.map(([nome, n, pct]) => `
+    <div class="barra ${classeFn ? classeFn(nome) : ""}">
+      <div class="linha"><span class="nome" title="${nome}">${nome}</span><span class="num">${fmt.format(n)}</span>${pct !== undefined ? `<span class="pct">${pct}</span>` : ""}</div>
+      <div class="trilho"><div class="enche" style="width:${maximo ? (100*n/maximo).toFixed(1) : 0}%"></div></div>
+    </div>`).join("");
+}
+
+function desenharPerfil(d) {
+  const perfil = d.perfil_modulos_fiscais || {};
+  const total = d.n_resultados || 0;
+  const pct = (n) => total ? (100*n/total).toFixed(1).replace(".", ",") + "%" : "";
+  const itens = [
+    ["Até 4 módulos", perfil.ate_4 || 0, pct(perfil.ate_4 || 0)],
+    ["Acima de 4 até 15", perfil.de_4_a_15 || 0, pct(perfil.de_4_a_15 || 0)],
+    ["Acima de 15", perfil.acima_de_15 || 0, pct(perfil.acima_de_15 || 0)],
+    ["Não informado", perfil.nao_informado || 0, pct(perfil.nao_informado || 0)]
+  ];
+  $("perfil-distribuicao").innerHTML = "<div class='subtitulo-barras'>Distribuição por módulos fiscais</div>" +
+    barrasHTML(itens, Math.max(...itens.map(x => x[1]), 1),
+      (nome) => nome.startsWith("Acima de 4") ? "vi" : nome.startsWith("Acima de 15") ? "am" : nome === "Não informado" ? "mu" : "");
+  $("k-perfil").textContent = fmt.format(perfil.ate_4 || 0);
+}
+
+async function desenharContexto(d, seq) {
+  const municipios = (d.filtro_normalizado || {}).cod_municipio_ibge || [];
+  if (!municipios.length) { $("contexto-bloco").hidden = true; return; }
+  try {
+    const r = await fetch("/v1/municipios/" + municipios[0] + "/resumo");
+    if (!r.ok || !pedidoRecente(seq)) return;
+    const resumo = await r.json();
+    if (!pedidoRecente(seq)) return;
+    const ctx = resumo.contexto_2026 || {};
+    const itens = [
+      ["Aguardando regularização", ctx.aguardando_regularizacao || 0],
+      ["Com pendências (resultado)", ctx.com_pendencias || 0],
+      ["Em conformidade", ctx.em_conformidade || 0],
+      ["Em regularização", ctx.em_regularizacao || 0]
+    ];
+    const totalCtx = ctx.total || itens.reduce((a, x) => a + x[1], 0);
+    const comPct = itens.map(([nome, n]) => [nome, n,
+      totalCtx ? (100*n/totalCtx).toFixed(1).replace(".", ",") + "%" : ""]);
+    $("contexto-titulo").textContent = "Contexto: analisados com mudança em 2026 · " + fmt.format(totalCtx);
+    $("contexto-barras").innerHTML = barrasHTML(comPct,
+      Math.max(...itens.map(x => x[1]), 1),
+      (nome) => nome.startsWith("Com pendências") ? "am" : "mu");
+    $("contexto-bloco").hidden = false;
+  } catch (e) {
+    $("contexto-bloco").hidden = true;
+  }
+}
+
+function valorCelula(campo, valor) {
+  if (valor === null || valor === undefined || valor === "") return "não informado";
+  if (campo === "data_alteracao_condicao") {
+    const iso = String(valor).slice(0, 10);
+    const partes = iso.split("-");
+    return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : iso;
+  }
+  if (campo === "area_ha" || campo === "modulos_fiscais") return fmtArea.format(valor);
+  return texto(valor);
+}
+
+function desenharTabela(linhas) {
+  const head = $("resultados-head");
+  const body = $("resultados-body");
+  head.innerHTML = "";
+  body.innerHTML = "";
+  $("resultados-vazio").hidden = linhas.length > 0;
+  if (!linhas.length) { $("mostrando").textContent = ""; return; }
+  const presentes = Object.keys(linhas[0]);
+  // Só as colunas do modelo aprovado (d3-1); o recorte completo,
+  // com todos os campos, vai no CSV/JSON.
+  const colunas = ORDEM_COLUNAS.filter(c => presentes.includes(c));
+  const trHead = document.createElement("tr");
+  for (const campo of colunas) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (campo === "area_ha" || campo === "modulos_fiscais") th.className = "num";
+    if (ordenacao.campo === campo) {
+      th.setAttribute("aria-sort", ordenacao.crescente ? "ascending" : "descending");
+    }
+    const botao = document.createElement("button");
+    botao.type = "button";
+    const seta = ordenacao.campo === campo ? (ordenacao.crescente ? " ↑" : " ↓") : "";
+    botao.textContent = (ROTULOS_COLUNA[campo] || campo) + seta;
+    botao.addEventListener("click", () => ordenarPor(campo));
+    th.appendChild(botao);
+    trHead.appendChild(th);
+  }
+  head.appendChild(trHead);
+  for (const linha of linhas) {
+    const tr = document.createElement("tr");
+    for (const campo of colunas) {
+      const td = document.createElement("td");
+      if (campo === "cod_imovel") td.className = "car";
+      if (campo === "data_alteracao_condicao") td.className = "data";
+      if (campo === "area_ha" || campo === "modulos_fiscais") td.className = "num";
+      td.textContent = valorCelula(campo, linha[campo]);
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+}
+
+function ordenarPor(campo) {
+  if (ordenacao.campo === campo) {
+    ordenacao.crescente = !ordenacao.crescente;
+  } else {
+    ordenacao = {campo, crescente: true};
+  }
+  const sinal = ordenacao.crescente ? 1 : -1;
+  const ordenadas = [...linhasAtuais].sort((a, b) => {
+    const va = a[campo], vb = b[campo];
+    if (va === null || va === undefined) return 1;
+    if (vb === null || vb === undefined) return -1;
+    if (typeof va === "number" && typeof vb === "number") return sinal * (va - vb);
+    return sinal * String(va).localeCompare(String(vb), "pt-BR");
+  });
+  desenharTabela(ordenadas);
+  $("resultados-sub").textContent = "Ordenado por " +
+    (ROTULOS_COLUNA[campo] || campo) + " · sem dados do titular";
+  $("mostrando").textContent = "Mostrando " + fmt.format(ordenadas.length) +
+    " de " + fmt.format(ultimoTotal);
+}
+
+function poligonosDe(geometria) {
+  if (!geometria) return [];
+  if (geometria.type === "Polygon") return [geometria.coordinates || []];
+  if (geometria.type === "MultiPolygon") return geometria.coordinates || [];
+  if (geometria.type === "GeometryCollection") {
+    return (geometria.geometries || []).flatMap(poligonosDe);
+  }
+  return [];
+}
+
+function visitarCoordenadas(coords, fn) {
+  if (!Array.isArray(coords)) return;
+  if (typeof coords[0] === "number") { fn(coords[0], coords[1]); return; }
+  for (const parte of coords) visitarCoordenadas(parte, fn);
+}
+
+const MAPA_LARGURA = 720, MAPA_ALTURA = 420, MAPA_MARGEM = 16;
+const ZOOM_LARGURA = 360, ZOOM_ALTURA = 260, ZOOM_MARGEM = 12;
+
+const ESTILO_DEMAIS = {
+  fill: "transparent",
+  fillOpacity: "0",
+  stroke: "#607b8e",
+  strokeWidth: "0.5",
+  classe: "demais"
+};
+const ESTILO_RESULTADO = {
+  fill: "#f5a524",
+  fillOpacity: "0.38",
+  stroke: "#f5a524",
+  strokeWidth: "0.65",
+  classe: "resultado"
+};
+const ESTILO_CONTORNO = {
+  fill: "none",
+  fillOpacity: "0",
+  stroke: "#8fa3b3",
+  strokeWidth: "1.35",
+  classe: "contorno-mun"
+};
+
+let mapaContexto = null;
+let mapaArrasto = null;
+let mapaPan = null;
+let mapaIgnorarClick = false;
+let mapaVista = {x: 0, y: 0, w: MAPA_LARGURA, h: MAPA_ALTURA};
+const MAPA_ZOOM_MIN = 0.12;
+
+function bboxDeFeatures(features) {
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const f of features || []) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      for (const anel of poligono) {
+        visitarCoordenadas(anel, (lon, lat) => {
+          minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+          minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+        });
+      }
+    }
+  }
+  if (!isFinite(minLon)) return null;
+  return {minLon, maxLon, minLat, maxLat};
+}
+
+function pontosDasFeatures(features, passo) {
+  const pts = [];
+  const salto = Math.max(1, passo | 0);
+  for (const f of features || []) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      const anel = poligono[0] || [];
+      for (let i = 0; i < anel.length; i += salto) {
+        const p = anel[i];
+        if (Array.isArray(p) && typeof p[0] === "number") pts.push([p[0], p[1]]);
+      }
+    }
+  }
+  return pts;
+}
+
+function convexHull(points) {
+  // Envelope convexo (Andrew): contorno visual da amostra — não é limite IBGE.
+  if (!points.length) return [];
+  const pts = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const uniq = [];
+  for (const p of pts) {
+    const u = uniq[uniq.length - 1];
+    if (!u || u[0] !== p[0] || u[1] !== p[1]) uniq.push(p);
+  }
+  if (uniq.length <= 2) return uniq;
+  const cruz = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of uniq) {
+    while (lower.length >= 2 && cruz(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+      lower.pop();
+    }
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = uniq.length - 1; i >= 0; i--) {
+    const p = uniq[i];
+    while (upper.length >= 2 && cruz(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+      upper.pop();
+    }
+    upper.push(p);
+  }
+  upper.pop();
+  lower.pop();
+  return lower.concat(upper);
+}
+
+function desenharContorno(svg, hullLonLat, projetar) {
+  if (!hullLonLat || hullLonLat.length < 3) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns, "path");
+  const d = hullLonLat.map((p, i) => {
+    const [x, y] = projetar(p[0], p[1]);
+    return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ") + " Z";
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", ESTILO_CONTORNO.stroke);
+  path.setAttribute("stroke-width", ESTILO_CONTORNO.strokeWidth);
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("class", ESTILO_CONTORNO.classe);
+  path.setAttribute("pointer-events", "none");
+  const titulo = document.createElementNS(ns, "title");
+  titulo.textContent = "Contorno da amostra municipal (envelope dos perímetros; não é limite oficial do IBGE)";
+  path.appendChild(titulo);
+  svg.appendChild(path);
+}
+
+function actualizarEscalaMapa() {
+  if (!mapaContexto) {
+    $("mapa-escala-texto").textContent = "—";
+    $("mapa-escala-barra").style.width = "0";
+    return;
+  }
+  const vb = mapaVista;
+  const [lon0] = mapaContexto.inverso(vb.x, vb.y + vb.h / 2);
+  const [lon1, lat] = mapaContexto.inverso(vb.x + vb.w, vb.y + vb.h / 2);
+  const kmPorGrau = 111.32 * Math.cos((lat * Math.PI) / 180);
+  const kmVista = Math.abs(lon1 - lon0) * kmPorGrau;
+  const alvos = [1, 2, 5, 10, 20, 50, 100, 200];
+  let alvo = alvos[0];
+  for (const k of alvos) {
+    if (k <= kmVista * 0.35) alvo = k;
+  }
+  const frac = kmVista > 0 ? alvo / kmVista : 0;
+  const px = Math.max(28, Math.min(140, frac * $("mapa").clientWidth));
+  $("mapa-escala-barra").style.width = px.toFixed(0) + "px";
+  $("mapa-escala-texto").textContent = alvo + " km";
+}
+
+function projetorDe(bbox, largura, altura, margem) {
+  const dLon = (bbox.maxLon - bbox.minLon) || 1;
+  const dLat = (bbox.maxLat - bbox.minLat) || 1;
+  const escala = Math.min((largura - 2 * margem) / dLon, (altura - 2 * margem) / dLat);
+  const sobraX = (largura - dLon * escala) / 2;
+  const sobraY = (altura - dLat * escala) / 2;
+  return {
+    projetar(lon, lat) {
+      return [
+        sobraX + (lon - bbox.minLon) * escala,
+        altura - sobraY - (lat - bbox.minLat) * escala
+      ];
+    },
+    inverso(x, y) {
+      return [
+        bbox.minLon + (x - sobraX) / escala,
+        bbox.minLat + (altura - sobraY - y) / escala
+      ];
+    }
+  };
+}
+
+function desenharFeatures(svg, features, projetar, estilo) {
+  const ns = "http://www.w3.org/2000/svg";
+  for (const f of features || []) {
+    const cod = (f.properties || {}).cod_imovel || "";
+    for (const poligono of poligonosDe(f.geometry)) {
+      // Um path por polígono; fill-rule evenodd recorta buracos.
+      const path = document.createElementNS(ns, "path");
+      let d = "";
+      for (const anel of poligono) {
+        d += anel.map((ponto, i) => {
+          const [x, y] = projetar(ponto[0], ponto[1]);
+          return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ") + " Z ";
+      }
+      path.setAttribute("d", d.trim());
+      path.setAttribute("fill", estilo.fill);
+      path.setAttribute("fill-opacity", estilo.fillOpacity);
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("stroke", estilo.stroke);
+      path.setAttribute("stroke-width", estilo.strokeWidth);
+      path.setAttribute("class", estilo.classe || "");
+      if (cod) path.setAttribute("data-cod", cod);
+      const titulo = document.createElementNS(ns, "title");
+      titulo.textContent = texto(cod);
+      path.appendChild(titulo);
+      svg.appendChild(path);
+    }
+  }
+}
+
+function avisosDeMapa(dados) {
+  return (dados.avisos || []).filter(a =>
+    /mapa|geojson|geometr|truncad/i.test(String(a))
+  );
+}
+
+function mensagemMapaCurta(resultado, municipal) {
+  const partes = [];
+  if (resultado && resultado.ok) {
+    const nGeo = resultado.dados.n_geometrias || (resultado.dados.features || []).length;
+    const nTot = resultado.dados.n_resultados || nGeo;
+    partes.push(fmt.format(nGeo) + " de " + fmt.format(nTot) + " no resultado");
+    partes.push(...avisosDeMapa(resultado.dados));
+  } else if (resultado && !resultado.ok) {
+    partes.push(resultado.detalhe);
+  }
+  if (municipal && municipal.ok && municipal.dados.truncado) {
+    partes.push("amostra municipal no teto da API");
+  } else if (municipal && !municipal.ok) {
+    partes.push(municipal.detalhe);
+  }
+  if (!partes.length) {
+    return "Roda ou +/− para zoom · Shift+arrastar para pan · tabela abaixo utilizável.";
+  }
+  return partes.join(" · ") + " · roda/+/− para zoom.";
+}
+
+async function fetchMapa(corpo) {
+  const r = await fetch("/v1/mapa", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(corpo || {})
+  });
+  if (!r.ok) {
+    const detalhe = await detalheDe(r);
+    const err = new Error(detalhe || "geometria indisponível neste ambiente");
+    err.detalhe = detalhe || "geometria indisponível neste ambiente";
+    throw err;
+  }
+  return r.json();
+}
+
+function fecharZoomMapa() {
+  const painel = $("mapa-zoom-painel");
+  if (painel) painel.hidden = true;
+  $("mapa-zoom").innerHTML = "";
+  $("mapa-zoom-nota").textContent = "Selecione uma área no mapa.";
+  $("mapa-zoom-chip").textContent = "Zoom";
+}
+
+function featuresNoBbox(features, bbox) {
+  return (features || []).filter(f => {
+    const fb = bboxDeFeatures([f]);
+    if (!fb) return false;
+    return fb.maxLon >= bbox.minLon && fb.minLon <= bbox.maxLon &&
+      fb.maxLat >= bbox.minLat && fb.minLat <= bbox.maxLat;
+  });
+}
+
+function abrirZoomMapa(bbox, rotulo) {
+  if (!mapaContexto || !bbox) return;
+  const padLon = Math.max((bbox.maxLon - bbox.minLon) * 0.08, 0.0008);
+  const padLat = Math.max((bbox.maxLat - bbox.minLat) * 0.08, 0.0008);
+  const view = {
+    minLon: bbox.minLon - padLon,
+    maxLon: bbox.maxLon + padLon,
+    minLat: bbox.minLat - padLat,
+    maxLat: bbox.maxLat + padLat
+  };
+  const noRecorte = featuresNoBbox(
+    mapaContexto.munFeats.concat(mapaContexto.resultFeats),
+    view
+  );
+  const resultCodes = mapaContexto.resultCodes;
+  const demais = noRecorte.filter(f => !resultCodes.has((f.properties || {}).cod_imovel));
+  const resultado = noRecorte.filter(f => resultCodes.has((f.properties || {}).cod_imovel));
+  const svg = $("mapa-zoom");
+  svg.innerHTML = "";
+  const {projetar} = projetorDe(view, ZOOM_LARGURA, ZOOM_ALTURA, ZOOM_MARGEM);
+  desenharFeatures(svg, demais, projetar, ESTILO_DEMAIS);
+  desenharFeatures(svg, resultado, projetar, ESTILO_RESULTADO);
+  const hullZoom = convexHull(pontosDasFeatures(noRecorte, 4));
+  desenharContorno(svg, hullZoom, projetar);
+  const nRes = resultado.length;
+  $("mapa-zoom-chip").textContent = rotulo || ("Zoom · " + fmt.format(nRes) + " no recorte");
+  $("mapa-zoom-nota").textContent = nRes
+    ? (fmt.format(nRes) + " imóvel(is) do resultado neste recorte · Fechar para voltar ao município.")
+    : "Nenhum imóvel do resultado neste recorte · arraste outra área.";
+  $("mapa-zoom-painel").hidden = false;
+}
+
+function aplicarVistaMapa(x, y, w, h) {
+  const aspect = MAPA_LARGURA / MAPA_ALTURA;
+  const minW = MAPA_LARGURA * MAPA_ZOOM_MIN;
+  const minH = MAPA_ALTURA * MAPA_ZOOM_MIN;
+  w = Math.min(MAPA_LARGURA, Math.max(minW, w));
+  h = Math.min(MAPA_ALTURA, Math.max(minH, h));
+  if (w / h > aspect) h = w / aspect;
+  else w = h * aspect;
+  w = Math.min(MAPA_LARGURA, Math.max(minW, w));
+  h = Math.min(MAPA_ALTURA, Math.max(minH, h));
+  x = Math.min(Math.max(0, x), MAPA_LARGURA - w);
+  y = Math.min(Math.max(0, y), MAPA_ALTURA - h);
+  mapaVista = {x, y, w, h};
+  $("mapa").setAttribute("viewBox",
+    x.toFixed(2) + " " + y.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2));
+  const pertoMax = w >= MAPA_LARGURA * 0.995;
+  const pertoMin = w <= minW * 1.02;
+  $("mapa-btn-menos").disabled = pertoMax;
+  $("mapa-btn-mais").disabled = pertoMin;
+  $("mapa-btn-reset").disabled = pertoMax;
+  $("mapa-cena").classList.toggle("pan", !pertoMax);
+  actualizarEscalaMapa();
+}
+
+function resetVistaMapa() {
+  aplicarVistaMapa(0, 0, MAPA_LARGURA, MAPA_ALTURA);
+}
+
+function zoomMapaEm(fator, cx, cy) {
+  const vb = mapaVista;
+  const centroX = cx === undefined ? vb.x + vb.w / 2 : cx;
+  const centroY = cy === undefined ? vb.y + vb.h / 2 : cy;
+  const nw = vb.w * fator;
+  const nh = vb.h * fator;
+  const rx = vb.w ? (centroX - vb.x) / vb.w : 0.5;
+  const ry = vb.h ? (centroY - vb.y) / vb.h : 0.5;
+  aplicarVistaMapa(centroX - rx * nw, centroY - ry * nh, nw, nh);
+}
+
+function desenharMapaContexto(munDados, resultDados) {
+  const svg = $("mapa");
+  svg.innerHTML = "";
+  fecharZoomMapa();
+  const munFeats = (munDados && munDados.features) || [];
+  const resultFeats = (resultDados && resultDados.features) || [];
+  const resultCodes = new Set(
+    resultFeats.map(f => (f.properties || {}).cod_imovel).filter(Boolean)
+  );
+  const bbox = bboxDeFeatures(munFeats.length ? munFeats.concat(resultFeats) : resultFeats);
+  if (!bbox) {
+    mapaContexto = null;
+    resetVistaMapa();
+    return;
+  }
+  const proj = projetorDe(bbox, MAPA_LARGURA, MAPA_ALTURA, MAPA_MARGEM);
+  const demais = munFeats.filter(f => !resultCodes.has((f.properties || {}).cod_imovel));
+  desenharFeatures(svg, demais, proj.projetar, ESTILO_DEMAIS);
+  desenharFeatures(svg, resultFeats, proj.projetar, ESTILO_RESULTADO);
+  // Contorno = envelope convexo da amostra municipal (visual do mockup;
+  // não inventa geometria IBGE — só fecha os perímetros já desenhados).
+  const baseContorno = munFeats.length ? munFeats : resultFeats;
+  const hull = convexHull(pontosDasFeatures(baseContorno, 8));
+  desenharContorno(svg, hull, proj.projetar);
+  mapaContexto = {
+    munFeats, resultFeats, resultCodes, bbox,
+    projetar: proj.projetar, inverso: proj.inverso
+  };
+  resetVistaMapa();
+}
+
+function pontoSvgDoEvento(ev) {
+  const svg = $("mapa");
+  const pt = svg.createSVGPoint();
+  pt.x = ev.clientX;
+  pt.y = ev.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  const p = pt.matrixTransform(ctm.inverse());
+  return {x: p.x, y: p.y};
+}
+
+function pontoCenaDoEvento(ev) {
+  // Overlay da borracha em px do contentor — evita desalinhamento por
+  // letterboxing do viewBox (preserveAspectRatio) no SVG.
+  const cenaRect = $("mapa-cena").getBoundingClientRect();
+  return {
+    x: ev.clientX - cenaRect.left,
+    y: ev.clientY - cenaRect.top
+  };
+}
+
+function actualizarBorracha(x0, y0, x1, y1) {
+  const sel = $("mapa-sel");
+  const left = Math.min(x0, x1);
+  const top = Math.min(y0, y1);
+  sel.style.display = "block";
+  sel.style.left = left + "px";
+  sel.style.top = top + "px";
+  sel.style.width = Math.abs(x1 - x0) + "px";
+  sel.style.height = Math.abs(y1 - y0) + "px";
+}
+
+function ligarInteracaoMapa() {
+  const cena = $("mapa-cena");
+  const sel = $("mapa-sel");
+  const svg = $("mapa");
+  $("mapa-zoom-fechar").onclick = () => fecharZoomMapa();
+  $("mapa-btn-mais").onclick = () => {
+    if (!mapaContexto) return;
+    zoomMapaEm(0.78);
+  };
+  $("mapa-btn-menos").onclick = () => {
+    if (!mapaContexto) return;
+    zoomMapaEm(1.28);
+  };
+  $("mapa-btn-reset").onclick = () => resetVistaMapa();
+
+  cena.addEventListener("wheel", (ev) => {
+    if (!mapaContexto || ev.target.closest(".mapa-zoom")) return;
+    ev.preventDefault();
+    const p = pontoSvgDoEvento(ev);
+    if (!p) return;
+    zoomMapaEm(ev.deltaY < 0 ? 0.82 : 1.22, p.x, p.y);
+  }, {passive: false});
+  cena.addEventListener("auxclick", (ev) => {
+    if (ev.button === 1) ev.preventDefault();
+  });
+  cena.addEventListener("contextmenu", (ev) => {
+    if (mapaPan || ev.shiftKey) ev.preventDefault();
+  });
+
+  svg.addEventListener("click", (ev) => {
+    if (mapaIgnorarClick) return;
+    const path = ev.target.closest("path[data-cod]");
+    if (!path || !mapaContexto) return;
+    const cod = path.getAttribute("data-cod");
+    const feat = mapaContexto.resultFeats.find(f => (f.properties || {}).cod_imovel === cod)
+      || mapaContexto.munFeats.find(f => (f.properties || {}).cod_imovel === cod);
+    if (!feat) return;
+    const bb = bboxDeFeatures([feat]);
+    if (!bb) return;
+    abrirZoomMapa(bb, "Zoom · " + texto(cod));
+  });
+
+  cena.addEventListener("mousedown", (ev) => {
+    if (!mapaContexto) return;
+    if (ev.target.closest(".mapa-zoom") || ev.target.closest(".mapa-zoom-ctrls")) return;
+    const panCom =
+      ev.button === 1 ||
+      (ev.button === 0 && (ev.shiftKey || ev.altKey));
+    if (panCom) {
+      mapaPan = {
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        x: mapaVista.x,
+        y: mapaVista.y,
+        w: mapaVista.w,
+        h: mapaVista.h
+      };
+      mapaArrasto = null;
+      cena.classList.add("arrastando");
+      ev.preventDefault();
+      return;
+    }
+    if (ev.button !== 0) return;
+    const svgPt = pontoSvgDoEvento(ev);
+    const cenaPt = pontoCenaDoEvento(ev);
+    if (!svgPt) return;
+    mapaArrasto = {
+      sx0: svgPt.x, sy0: svgPt.y, sx1: svgPt.x, sy1: svgPt.y,
+      cx0: cenaPt.x, cy0: cenaPt.y, cx1: cenaPt.x, cy1: cenaPt.y,
+      arrastou: false
+    };
+    actualizarBorracha(cenaPt.x, cenaPt.y, cenaPt.x, cenaPt.y);
+    ev.preventDefault();
+  });
+
+  window.addEventListener("mousemove", (ev) => {
+    if (mapaPan) {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      // CTM já inclui letterboxing; pan em unidades SVG a partir do delta em ecrã.
+      const p0 = svg.createSVGPoint();
+      p0.x = mapaPan.clientX; p0.y = mapaPan.clientY;
+      const p1 = svg.createSVGPoint();
+      p1.x = ev.clientX; p1.y = ev.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const a = p0.matrixTransform(ctm.inverse());
+      const b = p1.matrixTransform(ctm.inverse());
+      aplicarVistaMapa(
+        mapaPan.x - (b.x - a.x),
+        mapaPan.y - (b.y - a.y),
+        mapaPan.w,
+        mapaPan.h
+      );
+      return;
+    }
+    if (!mapaArrasto) return;
+    const svgPt = pontoSvgDoEvento(ev);
+    const cenaPt = pontoCenaDoEvento(ev);
+    if (!svgPt) return;
+    mapaArrasto.sx1 = svgPt.x;
+    mapaArrasto.sy1 = svgPt.y;
+    mapaArrasto.cx1 = cenaPt.x;
+    mapaArrasto.cy1 = cenaPt.y;
+    if (Math.hypot(cenaPt.x - mapaArrasto.cx0, cenaPt.y - mapaArrasto.cy0) > 4) {
+      mapaArrasto.arrastou = true;
+    }
+    actualizarBorracha(mapaArrasto.cx0, mapaArrasto.cy0, mapaArrasto.cx1, mapaArrasto.cy1);
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (mapaPan) {
+      mapaPan = null;
+      cena.classList.remove("arrastando");
+      mapaIgnorarClick = true;
+      setTimeout(() => { mapaIgnorarClick = false; }, 0);
+      return;
+    }
+    if (!mapaArrasto || !mapaContexto) {
+      mapaArrasto = null;
+      sel.style.display = "none";
+      return;
+    }
+    const {sx0, sy0, sx1, sy1, cx0, cy0, cx1, cy1, arrastou} = mapaArrasto;
+    mapaArrasto = null;
+    sel.style.display = "none";
+    if (!arrastou || Math.hypot(cx1 - cx0, cy1 - cy0) < 12) return;
+    mapaIgnorarClick = true;
+    setTimeout(() => { mapaIgnorarClick = false; }, 0);
+    const [lon0, lat0] = mapaContexto.inverso(Math.min(sx0, sx1), Math.max(sy0, sy1));
+    const [lon1, lat1] = mapaContexto.inverso(Math.max(sx0, sx1), Math.min(sy0, sy1));
+    abrirZoomMapa({
+      minLon: Math.min(lon0, lon1),
+      maxLon: Math.max(lon0, lon1),
+      minLat: Math.min(lat0, lat1),
+      maxLat: Math.max(lat0, lat1)
+    }, "Zoom da área");
+  });
+}
+
+async function pedirMapa(filtro, seq) {
+  const estado = $("mapa-estado");
+  const tituloMun = $("mapa-mun-titulo");
+  const chipMun = $("mapa-mun-chip");
+  $("mapa").innerHTML = "";
+  fecharZoomMapa();
+  mapaContexto = null;
+  estado.textContent = "A carregar a geometria dos imóveis…";
+  const municipios = (filtro || {}).cod_municipio_ibge || [];
+  const munUnico = municipios.length === 1 ? municipios[0] : null;
+  if (munUnico) {
+    tituloMun.textContent = "Município";
+    chipMun.textContent = "Amostra até o teto da API";
+  } else if (municipios.length > 1) {
+    tituloMun.textContent = "Contexto";
+    chipMun.textContent = "Vários municípios no filtro";
+  } else {
+    tituloMun.textContent = "Resultado";
+    chipMun.textContent = "Sem município no filtro";
+  }
+
+  const pRes = fetchMapa(filtro || {}).then(
+    dados => ({ok: true, dados}),
+    err => ({ok: false, detalhe: err.detalhe || err.message})
+  );
+  const pMun = munUnico
+    ? fetchMapa({cod_municipio_ibge: [munUnico], limite: 1000}).then(
+        dados => ({ok: true, dados}),
+        err => ({ok: false, detalhe: err.detalhe || err.message})
+      )
+    : Promise.resolve(null);
+
+  try {
+    const [resultado, municipal] = await Promise.all([pRes, pMun]);
+    if (!pedidoRecente(seq)) return;
+    if (resultado.ok || (municipal && municipal.ok)) {
+      desenharMapaContexto(
+        municipal && municipal.ok ? municipal.dados : null,
+        resultado.ok ? resultado.dados : {features: []}
+      );
+      if (municipal && municipal.ok) {
+        const nDev = municipal.dados.n_devolvidos || (municipal.dados.features || []).length;
+        const nMun = municipal.dados.n_resultados || nDev;
+        chipMun.textContent = "Amostra " + fmt.format(nDev) + " de " + fmt.format(nMun);
+      }
+    }
+    estado.textContent = mensagemMapaCurta(resultado, municipal);
+  } catch (e) {
+    if (!pedidoRecente(seq)) return;
+    estado.textContent =
+      "Não consegui pedir o mapa neste ambiente. A tabela abaixo continua completa e utilizável.";
+  }
+}
+
+ligarInteracaoMapa();
+
+let ultimoTotal = 0;
+
+function mostrarResultado(d, seq) {
+  limparMensagem();
+  ultimoFiltro = d.filtro_normalizado || {};
+  ultimoTotal = d.n_resultados || 0;
+  $("btn-csv").disabled = false;
+  $("btn-json").disabled = false;
+  desenharChips(ultimoFiltro);
+  $("filtro-estado").textContent = "Filtro validado · resultado abaixo";
+  $("consulta-explicada").textContent = (d.consulta_explicada || []).join("\n") || "Consulta sem recortes.";
+  $("k-imoveis").textContent = fmt.format(d.n_resultados);
+  $("k-area").innerHTML = "";
+  $("k-area").appendChild(document.createTextNode(fmtArea.format(d.area_declarada_ha)));
+  const sufixo = document.createElement("small");
+  sufixo.textContent = " ha";
+  $("k-area").appendChild(sufixo);
+  if (d.area_declarada_rotulo) $("k-area-nota").textContent = d.area_declarada_rotulo;
+  desenharPerfil(d);
+  linhasAtuais = d.linhas || [];
+  // Como no modelo aprovado: ordenado pela área declarada, maior primeiro.
+  ordenacao = {campo: "area_ha", crescente: false};
+  const ordenadas = [...linhasAtuais].sort((a, b) => (b.area_ha || 0) - (a.area_ha || 0));
+  desenharTabela(ordenadas);
+  $("resultados-titulo").textContent = "Resultado em tabela · " + fmt.format(d.n_resultados) + " imóveis";
+  $("resultados-sub").textContent = "Ordenado pela área declarada · sem dados do titular";
+  $("mostrando").textContent = "Mostrando " + fmt.format(linhasAtuais.length) +
+    " de " + fmt.format(d.n_resultados);
+  const avisos = $("avisos");
+  avisos.innerHTML = "";
+  for (const aviso of (d.avisos || [])) {
+    const li = document.createElement("li");
+    li.textContent = aviso;
+    avisos.appendChild(li);
+  }
+  if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
+  const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
+  $("fontes").innerHTML = "";
+  const rotuloFontes = document.createElement("b");
+  rotuloFontes.textContent = "Fontes: ";
+  $("fontes").appendChild(rotuloFontes);
+  $("fontes").appendChild(document.createTextNode(f || "não informado"));
+  desenharMedidor(d);
+  desenharContexto(d, seq);
+  pedirMapa(ultimoFiltro, seq);
+}
+
+function fmtBytes(n) {
+  if (n < 1000) return fmt.format(n) + " B";
+  if (n < 1000 * 1000) return fmtArea.format(n / 1000) + " KB";
+  if (n < 1000 * 1000 * 1000) return fmtArea.format(n / (1000 * 1000)) + " MB";
+  return fmtArea.format(n / (1000 * 1000 * 1000)) + " GB";
+}
+
+function desenharMedidor(d) {
+  const caixa = $("medidor");
+  const ref = d.referencia_download_nacional;
+  if (!ref || !d.bytes) { caixa.hidden = true; return; }
+  caixa.textContent =
+    "Medidor de economia: esta resposta tem " + fmtBytes(d.bytes) +
+    ". Sem a Terralens, a referência seria baixar a base nacional de " +
+    "temas ambientais do Sicar (" + fmtBytes(ref.bytes) +
+    ", medido em " + ref.medido_em + ").";
+  caixa.hidden = false;
+}
+
+async function perguntar() {
+  const seq = novoPedido();
+  const pergunta = $("pergunta").value.trim();
+  if (!pergunta) {
+    mostrarMensagem("Escreva uma pergunta para consultar.", true);
+    $("pergunta").focus();
+    return;
+  }
+  limparMensagem();
+  try {
+    const r = await fetch("/v1/perguntar", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pergunta})
+    });
+    if (!pedidoRecente(seq)) return;
+    if (r.status === 422) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(seq)) return;
+      // A pergunta fica como está, editável, para tentar de novo.
+      mostrarMensagem(detalhe || "não consegui traduzir a pergunta", true);
+      $("pergunta").focus();
+      return;
+    }
+    if (r.status === 503) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(seq)) return;
+      mostrarMensagem((detalhe || "tradutor indisponível") +
+        " Pode consultar já com os filtros estruturados abaixo, sem pergunta.", true);
+      const secao = $("filtros-estruturados");
+      secao.hidden = false;
+      secao.classList.add("destaque");
+      secao.scrollIntoView({behavior: "smooth", block: "start"});
+      return;
+    }
+    if (r.status === 429) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(seq)) return;
+      mostrarMensagem((detalhe || "limite de perguntas esgotado") +
+        " Use os filtros estruturados, o painel ou a triagem.", true);
+      const secao = $("filtros-estruturados");
+      secao.hidden = false;
+      secao.classList.add("destaque");
+      return;
+    }
+    if (!r.ok) {
+      mostrarMensagem("Não consegui concluir a pergunta (" + r.status + "). Tente de novo ou use os filtros estruturados.", true);
+      return;
+    }
+    const dados = await r.json();
+    if (!pedidoRecente(seq)) return;
+    mostrarResultado(dados, seq);
+  } catch (e) {
+    if (!pedidoRecente(seq)) return;
+    mostrarMensagem("Não consegui contactar a API. Pode tentar de novo ou usar os filtros estruturados.", true);
+  }
+}
+
+function filtroEstruturado() {
+  const filtro = {};
+  const municipio = $("f-municipio").value.trim();
+  if (municipio) filtro.cod_municipio_ibge = [municipio];
+  if ($("f-grupo").value) filtro.condicao_grupo = $("f-grupo").value;
+  if ($("f-de").value) filtro.condicao_alterada_de = $("f-de").value;
+  if ($("f-ate").value) filtro.condicao_alterada_ate = $("f-ate").value;
+  if ($("f-alerta").value) filtro.tem_alerta_mapbiomas_desde = $("f-alerta").value;
+  if ($("f-app").value) filtro.tem_app_a_recompor = $("f-app").value === "true";
+  const limite = parseInt($("f-limite").value, 10);
+  if (!isNaN(limite)) filtro.limite = limite;
+  // Colunas da tabela do modelo (d3-1), incl. a última mudança.
+  filtro.campos = ["cod_imovel", "condicao_temas", "data_alteracao_condicao",
+    "area_ha", "modulos_fiscais"];
+  return filtro;
+}
+
+async function consultarEstruturado(evento) {
+  evento.preventDefault();
+  const seq = novoPedido();
+  $("filtros-estruturados").classList.remove("destaque");
+  limparMensagem();
+  try {
+    const r = await fetch("/v1/consultas", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(filtroEstruturado())
+    });
+    if (!pedidoRecente(seq)) return;
+    if (!r.ok) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(seq)) return;
+      mostrarMensagem("Não consegui consultar com estes filtros. " + detalhe, true);
+      return;
+    }
+    const dados = await r.json();
+    if (!pedidoRecente(seq)) return;
+    mostrarResultado(dados, seq);
+  } catch (e) {
+    if (!pedidoRecente(seq)) return;
+    mostrarMensagem("Não consegui contactar a API. Tente de novo.", true);
+  }
+}
+
+async function transferir(formato) {
+  if (!ultimoFiltro) return;
+  try {
+    // Sem "campos": a transferência traz o recorte completo.
+    const corpo = {...ultimoFiltro, formato};
+    delete corpo.campos;
+    const r = await fetch("/v1/consultas", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(corpo)
+    });
+    if (!r.ok) {
+      mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
+      return;
+    }
+    const blob = await r.blob();
+    const endereco = URL.createObjectURL(blob);
+    const ligacao = document.createElement("a");
+    ligacao.href = endereco;
+    ligacao.download = "consulta-terralens." + formato;
+    ligacao.click();
+    URL.revokeObjectURL(endereco);
+  } catch (e) {
+    mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
+  }
+}
+
+$("btn-perguntar").addEventListener("click", perguntar);
+$("pergunta").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    perguntar();
+  }
+});
+$("btn-editar-filtros").addEventListener("click", () => {
+  const secao = $("filtros-estruturados");
+  secao.hidden = !secao.hidden;
+  if (!secao.hidden) secao.scrollIntoView({behavior: "smooth", block: "start"});
+});
+$("form-estruturado").addEventListener("submit", consultarEstruturado);
+$("btn-csv").addEventListener("click", () => transferir("csv"));
+$("btn-json").addEventListener("click", () => transferir("json"));
+fetch("/v1/demo").then(r => r.json()).then(d => {
+  if (d.modo_publico) {
+    document.querySelectorAll('a[href="/terralens/admin.html"]').forEach(a => a.remove());
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

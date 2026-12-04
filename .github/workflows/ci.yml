@@ -1,11 +1,29 @@
 name: ci
 
-# CI uma vez por sprint: roda só no push da branch da sprint,
-# feito depois da aprovação do Arquiteto. Merge na main e PR não disparam; use Run workflow se precisar.
+# CI uma vez por sprint: roda no push da branch da sprint (sprint-*),
+# feito depois da aprovação do Arquiteto. Merge na main e PR não disparam;
+# use Run workflow (workflow_dispatch) se precisar.
+#
+# Por que o push de sprint-06-terralens (e66e9ea, 2026-12-02) não criou run:
+# o evento push CHEGOU ao GitHub (check suites de outras apps criadas às
+# 19:00:42Z nesse SHA), o workflow estava "active", o padrão sprint-*
+# casa com a branch e os 26 ficheiros do push incluíam código .py (nem
+# todos ignorados). Mesmo assim, nenhuma check suite do GitHub Actions
+# foi criada no push — só às 19:02:08Z, com o workflow_dispatch manual
+# (run 46946530961). Segundo a documentação oficial ("Triggering a
+# workflow"), eventos criados com tokens de automação (GITHUB_TOKEN)
+# NÃO criam workflow runs em push; workflow_dispatch é a exceção que
+# sempre cria. O push foi feito pelo canal com token (integração
+# Cursor/GitHub), não por um `git push` com credenciais de utilizador.
+# Correção neste ficheiro: (1) removido o paths-ignore — era o único
+# mecanismo de skip dentro do ficheiro e, pela mesma documentação, um
+# push só com ficheiros ignorados seria saltado em silêncio; sem ele,
+# qualquer push de sprint-* com código dispara o ci; (2) regra escrita:
+# o push da sprint deve ser feito com credenciais de utilizador (git
+# push normal); se for feito por token de automação, usar Run workflow.
 on:
   push:
     branches: ["sprint-*"]
-    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
 
 concurrency:
@@ -20,8 +38,9 @@ jobs:
       run:
         working-directory: packages/carcore
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # v7: action.yml declara "using: node24" (Node 20 era o v4/v5 antigos).
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -39,6 +58,20 @@ jobs:
         run: pytest -q
         working-directory: packages/carcore
       - name: pip-audit
+        run: pip-audit -r requirements.lock.txt
+      - name: Instalar API (services/api)
+        working-directory: ${{ github.workspace }}/services/api
+        run: pip install --require-hashes -r requirements.lock.txt
+      - name: ruff API
+        working-directory: ${{ github.workspace }}
+        run: ruff check services/api/app services/api/tests
+      - name: pytest API
+        working-directory: ${{ github.workspace }}
+        env:
+          PYTHONPATH: packages/carcore:services/api
+        run: pytest -q services/api/tests
+      - name: pip-audit API
+        working-directory: ${{ github.workspace }}/services/api
         run: pip-audit -r requirements.lock.txt
       - name: snapshot SHA256
         working-directory: ${{ github.workspace }}

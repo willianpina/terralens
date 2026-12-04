@@ -1,9 +1,9 @@
-# Terralens S06 — motor de consulta (esta rodada)
+# Terralens S06 — motor de consulta e API
 
-## O que esta rodada entregou
+## O que estas rodadas entregaram
 
-Motor de consulta em Python puro (sem HTTP) que a API e a tela vão usar
-nas próximas rodadas, sobre os snapshots reais do repositório:
+Motor de consulta em Python puro (sem HTTP) e, na etapa 3, a API FastAPI
+que o expõe, sobre os snapshots reais do repositório:
 
 - Ingestão MapBiomas Alerta (R13) no DuckDB: tabelas `alerta_mapbiomas`,
   `alerta_mapbiomas_imovel` e `mapbiomas_cobertura`, carregadas de
@@ -20,23 +20,99 @@ nas próximas rodadas, sobre os snapshots reais do repositório:
   `tests/test_referencias_video.py` contra
   `design/telas/referencias-video.json` (cópia sem edição do planejamento).
 
-Fora desta rodada (não entregue): FastAPI e endpoints, exportação CSV,
-OpenAPI, tela `/terralens`, `POST /v1/perguntar`, tradutor de linguagem
-natural e as 30 perguntas de avaliação. A parte de linguagem natural
-depende da decisão W5 (modelo e teto de gasto), pendente: nada de IA foi
-escrito nesta rodada.
+- API FastAPI em `services/api` (etapa 3): `GET /v1/imoveis`,
+  `POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo` e
+  `GET /v1/fontes`, com exportação CSV (colunas de proveniência
+  `fonte`/`coletado_em`/`versao_dado`, coluna `aviso` e proteção contra
+  injeção de fórmula) e OpenAPI com o aviso fixo e um exemplo real de
+  pedido. A API abre o DuckDB **só em leitura** a partir da variável de
+  ambiente `TERRALENS_DUCKDB_PATH` e não faz nenhuma chamada de rede.
+- Origem MapBiomas por município e snapshot: `alerta_mapbiomas_municipio`
+  guarda `cod_municipio_ibge` e a chave primária inclui o snapshot; o
+  resumo do município filtra os totais por esse recorte. O aviso de
+  cobertura do MapBiomas é derivado dos dados (códigos de município da
+  cobertura), não está escrito à mão.
+
+Fora de âmbito (não entregue): tela `/terralens`, `POST /v1/perguntar`,
+tradutor de linguagem natural e as 30 perguntas de avaliação. A decisão
+W5 foi tomada em 02/12/2026 (ver "Decisão W5" abaixo); a IA ainda não
+foi construída. Também fora: CORS (nenhuma origem foi decidida),
+rate-limit (sem política definida) e deploy.
 
 ## Decisões registadas
 
-- **Motor no `carcore`.** O plano cita `services/api/app/terralens/filtros.py`,
-  mas este repositório não tem `services/api`; o motor fica em
-  `carcore.consulta` e a API futura só o importa.
+- **Motor no `carcore`, API fina em `services/api`.** O plano cita
+  `services/api/app/terralens/filtros.py`; o motor fica em
+  `carcore.consulta` e a camada HTTP em `services/api/app/main.py` só o
+  importa, sem duplicar regra. A abertura do banco é só-leitura
+  (`duckdb.connect(..., read_only=True)`) a partir de
+  `TERRALENS_DUCKDB_PATH`; sem essa variável, `create_app` recebe a
+  ligação injetada (é assim que os testes correm, sem rede e sem
+  ficheiro em disco).
+- **Listas na query string.** Em `GET /v1/imoveis`, cada campo-lista do
+  `Filtro` aceita a chave repetida (`?cod_municipio_ibge=5107925&
+  cod_municipio_ibge=5108501`) ou valores separados por vírgula; os
+  testes provam que o GET devolve o mesmo resultado que o POST
+  equivalente. `formato` continua fora do `Filtro` do motor: vive só na
+  camada HTTP (`ConsultaHTTP`) e um teste prova que `json` e `csv`
+  geram exatamente o mesmo SQL.
 - **Tabelas MapBiomas sem geometria.** A geometria (`geometryWkt`) fica
   no arquivo do snapshot; nenhum filtro, contagem ou painel desta sprint
   precisa dela, por isso ela não é carregada. As tabelas guardam só os
   campos da lista fechada sem geometria.
 - **`formato` (json/csv) fora do `Filtro`.** Pertence à camada HTTP e
   entra junto com a exportação CSV.
+- **Decisão W5 — modelo de linguagem (02/12/2026).** A IA só traduz a
+  pergunta em português para o `Filtro` fechado; nunca toca nos dados,
+  nunca escreve SQL e a pergunta nunca é registada (só o filtro
+  traduzido, que a resposta já expõe como `filtro_normalizado`). Para
+  testes e demonstração: **Ollama local** com modelo aberto (Qwen2.5
+  Instruct 14B/7B) — custo zero, sem conta, sem internet. Como
+  alternativa **medida**, o Grok 4.3 (API paga, ~US$5 de crédito único)
+  corre apenas sobre as 30 perguntas de avaliação, para comparar
+  acertos com o modelo local; a API da xAI não tem tier gratuito
+  (confirmado na documentação oficial em 02/12/2026). A camada de
+  tradução é trocável (um adaptador por fornecedor): Maritaca AI fica
+  como evolução pós-demonstração na proposta (fornecedor brasileiro),
+  sem dependência na demo.
+  **Adenda (03/12/2026, decisão do mantenedor):** a Maritaca AI passa a
+  ser o fornecedor por omissão já na demonstração (`sabia-3`;
+  `sabiazinho-3` como alternativa), com o Ollama local como opção —
+  porque a máquina da demo não tinha Ollama instalado e a pergunta
+  devolvia 503. A troca faz-se na área **Administração**
+  (`/terralens/admin.html`, `GET/PUT /v1/admin/tradutor`), fica
+  persistida no servidor (`terralens-config.json` ao lado do banco,
+  sem segredos) e aplica-se sem reiniciar. A chave vive só em
+  `TERRALENS_MARITACA_API_KEY` no servidor; o estado expõe apenas
+  `chave_configurada`. Com a Maritaca, o texto da pergunta sai da
+  máquina para `chat.maritaca.ai` — registado na própria página; com o
+  Ollama, nada sai. O Grok continua só na medição das 30 perguntas. A
+  validação (`Filtro` fechado) é idêntica nos três adaptadores.
+  **Adenda 2 (03/12/2026, decisão do mantenedor):** a chave da Maritaca
+  lança-se **apenas** na tela Administrativa — o caminho por variável
+  de ambiente foi removido do código — e fica em
+  `terralens-segredos.json` no servidor, fora do repositório, sem
+  nunca ser devolvida pela API (o estado expõe só
+  `chave_configurada`). A página foi simplificada para uma coluna
+  (formulário + teste): os painéis de estado e de explicações saíram
+  por serem ruído — o estado lê-se no próprio formulário.
+  **Adenda 3 (03/12/2026):** ao primeiro uso real, a Maritaca respondeu
+  `HTTP 404` — o `sabia-3` foi descontinuado (a chave estava válida).
+  O defeito passa a `sabia-4` (mesma linha do `sabia-3` escolhido;
+  alternativas `sabiazinho-4` e `S5`), com prova ao vivo dos três
+  modelos contra o `Filtro` fechado. Escolhas antigas guardadas com
+  modelo descontinuado voltam ao defeito em vez de falharem. E os
+  erros HTTP do fornecedor passam a mostrar estado e mensagem
+  ("recusou o pedido (HTTP 404): …") em vez do genérico "não está
+  acessível", que escondia a causa; sem resposta, mantém-se a
+  mensagem de acessibilidade.
+  **Adenda 4 (04/12/2026, decisão do mantenedor):** a demonstração
+  pública da Terralens **não** inclui a área Administrativa nem login
+  Gov.br. Admin + chave ficam só em ambiente local/privado; no deploy
+  público a chave entra por secret do host e as rotas `/v1/admin/*`
+  e `/terralens/admin.html` não são expostas. Gov.br fica para
+  pós-inscrição / piloto B2G. Contrato completo em
+  `docs/decisao-publicacao-terralens.md`.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar
@@ -105,10 +181,13 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
 
 ## O que falta da S06 e em que ordem
 
-1. Rodada seguinte: FastAPI com `GET /v1/imoveis`,
-   `POST /v1/consultas`, `GET /v1/municipios/{ibge}/resumo`, CSV com
-   colunas de proveniência e `aviso` e proteção contra fórmula, OpenAPI.
-2. Depois, a Parte 2 (pergunta em português), que espera a decisão W5.
+1. ~~FastAPI com `GET /v1/imoveis`, `POST /v1/consultas`,
+   `GET /v1/municipios/{ibge}/resumo`, CSV com colunas de proveniência
+   e `aviso` e proteção contra fórmula, OpenAPI~~ — entregue na etapa 3
+   (`services/api`, 16 testes HTTP contra os snapshots reais).
+2. A Parte 2 (pergunta em português): decisão W5 tomada (abaixo);
+   falta construir o `POST /v1/perguntar` e as 30 perguntas de
+   avaliação (história desenhada no fim deste documento).
 3. A coluna `alertas_mapbiomas_validados` da triagem é da S07; a função
    de contagem desta rodada (`contar_alertas_validados`) é a que ela vai
    chamar. A triagem não foi construída agora.
@@ -116,3 +195,71 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
    (diferir mais de 1% → indício de outra versão do CAR) **ainda não
    está implementada**: é da S07, quando a comparação de áreas entrar.
    Ver `docs/regra-r13.md`.
+
+## CI
+
+O workflow `.github/workflows/ci.yml` corre em `push` para `sprint-*` e
+por `workflow_dispatch`. Na sprint 06 o `push` não criou run: pela
+documentação oficial do GitHub, eventos criados com token de automação
+(`GITHUB_TOKEN`) não disparam workflows em `push`, e `workflow_dispatch`
+é a exceção — foi assim que a branch foi validada (run manual verde). A
+regra prática fica registada no próprio `ci.yml`: empurrar com
+credenciais de utilizador, ou usar "Run workflow" quando o push for por
+token. As actions foram atualizadas para `actions/checkout@v7` e
+`actions/setup-python@v7` (Node 24) e o CI passou a instalar, verificar
+com ruff, testar e auditar (`pip-audit`) também a API.
+
+## História — `POST /v1/perguntar` (entregue)
+
+Entregue nesta rodada: endpoint, camada de tradução trocável
+(`services/api/app/tradutor.py`), 30 perguntas em
+`services/api/avaliacao/perguntas.json`, script de medição manual e 12
+testes sem rede (28/28 na API). A medição real Ollama × Grok corre fora
+da suíte, com o script; a demonstração usa o Ollama local. O desenho da
+tela que consome este endpoint está em `docs/tela-terralens.md`.
+
+**Objetivo.** Receber uma pergunta em português e devolver o mesmo
+resultado de `POST /v1/consultas`, com o filtro traduzido visível
+(`filtro_normalizado`/`consulta_explicada`) para o utilizador
+confirmar. É o pilar "consulta em linguagem natural" do Desafio 03.
+
+**Âmbito.**
+- Endpoint `POST /v1/perguntar` em `services/api`, com corpo
+  `{"pergunta": "...", "formato": "json"|"csv"}` (formato continua na
+  camada HTTP).
+- Camada de tradução trocável em `services/api` (fora do `Filtro` e
+  fora do motor): adaptador **Ollama** por defeito (modelo aberto
+  local, configurável por variável de ambiente) e adaptador **Grok**
+  (xAI, só para medição). O prompt é construído a partir do esquema
+  fechado do `Filtro`; a saída do modelo é validada pelo próprio
+  `Filtro` (Pydantic strict) antes de qualquer execução.
+- Ficheiro de avaliação versionado com **30 perguntas** e o filtro
+  esperado de cada uma, derivado dos números de referência aprovados
+  (94 imóveis, 11 com alerta desde 2024, perfil 89-3-2, etc.), mais um
+  script de medição que corre as 30 contra Ollama e Grok e produz a
+  tabela de acertos (filtro exato / divergente / inválido).
+
+**Fora de âmbito.** Tela, conversa multi-turno, streaming, cache de
+perguntas, registar perguntas (proibido: só o filtro traduzido circula).
+
+**Critérios de aceitação (testáveis, sem rede nos testes).**
+1. Com um tradutor falso determinístico, `POST /v1/perguntar` devolve
+   200 e exatamente o resultado de `POST /v1/consultas` com o filtro
+   equivalente.
+2. Tradução com campo desconhecido ou valor inválido → 422 com
+   detalhe em PT-BR e o motor **não** executa (prova: banco intacto /
+   espião de execução).
+3. Ollama indisponível → 503 com mensagem em PT-BR ("tradutor
+   indisponível"), sem exceção não tratada; `GET /v1/imoveis` e
+   `POST /v1/consultas` continuam a funcionar.
+4. Nenhum teste acede à rede nem a modelo real: tradutor falso injetado
+   como nos testes atuais da API; a medição Ollama × Grok é manual,
+   pelo script, fora da suíte.
+5. O texto da pergunta não é escrito em log nem persistido (teste
+   verifica ausência nos registos capturados).
+6. Mutação obrigatória: validar com um modelo permissivo
+   (`extra="allow"`) tem de fazer o critério 2 falhar.
+
+**Nota de produto.** A demonstração corre 100% local (Ollama + motor +
+snapshots). O Grok só entra na medição das 30 perguntas (~US$5, uma
+vez); a decisão final de modelo é tomada com essa tabela, não antes.

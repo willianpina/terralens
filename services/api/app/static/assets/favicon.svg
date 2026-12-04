@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Terralens">
+  <rect width="32" height="32" rx="7" fill="#06090d"/>
+  <path d="M16 4.5 26 10v12l-10 5.5L6 22V10z" fill="none" stroke="#2dd4e8" stroke-width="1.8"/>
+  <path d="M16 11l5.5 3v6L16 23l-5.5-3v-6z" fill="#2dd4e8"/>
+</svg>

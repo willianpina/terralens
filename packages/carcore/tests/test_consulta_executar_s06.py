@@ -289,6 +289,59 @@ def test_app_fora_da_cobertura_aviso(con_exec) -> None:
         ), (valor, sem_municipio["avisos"])
 
 
+def test_resumo_mapbiomas_filtra_por_municipio_e_snapshot(con_exec) -> None:
+    """Etapa 3, resíduo 1: recorte extra no acervo não muda o 80 de Sorriso.
+
+    Mecânica: INSERT de um alerta real (1039437) com outro município e
+    com outro snapshot numa cópia viva do banco de teste (o snapshot em
+    disco não é tocado). Sem o WHERE de recorte, o total seria 82.
+    """
+    con_exec.execute(
+        "INSERT INTO alerta_mapbiomas_municipio VALUES (1039437, '5300108', '2026-12-02')"
+    )
+    con_exec.execute(
+        "INSERT INTO alerta_mapbiomas_municipio VALUES (1039437, '5107925', '2099-01-01')"
+    )
+    try:
+        assert (
+            con_exec.execute(
+                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+            ).fetchone()[0]
+            == 82
+        )
+        resumo = resumo_municipio(con_exec, "5107925")
+        assert resumo["mapbiomas"]["alertas_municipio_total"] == 80
+        assert resumo["mapbiomas"]["alertas_cruzados_imoveis"] == 69
+        assert resumo["mapbiomas"]["imoveis_com_alerta"] == 63
+    finally:
+        con_exec.execute(
+            "DELETE FROM alerta_mapbiomas_municipio "
+            "WHERE alert_code = 1039437 AND cod_municipio_ibge = '5300108'"
+        )
+        con_exec.execute(
+            "DELETE FROM alerta_mapbiomas_municipio "
+            "WHERE alert_code = 1039437 AND snapshot_id = '2099-01-01'"
+        )
+
+
+def test_aviso_cobertura_mapbiomas_derivado_dos_dados(con_exec) -> None:
+    """Etapa 3, resíduo 2: aviso cita o código IBGE do dado, sem literal."""
+    r = consultar(
+        con_exec,
+        Filtro(
+            cod_municipio_ibge=["5107925"],
+            tem_alerta_mapbiomas_desde=date(2024, 1, 1),
+        ),
+    )
+    cobertura = [a for a in r["avisos"] if a.startswith("Cobertura MapBiomas")]
+    assert len(cobertura) == 1
+    assert "5107925" in cobertura[0]
+    fonte = (
+        Path(__file__).resolve().parents[1] / "carcore" / "consulta" / "executar.py"
+    ).read_text(encoding="utf-8")
+    assert "Sorriso-MT" not in fonte
+
+
 def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
     """Correção 2, item 2: resumo publica 80 (fonte) e 69 (município ∩ WFS).
 
@@ -315,3 +368,30 @@ def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
     assert resumo["mapbiomas"]["imoveis_com_alerta"] == len(esperado_imoveis) == 63
     assert "alertas_unicos" not in resumo["mapbiomas"]
     assert "MapBiomas Alerta, CC BY 4.0" in resumo["mapbiomas"]["citacao"]
+
+
+def test_resumo_distribuicao_e_serie_mensal(con_exec) -> None:
+    """Painel d3-3: distribuição completa (2.897) e série mensal de 2026.
+
+    Esperados conferidos contra `metricas.json` do planejamento, que
+    veio das mesmas amostras reais do snapshot de 18/11.
+    """
+    resumo = resumo_municipio(con_exec, "5107925")
+    distribuicao = {d["condicao"]: d["imoveis"] for d in resumo["condicao_distribuicao"]}
+    assert distribuicao == {
+        "Aguardando análise": 1138,
+        "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)": 893,
+        "Analisado, em conformidade com a Lei nº 12.651/2012": 346,
+        "Analisado, aguardando atendimento a notificação": 229,
+        "Cancelado por decisão administrativa": 202,
+        "Em análise": 62,
+        "Analisado, em regularização ambiental (Lei nº 12.651/2012)": 21,
+        "Cancelado por decisão judicial": 6,
+    }
+    assert sum(distribuicao.values()) == resumo["wfs_imoveis"] == 2897
+    serie = resumo["ultima_mudanca_mensal_2026"]
+    assert [s["mes"] for s in serie] == list(range(1, 13))
+    assert [s["total"] for s in serie] == [60, 18, 29, 188, 60, 52, 42, 40, 45, 41, 37, 0]
+    assert [s["com_pendencias"] for s in serie] == [0, 0, 0, 69, 0, 6, 3, 3, 4, 2, 7, 0]
+    assert sum(s["total"] for s in serie) == 612
+    assert sum(s["com_pendencias"] for s in serie) == 94

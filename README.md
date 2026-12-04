@@ -33,6 +33,55 @@ HTTP). A ingestão aceita o snapshot MapBiomas Alerta congelado com
 `--mapbiomas <pasta>` (ou `MAPBIOMAS_ID=2026-12-02` no `make.sh`/
 `Makefile`), sem rede. Ver `docs/terralens-s06.md`.
 
+## Como rodar a API
+
+A API (`services/api`) expõe o motor por HTTP: `GET /v1/imoveis`,
+`POST /v1/consultas`, `POST /v1/perguntar` (pergunta em português,
+traduzida pela Maritaca AI — `sabia-4` — ou pelo Ollama local, à
+escolha na área Administrativa; decisão W5 e adenda em
+`docs/terralens-s06.md`), `POST /v1/mapa` (polígonos dos imóveis do
+resultado, em GeoJSON, a partir da geometria local do snapshot —
+`imovel.geom` via `spatial` ou, como recurso neste ambiente, o
+GeoJSON do snapshot apontado por `TERRALENS_GEOJSON_PATH`; sem
+nenhuma fonte responde `503` e a tabela continua utilizável),
+`GET /v1/municipios/{ibge}/resumo`,
+`GET /v1/triagem` (lote de fatos públicos por imóvel, sem score, a
+partir de `imovel_fato`) e `POST /v1/triagem` (triagem de 1 a 500
+códigos de CAR submetidos: cada código é conferido com o formato
+oficial e devolvido como encontrado, sem fatos neste snapshot ou
+inválido — nunca ignorado em silêncio),
+`GET /v1/fontes`, `GET /v1/demo` (modo público e teto de perguntas) e
+`GET/PUT /v1/admin/tradutor` (só em local — no modo público dá 404),
+com JSON ou CSV (`"formato": "csv"`). Ela abre um ficheiro DuckDB já
+ingerido **só em leitura**, apontado por `TERRALENS_DUCKDB_PATH`.
+
+A chave da Maritaca: em local, na área Administrativa
+(`/terralens/admin.html`); no deploy público, só por
+`TERRALENS_MARITACA_API_KEY`. Nunca é mostrada no browser nem entra
+no repositório. Demo pública:
+
+    $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
+    $env:TERRALENS_MODO_PUBLICO="1"
+    $env:TERRALENS_MARITACA_API_KEY="…"
+    # opcional: $env:TERRALENS_PERGUNTAR_LIMITE="20"
+    $env:PYTHONPATH="packages\carcore;services\api"
+    python -m uvicorn app.main:create_app --factory --app-dir services/api
+
+Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar e
+`POST /v1/perguntar` tem teto de 20 chamadas (ajustável). Filtros,
+painel e triagem não contam. Ver `docs/decisao-publicacao-terralens.md`.
+
+A própria API serve a tela na mesma origem: painel em `/terralens/`,
+consulta em `/terralens/consulta.html`, triagem em
+`/terralens/triagem.html`; Admin só em local. Ver
+`docs/tela-terralens.md`.
+
+Testes da API (contra os snapshots reais, sem rede):
+
+    $env:PYTHONPATH="packages\carcore;services\api"
+    python -m pytest services/api/tests -q
+    python -m ruff check services/api
+
 ## Licença
 
 Apache License 2.0. Ver [LICENSE](LICENSE).

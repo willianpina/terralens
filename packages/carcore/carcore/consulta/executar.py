@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import time
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -145,8 +147,10 @@ def _avisos(con: Any, filtro: Filtro) -> list[str]:
         cobertura = _cobertura_mapbiomas(con)
         data_br = _fmt_data(cobertura.get("data_acesso"))
         avisos.append(f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}")
+        municipios_cobertos = ", ".join(cobertura.get("municipios", []))
         avisos.append(
-            "Cobertura MapBiomas Alerta: só Sorriso-MT e "
+            "Cobertura MapBiomas Alerta: só o(s) município(s) "
+            f"{municipios_cobertos} e "
             f"{cobertura.get('imoveis_referencia', 0)} imóveis de referência "
             f"no snapshot de {data_br}; fora disso o dado não foi consultado, "
             "e isso não significa ausência de alerta"
@@ -227,6 +231,105 @@ def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
     }
 
 
+_TAMANHO_LOTE_GEOMETRIA = 500
+
+
+def geometrias_dos_imoveis(
+    con: Any,
+    codigos: list[str],
+    *,
+    tamanho_lote: int = _TAMANHO_LOTE_GEOMETRIA,
+) -> dict[str, Any]:
+    """Geometrias GeoJSON dos imóveis pedidos, lidas de ``imovel.geom``.
+
+    Devolve ``{cod_imovel: geometria}`` com a geometria já descodificada
+    (o objeto GeoJSON que ``ST_AsGeoJSON`` produz). Só entram imóveis
+    pedidos que tenham geometria; código sem linha ou com ``geom``
+    ausente simplesmente não aparece no dicionário — quem chama decide
+    como contar e avisar. Todo o SQL é montado aqui, no motor, só com
+    placeholders ``?``; nenhum código entra no texto da consulta.
+
+    A leitura é feita em lotes para o ``IN`` não crescer sem limite
+    (a consulta devolve no máximo ``LIMITE_TETO`` imóveis). Em runtime
+    só se faz ``LOAD spatial`` — nunca ``INSTALL``; se a extensão ou a
+    coluna não existirem neste ambiente, o erro do DuckDB propaga e a
+    camada HTTP degrada para ``503``.
+
+    O ``LOAD`` é tentado mesmo sem códigos e a sua falha propaga: um
+    resultado vazio num ambiente sem geometria não pode fingir-se
+    disponível. Sem códigos, nenhuma consulta de geometria é executada.
+    """
+    if tamanho_lote < 1:
+        raise ValueError("tamanho_lote deve ser positivo")
+    unicos = list(dict.fromkeys(c for c in codigos if c))
+
+    con.execute("LOAD spatial;")
+    if not unicos:
+        return {}
+
+    geometrias: dict[str, Any] = {}
+    for inicio in range(0, len(unicos), tamanho_lote):
+        lote = unicos[inicio : inicio + tamanho_lote]
+        placeholders = ", ".join("?" for _ in lote)
+        linhas = con.execute(
+            "SELECT cod_imovel, ST_AsGeoJSON(geom) AS geometria "
+            f"FROM imovel WHERE cod_imovel IN ({placeholders}) "
+            "AND geom IS NOT NULL",
+            lote,
+        ).fetchall()
+        for cod_imovel, geometria in linhas:
+            if geometria is None:
+                continue
+            if isinstance(geometria, bytes):
+                geometria = geometria.decode("utf-8")
+            if isinstance(geometria, str):
+                geometria = json.loads(geometria)
+            if isinstance(geometria, dict):
+                geometrias[str(cod_imovel)] = geometria
+    return geometrias
+
+
+# Índice de geometrias de um GeoJSON de snapshot, por caminho: o
+# ficheiro é relido só quando muda em disco (data de modificação).
+_INDICE_GEOJSON: dict[str, tuple[int, dict[str, Any]]] = {}
+
+
+def _indice_geojson(caminho: Path) -> dict[str, Any]:
+    """Índice ``{cod_imovel: geometria}`` de um GeoJSON de snapshot."""
+    chave = str(caminho)
+    modificado = caminho.stat().st_mtime_ns
+    guardado = _INDICE_GEOJSON.get(chave)
+    if guardado is not None and guardado[0] == modificado:
+        return guardado[1]
+    dados = json.loads(caminho.read_bytes().decode("utf-8"))
+    indice: dict[str, Any] = {}
+    for feature in dados.get("features") or []:
+        propriedades = feature.get("properties") or {}
+        codigo = propriedades.get("cod_imovel")
+        geometria = feature.get("geometry")
+        if codigo and isinstance(geometria, dict):
+            indice[str(codigo)] = geometria
+    _INDICE_GEOJSON[chave] = (modificado, indice)
+    return indice
+
+
+def geometrias_do_geojson(codigos: list[str], caminho: str | Path) -> dict[str, Any]:
+    """Geometrias dos imóveis pedidos, lidas do GeoJSON do snapshot.
+
+    Segunda fonte local, para ambientes onde ``imovel.geom`` não pode
+    ser lido (a extensão ``spatial`` do DuckDB não carrega — por
+    exemplo, bloqueada pela política do Windows). Lê o ficheiro
+    GeoJSON do snapshot WFS de onde o banco foi ingerido e devolve
+    ``{cod_imovel: geometria}`` só dos códigos pedidos que lá existam:
+    o mesmo contrato de `geometrias_dos_imoveis`. Ficheiro em falta
+    ou inválido propaga o erro (``OSError``/``ValueError``) e quem
+    chama degrada — geometria nunca é inventada.
+    """
+    indice = _indice_geojson(Path(caminho))
+    unicos = list(dict.fromkeys(c for c in codigos if c))
+    return {cod: indice[cod] for cod in unicos if cod in indice}
+
+
 def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
     """Resumo de um município: WFS, Temas, sobreposição, APP e contexto 2026."""
     inicio = time.perf_counter()
@@ -279,6 +382,55 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         contexto[chave] = int(n)
     contexto["total"] = sum(contexto.values())
 
+    # Painel municipal (tela d3-3): distribuição completa da condição no
+    # WFS e série mensal da última mudança de condição em 2026, para o
+    # dashboard em linha do tempo do briefing do Desafio 3.
+    distribuicao = [
+        {"condicao": str(rotulo), "imoveis": int(n)}
+        for rotulo, n in con.execute(
+            "SELECT condicao, count(*) FROM imovel "
+            "WHERE cod_municipio_ibge = ? GROUP BY condicao ORDER BY count(*) DESC",
+            [cod_ibge],
+        ).fetchall()
+    ]
+    rotulos_pend = list(GRUPO_PARA_TEMAS["analisado_com_pendencias"])
+    placeholders_pend = ", ".join("?" for _ in rotulos_pend)
+    mensal_total = {
+        int(mes): int(n)
+        for mes, n in con.execute(
+            "SELECT CAST(extract(month FROM CAST(t.data_alteracao_condicao AS DATE)) AS INT), "
+            "count(DISTINCT t.registro_car) FROM imovel_temas t "
+            "JOIN imovel i ON i.cod_imovel = t.registro_car "
+            "WHERE i.cod_municipio_ibge = ? "
+            "AND CAST(t.data_alteracao_condicao AS DATE) >= CAST('2026-01-01' AS DATE) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) <= CAST('2026-12-31' AS DATE) "
+            "GROUP BY 1",
+            [cod_ibge],
+        ).fetchall()
+    }
+    mensal_pend = {
+        int(mes): int(n)
+        for mes, n in con.execute(
+            "SELECT CAST(extract(month FROM CAST(t.data_alteracao_condicao AS DATE)) AS INT), "
+            "count(DISTINCT t.registro_car) FROM imovel_temas t "
+            "JOIN imovel i ON i.cod_imovel = t.registro_car "
+            "WHERE i.cod_municipio_ibge = ? "
+            f"AND t.condicao_cadastro_normalizada IN ({placeholders_pend}) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) >= CAST('2026-01-01' AS DATE) "
+            "AND CAST(t.data_alteracao_condicao AS DATE) <= CAST('2026-12-31' AS DATE) "
+            "GROUP BY 1",
+            [cod_ibge, *rotulos_pend],
+        ).fetchall()
+    }
+    serie_mensal = [
+        {
+            "mes": mes,
+            "total": mensal_total.get(mes, 0),
+            "com_pendencias": mensal_pend.get(mes, 0),
+        }
+        for mes in range(1, 13)
+    ]
+
     resultado: dict[str, Any] = {
         "cod_municipio_ibge": cod_ibge,
         "wfs_imoveis": int(wfs),
@@ -286,6 +438,8 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         "sobreposicao_origem": sobrep,
         "tem_app_a_recompor": int(app_n),
         "contexto_2026": contexto,
+        "condicao_distribuicao": distribuicao,
+        "ultima_mudanca_mensal_2026": serie_mensal,
         "fontes": _fontes(con),
         "avisos": [AVISO_NAO_PARECER],
         "ms": int((time.perf_counter() - inicio) * 1000),
@@ -299,8 +453,14 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         total_municipio = 0
         cruzados, imoveis_com = 0, 0
         if _tabela_existe(con, "alerta_mapbiomas_municipio"):
+            # Sempre por recorte (município + snapshot MapBiomas da
+            # cobertura): outro município ou outro snapshot no acervo
+            # não pode mexer nestes totais.
+            snap_mb = cobertura.get("snapshot_id")
             total_municipio = con.execute(
-                "SELECT count(*) FROM alerta_mapbiomas_municipio"
+                "SELECT count(*) FROM alerta_mapbiomas_municipio "
+                "WHERE cod_municipio_ibge = ? AND snapshot_id = ?",
+                [cod_ibge, snap_mb],
             ).fetchone()[0]
             cruzados, imoveis_com = con.execute(
                 "SELECT count(DISTINCT ami.alert_code), "
@@ -308,9 +468,10 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
                 "FROM alerta_mapbiomas_imovel ami "
                 "JOIN alerta_mapbiomas_municipio amm "
                 "ON amm.alert_code = ami.alert_code "
+                "AND amm.cod_municipio_ibge = ? AND amm.snapshot_id = ? "
                 "JOIN imovel i ON i.cod_imovel = ami.cod_imovel "
                 "WHERE i.cod_municipio_ibge = ?",
-                [cod_ibge],
+                [cod_ibge, snap_mb, cod_ibge],
             ).fetchone()
         data_br = _fmt_data(cobertura.get("data_acesso"))
         resultado["mapbiomas"] = {

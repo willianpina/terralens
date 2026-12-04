@@ -183,9 +183,13 @@ CREATE TABLE IF NOT EXISTS alerta_mapbiomas_imovel (
 -- Origem «ficheiro do município»: alert_code que estão em
 -- mapbiomas_alerta_municipio_*.json (um alerta pode estar nos dois
 -- ficheiros; estar aqui é o que conta, não a ausência no de referência).
+-- A chave identifica o recorte (snapshot, município, alerta): totais
+-- públicos filtram sempre por município e snapshot.
 CREATE TABLE IF NOT EXISTS alerta_mapbiomas_municipio (
-  alert_code BIGINT PRIMARY KEY,
-  snapshot_id VARCHAR NOT NULL
+  alert_code BIGINT NOT NULL,
+  cod_municipio_ibge VARCHAR NOT NULL,
+  snapshot_id VARCHAR NOT NULL,
+  PRIMARY KEY (snapshot_id, cod_municipio_ibge, alert_code)
 );
 
 CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
