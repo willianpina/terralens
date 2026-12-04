@@ -142,11 +142,23 @@
     border-radius:999px;border:1px solid var(--ln2);background:rgba(13,22,32,.88);
     color:var(--mu);font-size:10px;letter-spacing:.02em}
   .mapa-chips span.am{color:var(--am);border-color:rgba(245,165,36,.45)}
-  .mapa-zoom-ctrls{position:absolute;right:12px;top:12px;z-index:5;display:flex;gap:4px;pointer-events:auto}
-  .mapa-zoom-ctrls button{width:28px;height:28px;padding:0;border-radius:6px;border:1px solid var(--ln2);
-    background:rgba(13,22,32,.92);color:var(--tx);font-size:16px;line-height:1;cursor:pointer}
-  .mapa-zoom-ctrls button:hover{border-color:var(--cy);color:var(--cy)}
-  .mapa-zoom-ctrls button:disabled{opacity:.35;cursor:default;border-color:var(--ln);color:var(--mu2)}
+  .mapa-zoom-ctrls{position:absolute;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;
+    gap:0;pointer-events:auto;border:1px solid var(--ln2);border-radius:7px;overflow:hidden;
+    background:rgba(13,22,32,.94)}
+  .mapa-zoom-ctrls button{width:30px;height:30px;margin:0;padding:0;border:0;border-radius:0;
+    border-bottom:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .mapa-zoom-ctrls button:last-child{border-bottom:0}
+  .mapa-zoom-ctrls button svg{display:block;flex:none}
+  .mapa-zoom-ctrls button:hover{background:rgba(45,212,232,.08);color:var(--cy)}
+  .mapa-zoom-ctrls button:disabled{opacity:.35;cursor:default;color:var(--mu2)}
+  .mapa-norte{position:absolute;left:14px;bottom:52px;z-index:3;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mapa-norte svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+  .mapa-escala{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;
+    color:#7f91a3;font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1}
+  .mapa-escala .barra{display:block;height:5px;border:1px solid #7f91a3;border-top:0;
+    margin-bottom:3px;box-sizing:border-box}
   .mapa-cena.pan{cursor:grab}
   .mapa-cena.pan.arrastando{cursor:grabbing}
   svg.mapa{width:100%;height:100%;display:block;background:transparent;border:0;border-radius:0;max-height:none}
@@ -173,7 +185,8 @@
   .mapa-legenda i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;
     vertical-align:middle}
   .mapa-legenda .leg-am{border:1px solid #f5a524;background:#f5a52433}
-  .mapa-legenda .leg-out{border:1px solid #354d60;background:transparent}
+  .mapa-legenda .leg-out{border:1px solid #607b8e;background:transparent}
+  .mapa-legenda .leg-lim{border:1px solid #8fa3b3;background:transparent}
   .mapa-estado{color:var(--mu2);font-size:10.5px;line-height:1.4;margin:0 0 0 auto;max-width:48%;
     text-align:right}
   .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -365,11 +378,28 @@
               <span>Arraste área = painel</span>
             </div>
             <div class="mapa-zoom-ctrls" role="group" aria-label="Zoom do mapa">
-              <button type="button" id="mapa-btn-mais" title="Aproximar (+)">+</button>
-              <button type="button" id="mapa-btn-menos" title="Afastar (−)">−</button>
-              <button type="button" id="mapa-btn-reset" title="Vista completa do município">⊡</button>
+              <button type="button" id="mapa-btn-mais" title="Aproximar (+)" aria-label="Aproximar">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button type="button" id="mapa-btn-menos" title="Afastar (−)" aria-label="Afastar">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button type="button" id="mapa-btn-reset" title="Vista completa do município" aria-label="Vista completa">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 7h4M7 5v4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </button>
             </div>
             <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa do município com o resultado destacado"></svg>
+            <div class="mapa-norte" id="mapa-norte" aria-hidden="true">
+              <svg width="28" height="36" viewBox="-14 -22 28 36">
+                <circle r="13" fill="rgba(8,12,17,.7)" stroke="rgba(130,170,200,.25)"/>
+                <path d="M0-8 4 4 0 1-4 4Z" fill="#d9e3ec"/>
+                <text y="-16" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#7f91a3">N</text>
+              </svg>
+            </div>
+            <div class="mapa-escala" id="mapa-escala" aria-hidden="true">
+              <span class="barra" id="mapa-escala-barra"></span>
+              <span id="mapa-escala-texto">—</span>
+            </div>
             <div class="mapa-sel" id="mapa-sel" aria-hidden="true"></div>
             <aside class="mapa-zoom" id="mapa-zoom-painel" hidden>
               <div class="mapa-zoom-ph">
@@ -383,6 +413,7 @@
           <div class="mapa-legenda">
             <span><i class="leg-am"></i>Resultado da consulta</span>
             <span><i class="leg-out"></i>Demais perímetros</span>
+            <span><i class="leg-lim"></i>Contorno da amostra municipal</span>
             <p class="mapa-estado" id="mapa-estado">Roda do rato ou +/− para zoom; Shift+arrastar para pan; clique ou arraste área para o painel.</p>
           </div>
         </div>
@@ -693,8 +724,8 @@ const ZOOM_LARGURA = 360, ZOOM_ALTURA = 260, ZOOM_MARGEM = 12;
 const ESTILO_DEMAIS = {
   fill: "transparent",
   fillOpacity: "0",
-  stroke: "#354d60",
-  strokeWidth: "0.45",
+  stroke: "#607b8e",
+  strokeWidth: "0.5",
   classe: "demais"
 };
 const ESTILO_RESULTADO = {
@@ -703,6 +734,13 @@ const ESTILO_RESULTADO = {
   stroke: "#f5a524",
   strokeWidth: "0.65",
   classe: "resultado"
+};
+const ESTILO_CONTORNO = {
+  fill: "none",
+  fillOpacity: "0",
+  stroke: "#8fa3b3",
+  strokeWidth: "1.35",
+  classe: "contorno-mun"
 };
 
 let mapaContexto = null;
@@ -726,6 +764,95 @@ function bboxDeFeatures(features) {
   }
   if (!isFinite(minLon)) return null;
   return {minLon, maxLon, minLat, maxLat};
+}
+
+function pontosDasFeatures(features, passo) {
+  const pts = [];
+  const salto = Math.max(1, passo | 0);
+  for (const f of features || []) {
+    for (const poligono of poligonosDe(f.geometry)) {
+      const anel = poligono[0] || [];
+      for (let i = 0; i < anel.length; i += salto) {
+        const p = anel[i];
+        if (Array.isArray(p) && typeof p[0] === "number") pts.push([p[0], p[1]]);
+      }
+    }
+  }
+  return pts;
+}
+
+function convexHull(points) {
+  // Envelope convexo (Andrew): contorno visual da amostra — não é limite IBGE.
+  if (!points.length) return [];
+  const pts = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const uniq = [];
+  for (const p of pts) {
+    const u = uniq[uniq.length - 1];
+    if (!u || u[0] !== p[0] || u[1] !== p[1]) uniq.push(p);
+  }
+  if (uniq.length <= 2) return uniq;
+  const cruz = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of uniq) {
+    while (lower.length >= 2 && cruz(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+      lower.pop();
+    }
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = uniq.length - 1; i >= 0; i--) {
+    const p = uniq[i];
+    while (upper.length >= 2 && cruz(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+      upper.pop();
+    }
+    upper.push(p);
+  }
+  upper.pop();
+  lower.pop();
+  return lower.concat(upper);
+}
+
+function desenharContorno(svg, hullLonLat, projetar) {
+  if (!hullLonLat || hullLonLat.length < 3) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns, "path");
+  const d = hullLonLat.map((p, i) => {
+    const [x, y] = projetar(p[0], p[1]);
+    return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ") + " Z";
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", ESTILO_CONTORNO.stroke);
+  path.setAttribute("stroke-width", ESTILO_CONTORNO.strokeWidth);
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("class", ESTILO_CONTORNO.classe);
+  path.setAttribute("pointer-events", "none");
+  const titulo = document.createElementNS(ns, "title");
+  titulo.textContent = "Contorno da amostra municipal (envelope dos perímetros; não é limite oficial do IBGE)";
+  path.appendChild(titulo);
+  svg.appendChild(path);
+}
+
+function actualizarEscalaMapa() {
+  if (!mapaContexto) {
+    $("mapa-escala-texto").textContent = "—";
+    $("mapa-escala-barra").style.width = "0";
+    return;
+  }
+  const vb = mapaVista;
+  const [lon0] = mapaContexto.inverso(vb.x, vb.y + vb.h / 2);
+  const [lon1, lat] = mapaContexto.inverso(vb.x + vb.w, vb.y + vb.h / 2);
+  const kmPorGrau = 111.32 * Math.cos((lat * Math.PI) / 180);
+  const kmVista = Math.abs(lon1 - lon0) * kmPorGrau;
+  const alvos = [1, 2, 5, 10, 20, 50, 100, 200];
+  let alvo = alvos[0];
+  for (const k of alvos) {
+    if (k <= kmVista * 0.35) alvo = k;
+  }
+  const frac = kmVista > 0 ? alvo / kmVista : 0;
+  const px = Math.max(28, Math.min(140, frac * $("mapa").clientWidth));
+  $("mapa-escala-barra").style.width = px.toFixed(0) + "px";
+  $("mapa-escala-texto").textContent = alvo + " km";
 }
 
 function projetorDe(bbox, largura, altura, margem) {
@@ -861,6 +988,8 @@ function abrirZoomMapa(bbox, rotulo) {
   const {projetar} = projetorDe(view, ZOOM_LARGURA, ZOOM_ALTURA, ZOOM_MARGEM);
   desenharFeatures(svg, demais, projetar, ESTILO_DEMAIS);
   desenharFeatures(svg, resultado, projetar, ESTILO_RESULTADO);
+  const hullZoom = convexHull(pontosDasFeatures(noRecorte, 4));
+  desenharContorno(svg, hullZoom, projetar);
   const nRes = resultado.length;
   $("mapa-zoom-chip").textContent = rotulo || ("Zoom · " + fmt.format(nRes) + " no recorte");
   $("mapa-zoom-nota").textContent = nRes
@@ -890,6 +1019,7 @@ function aplicarVistaMapa(x, y, w, h) {
   $("mapa-btn-mais").disabled = pertoMin;
   $("mapa-btn-reset").disabled = pertoMax;
   $("mapa-cena").classList.toggle("pan", !pertoMax);
+  actualizarEscalaMapa();
 }
 
 function resetVistaMapa() {
@@ -926,6 +1056,11 @@ function desenharMapaContexto(munDados, resultDados) {
   const demais = munFeats.filter(f => !resultCodes.has((f.properties || {}).cod_imovel));
   desenharFeatures(svg, demais, proj.projetar, ESTILO_DEMAIS);
   desenharFeatures(svg, resultFeats, proj.projetar, ESTILO_RESULTADO);
+  // Contorno = envelope convexo da amostra municipal (visual do mockup;
+  // não inventa geometria IBGE — só fecha os perímetros já desenhados).
+  const baseContorno = munFeats.length ? munFeats : resultFeats;
+  const hull = convexHull(pontosDasFeatures(baseContorno, 8));
+  desenharContorno(svg, hull, proj.projetar);
   mapaContexto = {
     munFeats, resultFeats, resultCodes, bbox,
     projetar: proj.projetar, inverso: proj.inverso
