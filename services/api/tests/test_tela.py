@@ -109,6 +109,11 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "/v1/perguntar" in r.text
     assert "/v1/consultas" in r.text
     assert "/v1/mapa" in r.text
+    # Favicon na barra do browser; Enter na pergunta dispara a consulta.
+    assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
+    assert 'e.key === "Enter"' in r.text
+    # Tooltip da barra lateral opaca (não deixa o fundo misturar o texto).
+    assert "background:#0b121a" in r.text
     # Degradação desenhada: sem geometria, a tabela continua a mandar.
     assert "geometria indisponível neste ambiente" in r.text
     assert "não consegui traduzir" in r.text
