@@ -121,10 +121,11 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     # Favicon na barra do browser; Enter na pergunta dispara a consulta.
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
     assert 'e.key === "Enter"' in r.text
-    # Tooltip da barra lateral opaco (sem opacity no tip; fundo sólido).
-    assert "background:#0a1018 !important" in r.text
-    assert "isolation:isolate" in r.text
-    assert ".tip::before" in r.text
+    # Tooltip do rail: fundo opaco; .rail span não pode encolher o .tip a 32px.
+    assert "background:#121a24" in r.text
+    assert ".rail > a,.rail > span" in r.text
+    assert "position:fixed;left:0;top:0;width:48px" in r.text
+    assert "margin-left:48px" in r.text
     # Degradação desenhada: sem geometria, a tabela continua a mandar.
     assert "geometria indisponível neste ambiente" in r.text
     assert "não consegui traduzir" in r.text
