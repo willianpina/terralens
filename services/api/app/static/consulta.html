@@ -165,14 +165,21 @@
   .barra.vi .enche{background:var(--vi)} .barra.am .enche{background:var(--am)}
   .barra.mu .enche{background:var(--mu)} .barra.gr .enche{background:var(--gr)}
   .subtitulo-barras{font-size:12px;font-weight:500;color:var(--tx);margin:0 0 9px}
+  .mapa-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .mapa-pane{min-width:0;position:relative}
+  .mapa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .mapa-chips span{display:inline-flex;align-items:center;height:20px;padding:0 8px;
+    border-radius:999px;border:1px solid var(--ln2);background:rgba(13,22,32,.85);
+    color:var(--mu);font-size:10px;letter-spacing:.02em}
   svg.mapa{width:100%;height:auto;max-height:240px;display:block;background:#0a121c;
     border:1px solid var(--ln);border-radius:6px}
-  .mapa-estado{color:var(--mu2);font-size:11px;margin-top:8px}
+  .mapa-estado{color:var(--mu2);font-size:11px;margin-top:8px;line-height:1.45}
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer b{color:var(--mu);font-weight:500}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
-    .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}}
+    .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}
+    .mapa-duo{grid-template-columns:1fr}}
   @media (max-width:720px){
     body{flex-direction:column;padding-bottom:56px}
     .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:52px;
@@ -312,10 +319,20 @@
 
   <div class="grade grade-distribuicao" id="distribuicao">
     <section class="cartao">
-      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Polígonos do filtro · sem tiles</em></div>
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Município + zoom · sem tiles</em></div>
       <div class="corpo">
-        <svg class="mapa" id="mapa" viewBox="0 0 720 240" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
-        <p class="mapa-estado" id="mapa-estado">O mapa desenha os polígonos dos imóveis devolvidos pela consulta.</p>
+        <div class="mapa-duo">
+          <div class="mapa-pane">
+            <div class="mapa-chips"><span id="mapa-mun-titulo">Município inteiro</span><span id="mapa-mun-chip">Amostra até o teto da API</span></div>
+            <svg class="mapa" id="mapa-mun" viewBox="0 0 720 240" role="img" aria-label="Amostra de perímetros do município"></svg>
+            <p class="mapa-estado" id="mapa-mun-estado">O contexto municipal aparece quando o filtro traz município.</p>
+          </div>
+          <div class="mapa-pane">
+            <div class="mapa-chips"><span id="mapa-zoom-chip">Zoom do resultado</span><span>Mapa: só geometria devolvida</span></div>
+            <svg class="mapa" id="mapa" viewBox="0 0 720 240" role="img" aria-label="Mapa com os polígonos dos imóveis do resultado"></svg>
+            <p class="mapa-estado" id="mapa-estado">O zoom desenha os polígonos devolvidos pela consulta.</p>
+          </div>
+        </div>
       </div>
     </section>
     <div class="col-dir">
@@ -617,13 +634,11 @@ function visitarCoordenadas(coords, fn) {
   for (const parte of coords) visitarCoordenadas(parte, fn);
 }
 
-function desenharMapa(dados) {
-  const svg = $("mapa");
-  const estado = $("mapa-estado");
+function desenharMapaEm(svg, estado, dados, estilo) {
   svg.innerHTML = "";
   const features = dados.features || [];
   if (!features.length) {
-    estado.textContent = "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.";
+    estado.textContent = estilo.vazio;
     return;
   }
   let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
@@ -638,7 +653,7 @@ function desenharMapa(dados) {
     }
   }
   if (!isFinite(minLon)) {
-    estado.textContent = "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.";
+    estado.textContent = estilo.vazio;
     return;
   }
   // Projeção linear lon/lat; altura compacta (mockup d3-1 / demo).
@@ -662,51 +677,138 @@ function desenharMapa(dados) {
         }).join(" ") + " Z ";
       }
       path.setAttribute("d", d.trim());
-      path.setAttribute("fill", "#f5a524");
-      path.setAttribute("fill-opacity", "0.35");
+      path.setAttribute("fill", estilo.fill);
+      path.setAttribute("fill-opacity", estilo.fillOpacity);
       path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("stroke", "#f5a524");
-      path.setAttribute("stroke-width", "0.7");
+      path.setAttribute("stroke", estilo.stroke);
+      path.setAttribute("stroke-width", estilo.strokeWidth);
       const titulo = document.createElementNS(ns, "title");
       titulo.textContent = texto((f.properties || {}).cod_imovel);
       path.appendChild(titulo);
       svg.appendChild(path);
     }
   }
-  let mensagemMapa = "Mapa com " + fmt.format(dados.n_geometrias) + " de " +
-    fmt.format(dados.n_devolvidos) + " imóveis devolvidos pela consulta (" +
-    fmt.format(dados.n_resultados) + " no total).";
-  if (dados.truncado) {
-    mensagemMapa += " Mapa limitado aos imóveis desta página do resultado; aumente o limite para desenhar mais.";
+  estado.textContent = estilo.mensagem(dados);
+}
+
+const ESTILO_MAPA_MUN = {
+  fill: "#2dd4e8",
+  fillOpacity: "0.22",
+  stroke: "#2dd4e8",
+  strokeWidth: "0.55",
+  vazio: "Nenhum polígono nesta amostra municipal; o zoom do resultado e a tabela continuam.",
+  mensagem(dados) {
+    let msg = "Amostra com " + fmt.format(dados.n_geometrias) + " polígonos de " +
+      fmt.format(dados.n_devolvidos) + " imóveis (" + fmt.format(dados.n_resultados) +
+      " no WFS do município; sem os outros filtros da consulta).";
+    if (dados.truncado) msg += " Truncado ao teto da API.";
+    if ((dados.avisos || []).length) msg += " " + dados.avisos.join(" ");
+    return msg;
   }
-  estado.textContent = mensagemMapa;
+};
+
+const ESTILO_MAPA_ZOOM = {
+  fill: "#f5a524",
+  fillOpacity: "0.35",
+  stroke: "#f5a524",
+  strokeWidth: "0.7",
+  vazio: "Nenhum polígono para desenhar neste resultado; os imóveis continuam na tabela.",
+  mensagem(dados) {
+    let msg = "Zoom com " + fmt.format(dados.n_geometrias) + " de " +
+      fmt.format(dados.n_devolvidos) + " imóveis devolvidos (" +
+      fmt.format(dados.n_resultados) + " no total).";
+    if (dados.truncado) {
+      msg += " Mapa limitado aos imóveis desta página; aumente o limite para desenhar mais.";
+    }
+    if ((dados.avisos || []).length) msg += " " + dados.avisos.join(" ");
+    return msg;
+  }
+};
+
+async function fetchMapa(corpo) {
+  const r = await fetch("/v1/mapa", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(corpo || {})
+  });
+  if (!r.ok) {
+    const detalhe = await detalheDe(r);
+    const err = new Error(detalhe || "geometria indisponível neste ambiente");
+    err.detalhe = detalhe || "geometria indisponível neste ambiente";
+    throw err;
+  }
+  return r.json();
 }
 
 async function pedirMapa(filtro, seq) {
-  const estado = $("mapa-estado");
+  const estadoZoom = $("mapa-estado");
+  const estadoMun = $("mapa-mun-estado");
+  const tituloMun = $("mapa-mun-titulo");
+  const chipMun = $("mapa-mun-chip");
+  const chipZoom = $("mapa-zoom-chip");
   $("mapa").innerHTML = "";
-  estado.textContent = "A carregar a geometria dos imóveis…";
+  $("mapa-mun").innerHTML = "";
+  estadoZoom.textContent = "A carregar a geometria dos imóveis…";
+  chipZoom.textContent = "Zoom do resultado";
+  const municipios = (filtro || {}).cod_municipio_ibge || [];
+  const munUnico = municipios.length === 1 ? municipios[0] : null;
+  if (munUnico) {
+    tituloMun.textContent = "Município inteiro";
+    estadoMun.textContent = "A carregar a amostra do município…";
+    chipMun.textContent = "Amostra até o teto da API";
+  } else if (municipios.length > 1) {
+    tituloMun.textContent = "Contexto municipal";
+    chipMun.textContent = "Vários municípios no filtro";
+    estadoMun.textContent =
+      "Com vários municípios no filtro não mostro uma amostra de um só; o zoom usa o resultado completo.";
+  } else {
+    tituloMun.textContent = "Contexto municipal";
+    chipMun.textContent = "Sem município no filtro";
+    estadoMun.textContent =
+      "Sem município no filtro — o contexto municipal não entra; o zoom usa só o resultado.";
+  }
+
+  const pZoom = fetchMapa(filtro || {}).then(
+    dados => ({ok: true, dados}),
+    err => ({ok: false, detalhe: err.detalhe || err.message})
+  );
+  const pMun = munUnico
+    ? fetchMapa({cod_municipio_ibge: [munUnico], limite: 1000}).then(
+        dados => ({ok: true, dados}),
+        err => ({ok: false, detalhe: err.detalhe || err.message})
+      )
+    : Promise.resolve(null);
+
   try {
-    const r = await fetch("/v1/mapa", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(filtro || {})
-    });
+    const [zoom, municipal] = await Promise.all([pZoom, pMun]);
     if (!pedidoRecente(seq)) return;
-    if (!r.ok) {
-      const detalhe = await detalheDe(r);
-      if (!pedidoRecente(seq)) return;
-      // Degradação honesta: sem geometria, a tabela continua a mandar.
-      estado.textContent = (detalhe || "geometria indisponível neste ambiente") +
+    if (zoom.ok) {
+      desenharMapaEm($("mapa"), estadoZoom, zoom.dados, ESTILO_MAPA_ZOOM);
+      const nGeo = zoom.dados.n_geometrias || (zoom.dados.features || []).length;
+      const nTot = zoom.dados.n_resultados || nGeo;
+      chipZoom.textContent = fmt.format(nGeo) + " dos " + fmt.format(nTot) + " imóveis";
+    } else {
+      estadoZoom.textContent = zoom.detalhe +
         " A tabela abaixo continua completa e utilizável.";
-      return;
     }
-    const dados = await r.json();
-    if (!pedidoRecente(seq)) return;
-    desenharMapa(dados);
+    if (!municipal) return;
+    if (municipal.ok) {
+      desenharMapaEm($("mapa-mun"), estadoMun, municipal.dados, ESTILO_MAPA_MUN);
+      const nDev = municipal.dados.n_devolvidos || (municipal.dados.features || []).length;
+      const nTot = municipal.dados.n_resultados || nDev;
+      chipMun.textContent = "Amostra " + fmt.format(nDev) + " de " + fmt.format(nTot);
+    } else {
+      estadoMun.textContent = municipal.detalhe +
+        " O zoom do resultado e a tabela continuam utilizáveis.";
+    }
   } catch (e) {
     if (!pedidoRecente(seq)) return;
-    estado.textContent = "Não consegui pedir o mapa neste ambiente. A tabela abaixo continua completa e utilizável.";
+    estadoZoom.textContent =
+      "Não consegui pedir o mapa neste ambiente. A tabela abaixo continua completa e utilizável.";
+    if (munUnico) {
+      estadoMun.textContent =
+        "Não consegui pedir a amostra municipal neste ambiente.";
+    }
   }
 }
 
