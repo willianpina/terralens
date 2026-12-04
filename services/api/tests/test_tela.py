@@ -132,7 +132,8 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert 'href="#distribuicao"' in r.text
     assert 'id="mapa-cena"' in r.text
     assert 'id="mapa-zoom-painel"' in r.text
-    assert "Arraste para ampliar" in r.text
+    assert "Arraste área = painel" in r.text
+    assert "Roda para zoom" in r.text
     assert "mapa-legenda" in r.text
     assert "Resultado da consulta" in r.text
     assert "Demais perímetros" in r.text
@@ -140,6 +141,10 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "MAPA_ALTURA = 420" in r.text
     assert "abrirZoomMapa" in r.text
     assert "ligarInteracaoMapa" in r.text
+    assert "zoomMapaEm" in r.text
+    assert 'id="mapa-btn-mais"' in r.text
+    assert 'id="mapa-btn-menos"' in r.text
+    assert 'id="mapa-btn-reset"' in r.text
     assert 'fill: "#f5a524"' in r.text
     assert 'stroke: "#354d60"' in r.text
     assert "limite: 1000" in r.text

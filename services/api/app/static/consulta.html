@@ -142,6 +142,13 @@
     border-radius:999px;border:1px solid var(--ln2);background:rgba(13,22,32,.88);
     color:var(--mu);font-size:10px;letter-spacing:.02em}
   .mapa-chips span.am{color:var(--am);border-color:rgba(245,165,36,.45)}
+  .mapa-zoom-ctrls{position:absolute;right:12px;top:12px;z-index:5;display:flex;gap:4px;pointer-events:auto}
+  .mapa-zoom-ctrls button{width:28px;height:28px;padding:0;border-radius:6px;border:1px solid var(--ln2);
+    background:rgba(13,22,32,.92);color:var(--tx);font-size:16px;line-height:1;cursor:pointer}
+  .mapa-zoom-ctrls button:hover{border-color:var(--cy);color:var(--cy)}
+  .mapa-zoom-ctrls button:disabled{opacity:.35;cursor:default;border-color:var(--ln);color:var(--mu2)}
+  .mapa-cena.pan{cursor:grab}
+  .mapa-cena.pan.arrastando{cursor:grabbing}
   svg.mapa{width:100%;height:100%;display:block;background:transparent;border:0;border-radius:0;max-height:none}
   svg.mapa path.resultado{cursor:pointer}
   svg.mapa path.resultado:hover{fill-opacity:.55;stroke-width:1.1}
@@ -348,14 +355,19 @@
 
   <div class="grade grade-distribuicao" id="distribuicao">
     <section class="cartao mapa-cartao">
-      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Arraste uma área ou clique num polígono · sem tiles</em></div>
+      <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Roda para zoom · Shift+arrastar para pan · sem tiles</em></div>
       <div class="corpo">
         <div class="mapa-shell">
           <div class="mapa-cena" id="mapa-cena">
             <div class="mapa-chips">
               <span id="mapa-mun-titulo">Município</span>
               <span id="mapa-mun-chip">Amostra até o teto da API</span>
-              <span>Arraste para ampliar</span>
+              <span>Arraste área = painel</span>
+            </div>
+            <div class="mapa-zoom-ctrls" role="group" aria-label="Zoom do mapa">
+              <button type="button" id="mapa-btn-mais" title="Aproximar (+)">+</button>
+              <button type="button" id="mapa-btn-menos" title="Afastar (−)">−</button>
+              <button type="button" id="mapa-btn-reset" title="Vista completa do município">⊡</button>
             </div>
             <svg class="mapa" id="mapa" viewBox="0 0 720 420" role="img" aria-label="Mapa do município com o resultado destacado"></svg>
             <div class="mapa-sel" id="mapa-sel" aria-hidden="true"></div>
@@ -371,7 +383,7 @@
           <div class="mapa-legenda">
             <span><i class="leg-am"></i>Resultado da consulta</span>
             <span><i class="leg-out"></i>Demais perímetros</span>
-            <p class="mapa-estado" id="mapa-estado">Um mapa cheio: clique num polígono ou arraste uma área para abrir o zoom.</p>
+            <p class="mapa-estado" id="mapa-estado">Roda do rato ou +/− para zoom; Shift+arrastar para pan; clique ou arraste área para o painel.</p>
           </div>
         </div>
       </div>
@@ -695,7 +707,10 @@ const ESTILO_RESULTADO = {
 
 let mapaContexto = null;
 let mapaArrasto = null;
+let mapaPan = null;
 let mapaIgnorarClick = false;
+let mapaVista = {x: 0, y: 0, w: MAPA_LARGURA, h: MAPA_ALTURA};
+const MAPA_ZOOM_MIN = 0.12;
 
 function bboxDeFeatures(features) {
   let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
@@ -787,9 +802,9 @@ function mensagemMapaCurta(resultado, municipal) {
     partes.push(municipal.detalhe);
   }
   if (!partes.length) {
-    return "Clique num polígono ou arraste uma área para ampliar · tabela abaixo utilizável.";
+    return "Roda ou +/− para zoom · Shift+arrastar para pan · tabela abaixo utilizável.";
   }
-  return partes.join(" · ") + " · arraste ou clique para ampliar.";
+  return partes.join(" · ") + " · roda/+/− para zoom.";
 }
 
 async function fetchMapa(corpo) {
@@ -854,6 +869,44 @@ function abrirZoomMapa(bbox, rotulo) {
   $("mapa-zoom-painel").hidden = false;
 }
 
+function aplicarVistaMapa(x, y, w, h) {
+  const aspect = MAPA_LARGURA / MAPA_ALTURA;
+  const minW = MAPA_LARGURA * MAPA_ZOOM_MIN;
+  const minH = MAPA_ALTURA * MAPA_ZOOM_MIN;
+  w = Math.min(MAPA_LARGURA, Math.max(minW, w));
+  h = Math.min(MAPA_ALTURA, Math.max(minH, h));
+  if (w / h > aspect) h = w / aspect;
+  else w = h * aspect;
+  w = Math.min(MAPA_LARGURA, Math.max(minW, w));
+  h = Math.min(MAPA_ALTURA, Math.max(minH, h));
+  x = Math.min(Math.max(0, x), MAPA_LARGURA - w);
+  y = Math.min(Math.max(0, y), MAPA_ALTURA - h);
+  mapaVista = {x, y, w, h};
+  $("mapa").setAttribute("viewBox",
+    x.toFixed(2) + " " + y.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2));
+  const pertoMax = w >= MAPA_LARGURA * 0.995;
+  const pertoMin = w <= minW * 1.02;
+  $("mapa-btn-menos").disabled = pertoMax;
+  $("mapa-btn-mais").disabled = pertoMin;
+  $("mapa-btn-reset").disabled = pertoMax;
+  $("mapa-cena").classList.toggle("pan", !pertoMax);
+}
+
+function resetVistaMapa() {
+  aplicarVistaMapa(0, 0, MAPA_LARGURA, MAPA_ALTURA);
+}
+
+function zoomMapaEm(fator, cx, cy) {
+  const vb = mapaVista;
+  const centroX = cx === undefined ? vb.x + vb.w / 2 : cx;
+  const centroY = cy === undefined ? vb.y + vb.h / 2 : cy;
+  const nw = vb.w * fator;
+  const nh = vb.h * fator;
+  const rx = vb.w ? (centroX - vb.x) / vb.w : 0.5;
+  const ry = vb.h ? (centroY - vb.y) / vb.h : 0.5;
+  aplicarVistaMapa(centroX - rx * nw, centroY - ry * nh, nw, nh);
+}
+
 function desenharMapaContexto(munDados, resultDados) {
   const svg = $("mapa");
   svg.innerHTML = "";
@@ -866,6 +919,7 @@ function desenharMapaContexto(munDados, resultDados) {
   const bbox = bboxDeFeatures(munFeats.length ? munFeats.concat(resultFeats) : resultFeats);
   if (!bbox) {
     mapaContexto = null;
+    resetVistaMapa();
     return;
   }
   const proj = projetorDe(bbox, MAPA_LARGURA, MAPA_ALTURA, MAPA_MARGEM);
@@ -876,6 +930,7 @@ function desenharMapaContexto(munDados, resultDados) {
     munFeats, resultFeats, resultCodes, bbox,
     projetar: proj.projetar, inverso: proj.inverso
   };
+  resetVistaMapa();
 }
 
 function pontoSvgDoEvento(ev) {
@@ -895,9 +950,10 @@ function actualizarBorracha(x0, y0, x1, y1) {
   const svg = $("mapa");
   const rect = svg.getBoundingClientRect();
   const cenaRect = cena.getBoundingClientRect();
+  const vb = mapaVista;
   const toLocal = (svgX, svgY) => ({
-    left: rect.left - cenaRect.left + (svgX / MAPA_LARGURA) * rect.width,
-    top: rect.top - cenaRect.top + (svgY / MAPA_ALTURA) * rect.height
+    left: rect.left - cenaRect.left + ((svgX - vb.x) / vb.w) * rect.width,
+    top: rect.top - cenaRect.top + ((svgY - vb.y) / vb.h) * rect.height
   });
   const a = toLocal(Math.min(x0, x1), Math.min(y0, y1));
   const b = toLocal(Math.max(x0, x1), Math.max(y0, y1));
@@ -913,6 +969,29 @@ function ligarInteracaoMapa() {
   const sel = $("mapa-sel");
   const svg = $("mapa");
   $("mapa-zoom-fechar").onclick = () => fecharZoomMapa();
+  $("mapa-btn-mais").onclick = () => {
+    if (!mapaContexto) return;
+    zoomMapaEm(0.78);
+  };
+  $("mapa-btn-menos").onclick = () => {
+    if (!mapaContexto) return;
+    zoomMapaEm(1.28);
+  };
+  $("mapa-btn-reset").onclick = () => resetVistaMapa();
+
+  cena.addEventListener("wheel", (ev) => {
+    if (!mapaContexto || ev.target.closest(".mapa-zoom")) return;
+    ev.preventDefault();
+    const p = pontoSvgDoEvento(ev);
+    if (!p) return;
+    zoomMapaEm(ev.deltaY < 0 ? 0.82 : 1.22, p.x, p.y);
+  }, {passive: false});
+  cena.addEventListener("auxclick", (ev) => {
+    if (ev.button === 1) ev.preventDefault();
+  });
+  cena.addEventListener("contextmenu", (ev) => {
+    if (mapaPan || ev.shiftKey) ev.preventDefault();
+  });
 
   svg.addEventListener("click", (ev) => {
     if (mapaIgnorarClick) return;
@@ -928,8 +1007,26 @@ function ligarInteracaoMapa() {
   });
 
   cena.addEventListener("mousedown", (ev) => {
-    if (ev.button !== 0 || !mapaContexto) return;
-    if (ev.target.closest(".mapa-zoom") || ev.target.closest("button")) return;
+    if (!mapaContexto) return;
+    if (ev.target.closest(".mapa-zoom") || ev.target.closest(".mapa-zoom-ctrls")) return;
+    const panCom =
+      ev.button === 1 ||
+      (ev.button === 0 && (ev.shiftKey || ev.altKey));
+    if (panCom) {
+      mapaPan = {
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        x: mapaVista.x,
+        y: mapaVista.y,
+        w: mapaVista.w,
+        h: mapaVista.h
+      };
+      mapaArrasto = null;
+      cena.classList.add("arrastando");
+      ev.preventDefault();
+      return;
+    }
+    if (ev.button !== 0) return;
     const p = pontoSvgDoEvento(ev);
     if (!p) return;
     mapaArrasto = {x0: p.x, y0: p.y, x1: p.x, y1: p.y, arrastou: false};
@@ -938,6 +1035,14 @@ function ligarInteracaoMapa() {
   });
 
   window.addEventListener("mousemove", (ev) => {
+    if (mapaPan) {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dx = (ev.clientX - mapaPan.clientX) * (mapaPan.w / rect.width);
+      const dy = (ev.clientY - mapaPan.clientY) * (mapaPan.h / rect.height);
+      aplicarVistaMapa(mapaPan.x - dx, mapaPan.y - dy, mapaPan.w, mapaPan.h);
+      return;
+    }
     if (!mapaArrasto) return;
     const p = pontoSvgDoEvento(ev);
     if (!p) return;
@@ -950,6 +1055,13 @@ function ligarInteracaoMapa() {
   });
 
   window.addEventListener("mouseup", () => {
+    if (mapaPan) {
+      mapaPan = null;
+      cena.classList.remove("arrastando");
+      mapaIgnorarClick = true;
+      setTimeout(() => { mapaIgnorarClick = false; }, 0);
+      return;
+    }
     if (!mapaArrasto || !mapaContexto) {
       mapaArrasto = null;
       sel.style.display = "none";
