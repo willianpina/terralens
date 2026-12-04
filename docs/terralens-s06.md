@@ -106,6 +106,13 @@ rate-limit (sem política definida) e deploy.
   ("recusou o pedido (HTTP 404): …") em vez do genérico "não está
   acessível", que escondia a causa; sem resposta, mantém-se a
   mensagem de acessibilidade.
+  **Adenda 4 (04/12/2026, decisão do mantenedor):** a demonstração
+  pública da Terralens **não** inclui a área Administrativa nem login
+  Gov.br. Admin + chave ficam só em ambiente local/privado; no deploy
+  público a chave entra por secret do host e as rotas `/v1/admin/*`
+  e `/terralens/admin.html` não são expostas. Gov.br fica para
+  pós-inscrição / piloto B2G. Contrato completo em
+  `docs/decisao-publicacao-terralens.md`.
 - **APP a recompor (R9) em tabela própria.** `app_recompor` é carregada
   na ingestão a partir de `wfs/app_recompor_por_imovel.csv` (a mesma
   fonte da R9), sem geometria, para o filtro e o resumo poderem contar

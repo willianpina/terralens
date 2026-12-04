@@ -195,7 +195,7 @@ def test_grok_sem_chave_indisponivel(monkeypatch) -> None:
 
 
 def test_maritaca_sem_chave_indisponivel() -> None:
-    with pytest.raises(TradutorIndisponivel, match="área Administrativa"):
+    with pytest.raises(TradutorIndisponivel, match="TERRALENS_MARITACA_API_KEY"):
         MaritacaTradutor().traduzir("qualquer pergunta")
 
 

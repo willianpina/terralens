@@ -17,16 +17,10 @@ import os
 import re
 import threading
 from datetime import date
+from pathlib import Path
 from typing import Any, Literal
 
-from pathlib import Path
-
 import duckdb
-from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ValidationError, model_validator
-
 from carcore.consulta.executar import (
     _fontes,
     consultar,
@@ -36,8 +30,13 @@ from carcore.consulta.executar import (
 )
 from carcore.consulta.filtros import Filtro
 from carcore.consulta.triagem import lote_triagem
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from app.configuracao import ConfiguracaoTradutor
+from app.configuracao import ConfiguracaoTradutor, modo_publico
+from app.limite_perguntar import NOME_CONTADOR, ContadorPerguntar, limite_perguntar
 from app.medidor import com_medidor
 from app.tradutor import (
     TraducaoInvalida,
@@ -293,6 +292,14 @@ def create_app(
     app.state.tradutor = (
         tradutor if tradutor is not None else app.state.config_tradutor.construir()
     )
+    app.state.modo_publico = modo_publico()
+    _limite = limite_perguntar(app.state.modo_publico)
+    _caminho_contador = (
+        app.state.config_tradutor.caminho.with_name(NOME_CONTADOR)
+        if _limite > 0
+        else None
+    )
+    app.state.contador_perguntar = ContadorPerguntar(_limite, _caminho_contador)
     # Memória da indisponibilidade da geometria neste ambiente: uma
     # vez falhado o `LOAD spatial`, não se volta a tentar neste
     # processo (no Windows, cada tentativa pode abrir a janela de
@@ -307,6 +314,14 @@ def create_app(
     )
     app.state.geojson_indisponivel = False
 
+    # No modo público a área Admin não existe na internet (decisão
+    # 04/12/2026). Rotas e página devolvem 404 antes do estático.
+    if app.state.modo_publico:
+
+        @app.get("/terralens/admin.html")
+        def _admin_html_ausente() -> None:
+            raise HTTPException(status_code=404, detail="não encontrado")
+
     # A tela é servida pela própria API (mesma origem; sem CORS): os
     # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
     _estatico = Path(__file__).parent / "static"
@@ -314,6 +329,15 @@ def create_app(
         app.mount(
             "/terralens", StaticFiles(directory=_estatico, html=True), name="terralens"
         )
+
+    @app.get("/v1/demo")
+    def estado_demo(request: Request) -> dict[str, Any]:
+        """Estado da demo pública: modo, teto de perguntas (sem segredos)."""
+        contador: ContadorPerguntar = request.app.state.contador_perguntar
+        return {
+            "modo_publico": bool(request.app.state.modo_publico),
+            "perguntar": contador.estado(),
+        }
 
     @app.get("/v1/imoveis")
     def listar_imoveis(request: Request) -> Response:
@@ -486,6 +510,16 @@ def create_app(
     def perguntar(request: Request, pedido: PerguntaHTTP) -> Response:
         # A pergunta nunca é registada: só o filtro traduzido circula, e
         # ele só executa depois de validado pelo Filtro fechado do motor.
+        # Teto (modo público): conta antes da chamada ao fornecedor pago.
+        contador: ContadorPerguntar = request.app.state.contador_perguntar
+        if not contador.consumir():
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "limite de perguntas em linguagem natural esgotado nesta "
+                    "demonstração; use os filtros manuais, o painel ou a triagem"
+                ),
+            )
         try:
             bruto = request.app.state.tradutor.traduzir(pedido.pergunta)
             filtro = filtro_da_traducao(bruto)
@@ -526,13 +560,19 @@ def create_app(
         with request.app.state.trava_motor:
             return {"fontes": _fontes(request.app.state.con)}
 
+    def _admin_bloqueado(request: Request) -> None:
+        if request.app.state.modo_publico:
+            raise HTTPException(status_code=404, detail="não encontrado")
+
     @app.get("/v1/admin/tradutor")
     def estado_tradutor(request: Request) -> dict[str, Any]:
         """Estado do tradutor para a área Administrativa (sem segredos).
 
         Devolve fornecedor/modelo ativos e se a chave da Maritaca está
-        configurada no servidor — nunca o valor da chave.
+        configurada no servidor — nunca o valor da chave. Ausente no
+        modo público.
         """
+        _admin_bloqueado(request)
         return request.app.state.config_tradutor.estado()
 
     @app.put("/v1/admin/tradutor")
@@ -544,8 +584,9 @@ def create_app(
         A escolha fica persistida no servidor (`terralens-config.json`
         ao lado do banco) e o `/v1/perguntar` passa a usar o novo
         tradutor na pergunta seguinte. Área sem autenticação: é o
-        ambiente de demonstração local.
+        ambiente de demonstração local. Ausente no modo público.
         """
+        _admin_bloqueado(request)
         config = request.app.state.config_tradutor
         try:
             config.guardar(pedido.fornecedor, pedido.modelo)
@@ -562,8 +603,10 @@ def create_app(
 
         Fica em `terralens-segredos.json` no servidor (fora do
         repositório) e passa a valer sem reiniciar. A resposta é o
-        estado, que nunca inclui o valor da chave.
+        estado, que nunca inclui o valor da chave. Ausente no modo
+        público (aí a chave entra por `TERRALENS_MARITACA_API_KEY`).
         """
+        _admin_bloqueado(request)
         config = request.app.state.config_tradutor
         try:
             config.guardar_chave_maritaca(pedido.chave)
@@ -575,6 +618,7 @@ def create_app(
     @app.delete("/v1/admin/tradutor/chave")
     def remover_chave_maritaca(request: Request) -> dict[str, Any]:
         """Apaga a chave guardada na tela (a do ambiente não se toca)."""
+        _admin_bloqueado(request)
         config = request.app.state.config_tradutor
         config.remover_chave_maritaca()
         request.app.state.tradutor = config.construir()

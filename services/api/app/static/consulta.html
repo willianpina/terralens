@@ -788,6 +788,16 @@ async function perguntar() {
       secao.scrollIntoView({behavior: "smooth", block: "start"});
       return;
     }
+    if (r.status === 429) {
+      const detalhe = await detalheDe(r);
+      if (!pedidoRecente(seq)) return;
+      mostrarMensagem((detalhe || "limite de perguntas esgotado") +
+        " Use os filtros estruturados, o painel ou a triagem.", true);
+      const secao = $("filtros-estruturados");
+      secao.hidden = false;
+      secao.classList.add("destaque");
+      return;
+    }
     if (!r.ok) {
       mostrarMensagem("Não consegui concluir a pergunta (" + r.status + "). Tente de novo ou use os filtros estruturados.", true);
       return;
@@ -881,6 +891,11 @@ $("btn-editar-filtros").addEventListener("click", () => {
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-csv").addEventListener("click", () => transferir("csv"));
 $("btn-json").addEventListener("click", () => transferir("json"));
+fetch("/v1/demo").then(r => r.json()).then(d => {
+  if (d.modo_publico) {
+    document.querySelectorAll('a[href="/terralens/admin.html"]').forEach(a => a.remove());
+  }
+}).catch(() => {});
 </script>
 </body>
 </html>

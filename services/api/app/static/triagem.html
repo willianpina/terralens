@@ -530,6 +530,11 @@ $("btn-exportar").addEventListener("click", exportar);
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
 carregar();
+fetch("/v1/demo").then(r => r.json()).then(d => {
+  if (d.modo_publico) {
+    document.querySelectorAll('a[href="/terralens/admin.html"]').forEach(a => a.remove());
+  }
+}).catch(() => {});
 </script>
 </body>
 </html>

@@ -17,7 +17,7 @@ repositório) não se edita.
 | `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa` |
 | `d3-3` Painel municipal | Observatório: 2.897 WFS, 2.260 Temas, condição dos perímetros, sobreposições (484), série mensal 2026 | `GET /v1/municipios/{ibge}/resumo` | **Entregue.** Medido contra `d3-3-minima` (ver "Alinhamento visual ao modelo aprovado") |
 | `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
-| Administração (operacional, fora das `d3-*`) | Fornecedor que traduz a pergunta: Maritaca AI (`sabia-4`; também `sabiazinho-4` e `S5`) ou Ollama local, modelo e o lançamento da chave da Maritaca | `GET/PUT /v1/admin/tradutor`, `PUT/DELETE /v1/admin/tradutor/chave` | **Entregue (03/12/2026).** Página em `/terralens/admin.html`, uma coluna só (formulário + teste). Escolha e chave persistidas no servidor, em ficheiros separados ao lado do banco (o de segredos fora do repositório); a chave lança-se **apenas** nesta tela e nunca é mostrada. Sem autenticação — ambiente de demonstração local. Decisão e adendas à W5 em `docs/terralens-s06.md` |
+| Administração (operacional, fora das `d3-*`) | Fornecedor que traduz a pergunta: Maritaca AI (`sabia-4`; também `sabiazinho-4` e `S5`) ou Ollama local, modelo e o lançamento da chave da Maritaca | `GET/PUT /v1/admin/tradutor`, `PUT/DELETE /v1/admin/tradutor/chave` | **Entregue (03/12/2026) — só local.** Página em `/terralens/admin.html`. Sem autenticação: **proibida na internet**. No deploy público estas rotas não se expõem; a chave entra por secret do host. Gov.br = pós-inscrição. Ver `docs/decisao-publicacao-terralens.md` e adenda 4 em `docs/terralens-s06.md` |
 | Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Por desenhar.** As telas `c-m1`–`c-m4` e a `telas-celular-spec.md` do planejamento são do **Prumo Rural (Desafio 1)** — outro produto, fora deste âmbito. No Desafio 3, o telefone é só o ecrã: quem traduz e calcula é o servidor |
 
 ## Deltas a reconciliar (por tela)
@@ -85,13 +85,13 @@ build de frontend, sem CORS (mesma origem), sem infraestrutura nova —
 e sem fechar portas: se um dia justificar uma SPA, troca-se só a
 camada visual.
 
-O Desafio **não** pede servidor público nesta fase: o Manual do
-Participante exige solução com "funcionamento comprovado (MVP ou
-versão final)" que "pode ser demonstrada em ambiente real de teste", e
-a Fase 1 é seleção por propostas (Demoday é da Fase 2). Como tela e API
-são um serviço só, publicar num servidor com endereço acessível é um
-passo opcional posterior, **sem mudar código** (nesse caso a pergunta
-pode usar o Ollama instalado no próprio servidor).
+A Fase 1 valoriza protótipo demonstrável; a ficha afirma "no ar" com
+URL. A decisão de 04/12/2026 (`docs/decisao-publicacao-terralens.md`)
+é publicar **só** consulta, painel, triagem e OpenAPI de leitura —
+**sem** área Administrativa e **sem** Gov.br nesta fase. Publicar
+exige: (1) ocultar `/terralens/admin.html` e `/v1/admin/*` no host
+público; (2) chave da Maritaca por secret do host; (3) URL e data na
+ficha.
 
 Fases: (1) fundação `/terralens`; (2) painel `d3-3`; (3) consulta
 `d3-1` — **entregue** (ver abaixo); (4) responsivo; (5) triagem

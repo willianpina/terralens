@@ -83,8 +83,8 @@ def _medir_maritaca(perguntas: list[dict]) -> None:
     chave = ConfiguracaoTradutor().chave_maritaca()
     if not chave:
         print(
-            "Maritaca sem chave: lance a chave na área Administrativa "
-            "(ou aponte TERRALENS_CONFIG_PATH para a configuração do servidor)."
+            "Maritaca sem chave: defina TERRALENS_MARITACA_API_KEY "
+            "ou lance a chave na área Administrativa."
         )
         return
     for modelo in MODELOS_MARITACA:

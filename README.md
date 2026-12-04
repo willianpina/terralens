@@ -50,25 +50,31 @@ partir de `imovel_fato`) e `POST /v1/triagem` (triagem de 1 a 500
 códigos de CAR submetidos: cada código é conferido com o formato
 oficial e devolvido como encontrado, sem fatos neste snapshot ou
 inválido — nunca ignorado em silêncio),
-`GET /v1/fontes` e `GET/PUT /v1/admin/tradutor` (fornecedor de
-tradução da pergunta: Maritaca ou Ollama), com JSON ou CSV
-(`"formato": "csv"`). Ela abre um ficheiro DuckDB já ingerido **só
-em leitura**, apontado pela variável de ambiente
-`TERRALENS_DUCKDB_PATH`. A chave da Maritaca lança-se apenas na área
-Administrativa (`/terralens/admin.html`) e fica guardada só no
-servidor — nunca é mostrada no browser nem entra no repositório:
+`GET /v1/fontes`, `GET /v1/demo` (modo público e teto de perguntas) e
+`GET/PUT /v1/admin/tradutor` (só em local — no modo público dá 404),
+com JSON ou CSV (`"formato": "csv"`). Ela abre um ficheiro DuckDB já
+ingerido **só em leitura**, apontado por `TERRALENS_DUCKDB_PATH`.
+
+A chave da Maritaca: em local, na área Administrativa
+(`/terralens/admin.html`); no deploy público, só por
+`TERRALENS_MARITACA_API_KEY`. Nunca é mostrada no browser nem entra
+no repositório. Demo pública:
 
     $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
+    $env:TERRALENS_MODO_PUBLICO="1"
+    $env:TERRALENS_MARITACA_API_KEY="…"
+    # opcional: $env:TERRALENS_PERGUNTAR_LIMITE="20"
     $env:PYTHONPATH="packages\carcore;services\api"
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
-A própria API serve a tela na mesma origem, sem números escritos à
-mão: o painel municipal em `/terralens/`, a consulta inteligente
-(`d3-1`: pergunta, filtro confirmado, resultados e mapa) em
-`/terralens/consulta.html`, a triagem em lote (`d3-2`: fatos
-públicos imóvel a imóvel) em `/terralens/triagem.html` e a área
-Administrativa (fornecedor de tradução da pergunta) em
-`/terralens/admin.html`. Ver `docs/tela-terralens.md`.
+Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar e
+`POST /v1/perguntar` tem teto de 20 chamadas (ajustável). Filtros,
+painel e triagem não contam. Ver `docs/decisao-publicacao-terralens.md`.
+
+A própria API serve a tela na mesma origem: painel em `/terralens/`,
+consulta em `/terralens/consulta.html`, triagem em
+`/terralens/triagem.html`; Admin só em local. Ver
+`docs/tela-terralens.md`.
 
 Testes da API (contra os snapshots reais, sem rede):
 

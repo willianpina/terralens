@@ -25,13 +25,13 @@ import urllib.request
 from datetime import date
 from typing import Any, Protocol
 
-from pydantic import ValidationError
-
 from carcore.consulta.filtros import Filtro
+from pydantic import ValidationError
 
 ENV_TRADUTOR = "TERRALENS_TRADUTOR"
 ENV_OLLAMA_URL = "TERRALENS_OLLAMA_URL"
 ENV_OLLAMA_MODELO = "TERRALENS_OLLAMA_MODELO"
+ENV_MARITACA_API_KEY = "TERRALENS_MARITACA_API_KEY"
 ENV_MARITACA_MODELO = "TERRALENS_MARITACA_MODELO"
 ENV_GROK_MODELO = "TERRALENS_GROK_MODELO"
 ENV_XAI_API_KEY = "XAI_API_KEY"
@@ -172,18 +172,19 @@ class MaritacaTradutor:
     """Maritaca AI (sabia-4 por defeito): API paga brasileira, PT forte.
 
     A pergunta sai desta máquina para `chat.maritaca.ai`. A chave é
-    injetada pela configuração — lançada na área Administrativa e
-    guardada só no servidor; não há outro caminho para ela.
-    ``ultimo_uso`` guarda o consumo de tokens da última resposta
-    (``usage`` da API), para o custo por pergunta ser medido, nunca
-    estimado (medição das 30 perguntas; README da sprint-08).
+    injetada pela configuração (ficheiro da área Administrativa ou
+    ``TERRALENS_MARITACA_API_KEY`` no deploy público) e vive só no
+    servidor. ``ultimo_uso`` guarda o consumo de tokens da última
+    resposta (``usage`` da API), para o custo por pergunta ser medido,
+    nunca estimado (medição das 30 perguntas; README da sprint-08).
     """
 
     fornecedor = "maritaca"
 
     def __init__(self, modelo: str | None = None, chave: str | None = None) -> None:
         self.modelo = modelo or os.environ.get(ENV_MARITACA_MODELO) or MARITACA_PADRAO_MODELO
-        self._chave = chave
+        # Chave explícita (config) tem prioridade; senão a do ambiente.
+        self._chave = chave or (os.environ.get(ENV_MARITACA_API_KEY) or "").strip() or None
         self.timeout = float(os.environ.get(ENV_TIMEOUT) or 60)
         self.ultimo_uso: dict[str, Any] | None = None
 
@@ -191,7 +192,8 @@ class MaritacaTradutor:
         chave = self._chave
         if not chave:
             raise TradutorIndisponivel(
-                "chave da Maritaca não configurada: lance-a na área Administrativa"
+                "chave da Maritaca não configurada: defina "
+                f"{ENV_MARITACA_API_KEY} ou lance-a na área Administrativa"
             )
         resposta = _post_json(
             MARITACA_URL,

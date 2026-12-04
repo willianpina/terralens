@@ -4,12 +4,13 @@ A escolha (fornecedor + modelo) vive num JSON pequeno ao lado do
 banco — `terralens-config.json` — e é aplicada sem reiniciar o
 serviço. Esse ficheiro **nunca** guarda segredos.
 
-A chave da Maritaca lança-se **apenas** nesta tela (decisão do
-mantenedor, 03/12/2026): fica num ficheiro separado,
-`terralens-segredos.json` (mesma pasta, fora do repositório), e a API
-só expõe se ela existe (`chave_configurada`) — nunca o valor. Não há
-outro caminho para a chave: sem ela guardada, o tradutor da Maritaca
-responde indisponível e a página diz onde a lançar.
+A chave da Maritaca resolve-se nesta ordem (decisão 04/12/2026):
+1. ficheiro `terralens-segredos.json` (lançada na tela Admin, local);
+2. variável de ambiente `TERRALENS_MARITACA_API_KEY` (deploy público).
+
+A API só expõe se ela existe (`chave_configurada`) — nunca o valor.
+No modo público a área Admin não é servida; a chave entra só pelo
+secret do host. Ver `docs/decisao-publicacao-terralens.md`.
 
 Ordem de resolução do fornecedor inicial: ficheiro guardado →
 `TERRALENS_TRADUTOR` (se for maritaca/ollama) → maritaca (defeito).
@@ -25,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from app.tradutor import (
+    ENV_MARITACA_API_KEY,
     ENV_MARITACA_MODELO,
     ENV_OLLAMA_MODELO,
     ENV_OLLAMA_URL,
@@ -39,8 +41,15 @@ from app.tradutor import (
 
 ENV_CAMINHO_CONFIG = "TERRALENS_CONFIG_PATH"
 ENV_DUCKDB = "TERRALENS_DUCKDB_PATH"
+ENV_MODO_PUBLICO = "TERRALENS_MODO_PUBLICO"
 NOME_FICHEIRO = "terralens-config.json"
 NOME_SEGREDOS = "terralens-segredos.json"
+
+
+def modo_publico() -> bool:
+    """True quando o host é a demo pública (admin fora da internet)."""
+    valor = (os.environ.get(ENV_MODO_PUBLICO) or "").strip().lower()
+    return valor in ("1", "true", "sim", "yes", "on")
 
 # Fornecedores que a área Administrativa pode escolher (sem o Grok).
 FORNECEDORES_UI = ("maritaca", "ollama")
@@ -167,8 +176,12 @@ class ConfiguracaoTradutor:
             pass
 
     def chave_maritaca(self) -> str | None:
-        """A chave lançada na tela, se estiver guardada; senão None."""
-        return self._segredos.get("maritaca_api_key")
+        """Chave da Maritaca: ficheiro da tela, senão variável de ambiente."""
+        ficheiro = self._segredos.get("maritaca_api_key")
+        if isinstance(ficheiro, str) and ficheiro.strip():
+            return ficheiro.strip()
+        ambiente = (os.environ.get(ENV_MARITACA_API_KEY) or "").strip()
+        return ambiente or None
 
     def construir(self) -> Tradutor:
         """Tradutor ativo conforme a escolha (modelo vazio = defeito)."""
@@ -199,9 +212,9 @@ class ConfiguracaoTradutor:
             },
             "avisos": [
                 "Área sem autenticação: ambiente de demonstração local.",
-                "Com a Maritaca, a pergunta sai desta máquina para a API "
-                "da Maritaca AI; com o Ollama, nada sai desta máquina.",
-                "A chave da Maritaca lança-se nesta tela e fica "
-                "guardada só no servidor; nunca é mostrada no browser.",
+                ("Com a Maritaca, a pergunta sai desta máquina para a API "
+                "da Maritaca AI; com o Ollama, nada sai desta máquina."),
+                ("A chave da Maritaca lança-se nesta tela e fica "
+                "guardada só no servidor; nunca é mostrada no browser."),
             ],
         }
