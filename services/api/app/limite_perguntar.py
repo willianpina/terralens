@@ -98,3 +98,13 @@ class ContadorPerguntar:
             self._usados += 1
             self._escrever()
             return True
+
+    def devolver(self) -> None:
+        """Desfaz a última reserva (tradutor indisponível, sem custo)."""
+        if self.limite <= 0:
+            return
+        with self._trava:
+            if self._usados <= 0:
+                return
+            self._usados -= 1
+            self._escrever()

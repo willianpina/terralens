@@ -31,14 +31,17 @@ trocaria um risco controlado (admin privado) por um risco de prazo
 
 1. `TERRALENS_MODO_PUBLICO=1` — `/terralens/admin.html` e
    `/v1/admin/*` respondem **404**; a navegação esconde o ícone Admin.
-2. Chave da Maritaca: ficheiro da tela (local) **ou**
-   `TERRALENS_MARITACA_API_KEY` (host público).
+2. Chave da Maritaca: no host público **só**
+   `TERRALENS_MARITACA_API_KEY` (o ficheiro `terralens-segredos.json`
+   é ignorado com `TERRALENS_MODO_PUBLICO=1`); em local, ficheiro da
+   tela Admin ou a mesma variável.
 3. Teto só em `POST /v1/perguntar` (caminho pago): defeito **20** no
    modo público (`TERRALENS_PERGUNTAR_LIMITE` para alterar). Filtros,
    painel, triagem e mapa **não** contam. Contador em
    `terralens-perguntar-contador.json`; esgotado → HTTP 429.
 4. `GET /v1/demo` expõe `modo_publico` e restantes do teto (sem
-   segredos).
+   segredos). No modo público `/docs`, `/redoc` e `/openapi.json`
+   ficam desligados.
 5. Gov.br fica para pós-inscrição / piloto B2G.
 
 Custo de referência do teto: 20 × R$ 0,0085 ≈ **R$ 0,17** (sabia-4,

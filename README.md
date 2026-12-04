@@ -56,9 +56,12 @@ com JSON ou CSV (`"formato": "csv"`). Ela abre um ficheiro DuckDB já
 ingerido **só em leitura**, apontado por `TERRALENS_DUCKDB_PATH`.
 
 A chave da Maritaca: em local, na área Administrativa
-(`/terralens/admin.html`); no deploy público, só por
-`TERRALENS_MARITACA_API_KEY`. Nunca é mostrada no browser nem entra
-no repositório. Demo pública:
+(`/terralens/admin.html`) ou `TERRALENS_MARITACA_API_KEY`; no deploy
+público, **só** por `TERRALENS_MARITACA_API_KEY` (o ficheiro
+`terralens-segredos.json` é ignorado). Nunca é mostrada no browser
+nem entra no repositório. No arranque a API lê `.env` na raiz do
+repo se existir (sem sobrescrever o ambiente já definido). Modelo em
+`.env.example`. Demo pública:
 
     $env:TERRALENS_DUCKDB_PATH="caminho\para\terralens.duckdb"
     $env:TERRALENS_MODO_PUBLICO="1"
@@ -67,9 +70,10 @@ no repositório. Demo pública:
     $env:PYTHONPATH="packages\carcore;services\api"
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
-Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar e
-`POST /v1/perguntar` tem teto de 20 chamadas (ajustável). Filtros,
-painel e triagem não contam. Ver `docs/decisao-publicacao-terralens.md`.
+Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar, `/docs` e
+OpenAPI desligam-se, e `POST /v1/perguntar` tem teto de 20 chamadas
+(ajustável). Filtros, painel e triagem não contam. Ver
+`docs/decisao-publicacao-terralens.md`.
 
 A própria API serve a tela na mesma origem: painel em `/terralens/`,
 consulta em `/terralens/consulta.html`, triagem em

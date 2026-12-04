@@ -4,13 +4,17 @@ A escolha (fornecedor + modelo) vive num JSON pequeno ao lado do
 banco — `terralens-config.json` — e é aplicada sem reiniciar o
 serviço. Esse ficheiro **nunca** guarda segredos.
 
-A chave da Maritaca resolve-se nesta ordem (decisão 04/12/2026):
-1. ficheiro `terralens-segredos.json` (lançada na tela Admin, local);
-2. variável de ambiente `TERRALENS_MARITACA_API_KEY` (deploy público).
+A chave da Maritaca resolve-se assim (decisão 04/12/2026 +
+endurecimento W4):
+- modo público (`TERRALENS_MODO_PUBLICO=1`): **só**
+  `TERRALENS_MARITACA_API_KEY` (secret do host); o ficheiro
+  `terralens-segredos.json` é ignorado de propósito;
+- modo local: ficheiro `terralens-segredos.json` (tela Admin),
+  senão a variável de ambiente.
 
 A API só expõe se ela existe (`chave_configurada`) — nunca o valor.
-No modo público a área Admin não é servida; a chave entra só pelo
-secret do host. Ver `docs/decisao-publicacao-terralens.md`.
+No modo público a área Admin não é servida. Ver
+`docs/decisao-publicacao-terralens.md`.
 
 Ordem de resolução do fornecedor inicial: ficheiro guardado →
 `TERRALENS_TRADUTOR` (se for maritaca/ollama) → maritaca (defeito).
@@ -176,12 +180,14 @@ class ConfiguracaoTradutor:
             pass
 
     def chave_maritaca(self) -> str | None:
-        """Chave da Maritaca: ficheiro da tela, senão variável de ambiente."""
+        """Chave da Maritaca conforme o modo (público = só ambiente)."""
+        ambiente = (os.environ.get(ENV_MARITACA_API_KEY) or "").strip() or None
+        if modo_publico():
+            return ambiente
         ficheiro = self._segredos.get("maritaca_api_key")
         if isinstance(ficheiro, str) and ficheiro.strip():
             return ficheiro.strip()
-        ambiente = (os.environ.get(ENV_MARITACA_API_KEY) or "").strip()
-        return ambiente or None
+        return ambiente
 
     def construir(self) -> Tradutor:
         """Tradutor ativo conforme a escolha (modelo vazio = defeito)."""

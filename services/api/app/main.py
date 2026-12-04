@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import sys
 import threading
 from datetime import date
 from pathlib import Path
@@ -36,6 +37,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from app.configuracao import ConfiguracaoTradutor, modo_publico
+from app.dotenv_local import carregar_dotenv
 from app.limite_perguntar import NOME_CONTADOR, ContadorPerguntar, limite_perguntar
 from app.medidor import com_medidor
 from app.tradutor import (
@@ -44,6 +46,11 @@ from app.tradutor import (
     TradutorIndisponivel,
     filtro_da_traducao,
 )
+
+# `.env` na raiz (se existir): preenche só o que o processo ainda não tem.
+# Em pytest não carrega o `.env` do desenvolvedor (os testes isolam o env).
+if "pytest" not in sys.modules:
+    carregar_dotenv()
 
 # Caminho do .duckdb lido pela API (sem segredo; só um caminho local).
 ENV_DUCKDB = "TERRALENS_DUCKDB_PATH"
@@ -272,6 +279,8 @@ def create_app(
             )
         con = duckdb.connect(caminho, read_only=True)
 
+    # Modo público: sem Admin, sem OpenAPI e chave só por secret do host.
+    publico = modo_publico()
     app = FastAPI(
         title="Terralens — API de filtros",
         description=(
@@ -280,6 +289,9 @@ def create_app(
             "PRODES ou DETER."
         ),
         version="0.1.0",
+        docs_url=None if publico else "/docs",
+        redoc_url=None if publico else "/redoc",
+        openapi_url=None if publico else "/openapi.json",
     )
     app.state.con = con
     # A página dispara consulta, resumo e mapa em paralelo sobre a
@@ -292,7 +304,7 @@ def create_app(
     app.state.tradutor = (
         tradutor if tradutor is not None else app.state.config_tradutor.construir()
     )
-    app.state.modo_publico = modo_publico()
+    app.state.modo_publico = publico
     _limite = limite_perguntar(app.state.modo_publico)
     _caminho_contador = (
         app.state.config_tradutor.caminho.with_name(NOME_CONTADOR)
@@ -510,7 +522,8 @@ def create_app(
     def perguntar(request: Request, pedido: PerguntaHTTP) -> Response:
         # A pergunta nunca é registada: só o filtro traduzido circula, e
         # ele só executa depois de validado pelo Filtro fechado do motor.
-        # Teto (modo público): conta antes da chamada ao fornecedor pago.
+        # Teto (modo público): reserva antes do fornecedor pago; devolve
+        # a cota se o tradutor estiver indisponível (sem chamada cobrada).
         contador: ContadorPerguntar = request.app.state.contador_perguntar
         if not contador.consumir():
             raise HTTPException(
@@ -524,6 +537,7 @@ def create_app(
             bruto = request.app.state.tradutor.traduzir(pedido.pergunta)
             filtro = filtro_da_traducao(bruto)
         except TradutorIndisponivel as exc:
+            contador.devolver()
             raise HTTPException(
                 status_code=503, detail=f"tradutor indisponível: {exc}"
             ) from exc
