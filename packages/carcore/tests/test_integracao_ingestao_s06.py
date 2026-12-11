@@ -57,6 +57,7 @@ def test_ingestao_producao_com_mapbiomas(tmp_path: Path) -> None:
             "alerta_mapbiomas_imovel",
             "alerta_mapbiomas_municipio",
             "mapbiomas_cobertura",
+            "mapbiomas_imovel",
             "app_recompor",
         ):
             assert tabela in tabelas, tabela

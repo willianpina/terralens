@@ -72,6 +72,13 @@ def _epoch_b42_em_subprocesso(tmp: Path, tz: str) -> float:
 
 
 @pytest.mark.timeout(600)
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason=(
+        "N6 no Windows: subprocess sem saída útil (DLL spatial / TZ do DuckDB); "
+        "test_connect_fixa_timezone_utc cobre a mutação SET TimeZone='UTC'."
+    ),
+)
 def test_data_atualizacao_b42_epoch_igual_em_utc_e_brt(tmp_path: Path) -> None:
     """N6: ingestão em subprocess com TZ=UTC e TZ=America/Sao_Paulo → mesmo epoch.
 

@@ -11,12 +11,16 @@ import duckdb
 
 from carcore.codigo import CAR_RE
 from carcore.db import assert_duckdb_version, connect
-from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
-from carcore.ingest.preview_html import escrever_previews
 from carcore.fatos.imovel_fato import materializar_imovel_fato
 from carcore.fatos.r3_equivalencia import _calcular_um, materializar_r3
+from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
+from carcore.fatos.r13_mapbiomas import (
+    materializar_fato_indicio_outra_versao,
+    materializar_fato_t12,
+)
 from carcore.fontes import dadosgov_sobreposicao, dadosgov_temas, ibama, inpe, wfs_sicar
 from carcore.fontes.dadosgov_temas import deduplicar_temas, normalizar_linha_temas
+from carcore.ingest.preview_html import escrever_previews
 
 SCHEMA_SQL = Path(__file__).with_name("schema.sql")
 
@@ -114,6 +118,9 @@ CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
   cod_municipio_ibge VARCHAR, territory_id BIGINT, cod_imovel VARCHAR,
   resposta_api VARCHAR, snapshot_id VARCHAR NOT NULL, data_acesso VARCHAR
 );
+CREATE TABLE IF NOT EXISTS mapbiomas_imovel (
+  cod_imovel VARCHAR PRIMARY KEY, area_ha DOUBLE, snapshot_id VARCHAR NOT NULL
+);
 """
 
 
@@ -200,6 +207,15 @@ def carregar_mapbiomas(con: Any, snap_dir: Path) -> dict[str, int]:
                         alertas_desde_corte_municipio += 1
     for path in referencia_files:
         for imovel_ref in _ler_json_utf8(path):
+            cod_prop = imovel_ref.get("propertyCode")
+            if isinstance(cod_prop, str) and CAR_RE.fullmatch(cod_prop):
+                area_prop = imovel_ref.get("areaHa")
+                if area_prop is not None:
+                    con.execute(
+                        "INSERT OR REPLACE INTO mapbiomas_imovel "
+                        "(cod_imovel, area_ha, snapshot_id) VALUES (?, ?, ?)",
+                        [cod_prop, float(area_prop), snapshot_id],
+                    )
             for alerta in imovel_ref.get("alerts") or []:
                 _gravar(alerta)
 
@@ -822,6 +838,43 @@ def ingerir_snapshot(
                     fato["regra"],
                 ],
             )
+        if mapbiomas_dir is not None:
+            mb_snap = Path(mapbiomas_dir).name
+            for cod in codigos_triagem:
+                fato_r13 = materializar_fato_t12(
+                    con,
+                    cod,
+                    snapshot_id=snapshot_id,
+                    mapbiomas_snapshot_id=mb_snap,
+                )
+                fatos_r13 = [fato_r13] if fato_r13 is not None else []
+                fato_indicio = materializar_fato_indicio_outra_versao(
+                    con,
+                    cod,
+                    snapshot_id=snapshot_id,
+                    mapbiomas_snapshot_id=mb_snap,
+                )
+                if fato_indicio is not None:
+                    fatos_r13.append(fato_indicio)
+                for fato_mb in fatos_r13:
+                    con.execute(
+                        """
+                        INSERT OR REPLACE INTO imovel_fato
+                        (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
+                         snapshot_ids, regra)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        [
+                            fato_mb["cod_imovel"],
+                            fato_mb["tipo_fato"],
+                            fato_mb["valor"],
+                            fato_mb.get("unidade"),
+                            fato_mb.get("fonte"),
+                            fato_mb.get("data_fonte"),
+                            fato_mb["snapshot_ids"],
+                            fato_mb["regra"],
+                        ],
+                    )
         con.execute(
             "INSERT OR REPLACE INTO ingest_stats VALUES ('imovel_fato', ?)",
             [len(codigos_triagem)],

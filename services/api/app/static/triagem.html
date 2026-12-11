@@ -19,13 +19,18 @@
     --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
   }
   *{box-sizing:border-box}
+  html{overflow-x:clip;max-width:100%}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
+    overflow-x:clip;max-width:100%;
     -webkit-font-smoothing:antialiased;
     background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
     radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
   :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
   .skip{position:absolute;left:-999px;top:8px;z-index:9}
   .skip:focus{left:60px;padding:6px 12px;border-radius:6px;background:#0b141c;color:#e6fbff}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}}
   /* Rail fixed: tip overflow deixa de ficar atrás dos cartões com alpha. */
   .rail{position:fixed;left:0;top:0;width:48px;height:100vh;z-index:1000;overflow:visible;
     border-right:1px solid var(--ln);background:#080c11;
@@ -131,6 +136,9 @@
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer b{color:var(--mu);font-weight:500}
+  footer .rodape-links{margin:6px 0 0;font-family:Inter,sans-serif;font-size:10px}
+  footer .rodape-links a{color:var(--cy);text-decoration:none}
+  footer .rodape-links a:hover{text-decoration:underline}
   @media (max-width:1000px){.grade{grid-template-columns:1fr}}
   @media (max-width:720px){
     body{flex-direction:column;padding-bottom:56px}
@@ -152,6 +160,11 @@
     .tabela-wrap{max-height:50vh;-webkit-overflow-scrolling:touch}
     footer{font-size:9px;padding:8px 12px 14px}
   }
+  @media (max-width:320px){
+    /* REQ-09 reflow 320 */
+    .coluna,.cartao,.grade,.aviso{min-width:0;max-width:100%}
+    .tabela-wrap{max-width:100%}
+    footer{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -205,7 +218,7 @@
   <div class="grade">
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em id="lote-origem">Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
-      <div class="tabela-wrap">
+      <div class="tabela-wrap" tabindex="0" role="region" aria-label="Lote de triagem por imóvel">
         <table id="lote-tabela">
           <thead>
             <tr>
@@ -216,6 +229,7 @@
               <th>PRODES · 2020–2025</th>
               <th>DETER · 2024–2026</th>
               <th>APP a recompor</th>
+              <th>MapBiomas Alerta validados</th>
             </tr>
           </thead>
           <tbody id="lote-body"></tbody>
@@ -245,6 +259,7 @@
           <dt>[I]</dt><dd>IBAMA — termos de embargo com relação geométrica ao imóvel (R8).</dd>
           <dt>[P]</dt><dd>INPE / PRODES — polígonos de desmatamento que intersectam o imóvel, 2020–2025 (R5).</dd>
           <dt>[D]</dt><dd>INPE / DETER — alertas de desmatamento que intersectam o imóvel, 2024–2026 (R6), com a data de corte usada (R7).</dd>
+          <dt>[MB]</dt><dd>MapBiomas Alerta, CC BY 4.0 — quantidade de alertas validados (<code>alertCode</code> distintos) por imóvel (R13); nunca somados a PRODES ou DETER.</dd>
         </dl>
       </div>
     </section>
@@ -262,7 +277,10 @@
     </section>
   </div>
 </main>
-<footer id="fontes">Fontes: —</footer>
+<footer>
+  <div id="fontes">Fontes: —</div>
+  <p class="rodape-links"><a href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a></p>
+</footer>
 </div>
 
 <script>
@@ -280,6 +298,8 @@ const ROTULOS_FATO = {
   prodes_2020_2025_poligonos_intersectantes: "PRODES 2020–2025 (polígonos)",
   deter_2024_2026_desmatamento_intersectante: "DETER 2024–2026 (alertas)",
   app_a_recompor_ha: "APP a recompor",
+  alertas_mapbiomas_validados: "MapBiomas Alerta validados",
+  indicio_outra_versao_car: "Indício de outra versão do CAR (área >1%)",
   data_corte_usada: "Data de corte DETER usada"
 };
 const MARCADORES = {
@@ -288,7 +308,9 @@ const MARCADORES = {
   termos_ibama_relacao_geometrica: "[I]",
   termos_ibama_localizacao_aproximada: "[I]",
   prodes_2020_2025_poligonos_intersectantes: "[P]",
-  deter_2024_2026_desmatamento_intersectante: "[D]", data_corte_usada: "[D]"
+  deter_2024_2026_desmatamento_intersectante: "[D]", data_corte_usada: "[D]",
+  alertas_mapbiomas_validados: "[MB]",
+  indicio_outra_versao_car: "[MB]"
 };
 
 let imoveis = [];
@@ -334,6 +356,23 @@ function celulaApp(valor) {
   return fmtHa(v) + " [S1]";
 }
 
+function celulaMapBiomas(linha) {
+  const valor = linha.alertas_mapbiomas_validados;
+  const indicio = linha.indicio_outra_versao_car;
+  let base;
+  if (valor === "não informado") base = valor;
+  else if (String(valor).includes("não consultado")) base = valor + " [MB]";
+  else {
+    base = celulaContagem(
+      valor, "alerta validado", "alertas validados", "[MB]"
+    );
+  }
+  if (indicio && indicio !== "não informado") {
+    return base + " · " + indicio;
+  }
+  return base;
+}
+
 function desenharLote(d) {
   imoveis = d.imoveis || [];
   const linhas = d.linhas || [];
@@ -361,7 +400,8 @@ function desenharLote(d) {
       ["", celulaEmbargo(linha)],
       ["", celulaContagem(linha.prodes_2020_2025_poligonos_intersectantes, "polígono intersectante", "polígonos intersectantes", "[P]")],
       ["", celulaContagem(linha.deter_2024_2026_desmatamento_intersectante, "alerta intersectante", "alertas intersectantes", "[D]")],
-      ["", celulaApp(linha.app_a_recompor_ha)]
+      ["", celulaApp(linha.app_a_recompor_ha)],
+      ["", celulaMapBiomas(linha)]
     ];
     celulas.forEach(([classe, texto], i) => {
       const td = document.createElement("td");

@@ -26,6 +26,7 @@ TABELAS = (
     "alerta_mapbiomas_imovel",
     "alerta_mapbiomas_municipio",
     "mapbiomas_cobertura",
+    "mapbiomas_imovel",
     "app_recompor",
 )
 

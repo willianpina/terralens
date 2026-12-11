@@ -149,10 +149,17 @@ sem score:
   comp mostrava áreas e anos que não existem nesse fato. Valores são
   servidos **como gravados**; a formatação (ha, m², "Sem interseção")
   só acontece na página e só sobre números.
+- **MapBiomas (R13 / T-12):** coluna **`alertas_mapbiomas_validados`** na
+  tabela do lote (`[MB]` na célula); quando a ingestão grava o fato
+  `indicio_outra_versao_car` (área WFS × `areaHa` no Alerta divergem
+  **>1%**, ver `docs/regra-r13.md`), o texto aparece na mesma célula e
+  na rastreabilidade do imóvel. Detalhe por imóvel:
+  `GET /v1/imoveis/{cod}/alertas-mapbiomas` (`alertas_do_imovel` no motor).
 - **Prova:** `packages/carcore/tests/test_triagem.py` (pivot, falta →
   "não informado", ordem e regra, lote vazio honesto, fontes),
   `services/api/tests/test_triagem_api.py` (JSON, CSV equivalente,
-  422, vazio sem tabela) e os testes de tela em
+  422, vazio sem tabela), `test_alertas_mapbiomas_api.py`,
+  `test_t12_ingest_imovel_fato.py` e os testes de tela em
   `services/api/tests/test_tela.py`. Mutação provada: trocar
   PRODES↔DETER nas linhas fez o teste de pivot falhar. Neste PC o
   banco de demonstração não tem `imovel_fato` (a ingestão completa

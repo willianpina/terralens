@@ -14,11 +14,12 @@ Definição da R13 (linha R13 do §8.3 do plano `plano/plano-inovacar.md`, texto
 - `sem_alertas` só para imóvel coberto; fora da cobertura, `nao_consultado`.
 - Citação onde o resultado usar a fonte: "MapBiomas Alerta, CC BY 4.0, acessado em 02/12/2026" (data lida do manifest/cobertura, não escrita à mão no código de consulta).
 
-## Ainda não implementado (S07)
+## Cláusula de área (> 1%)
 
-A cláusula da R13 sobre a diferença de área — "Se a área do imóvel no
-Alerta diferir mais de 1% da área do WFS, mostrar o indício de outra
-versão do CAR" — **ainda não está implementada** nesta rodada. Ela entra
-na S07, quando a comparação de áreas entre o Alerta e o WFS for
-construída. O texto literal da R13 acima fica como está; nada nesta
-rodada calcula essa diferença nem mostra esse indício.
+Quando o DuckDB tem `imovel.area_ha` (WFS ingerido) e `mapbiomas_imovel.area_ha`
+(`areaHa` da consulta `ruralProperty` no snapshot `2026-12-02`), a função
+`indicio_outra_versao_car` / o campo `indicio_outra_versao_car` em
+`alertas_do_imovel` expõe o texto fixo do indício se a diferença relativa
+à área WFS for **maior que 1%**. Sem uma das áreas, não se inventa indício.
+Prova: `packages/carcore/tests/test_r13_mapbiomas_s06.py` (áreas reais do
+WFS de Sorriso e snapshot MapBiomas congelado).

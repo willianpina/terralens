@@ -201,6 +201,12 @@ CREATE TABLE IF NOT EXISTS mapbiomas_cobertura (
   data_acesso VARCHAR
 );
 
+CREATE TABLE IF NOT EXISTS mapbiomas_imovel (
+  cod_imovel VARCHAR PRIMARY KEY,
+  area_ha DOUBLE,
+  snapshot_id VARCHAR NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS app_recompor (
   cod_imovel VARCHAR PRIMARY KEY,
   area_ha DOUBLE,

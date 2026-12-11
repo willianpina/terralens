@@ -1,0 +1,13 @@
+{
+  "name": "terralens-api-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:reflow": "playwright test reflow-320.spec.ts",
+    "test:axe": "playwright test axe-a11y.spec.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1"
+  }
+}

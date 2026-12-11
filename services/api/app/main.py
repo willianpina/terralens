@@ -24,6 +24,7 @@ from typing import Any, Literal
 import duckdb
 from carcore.consulta.executar import (
     _fontes,
+    _tabela_existe,
     consultar,
     geometrias_do_geojson,
     geometrias_dos_imoveis,
@@ -31,6 +32,7 @@ from carcore.consulta.executar import (
 )
 from carcore.consulta.filtros import Filtro
 from carcore.consulta.triagem import lote_triagem
+from carcore.fatos.r13_mapbiomas import alertas_do_imovel
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -390,6 +392,26 @@ def create_app(
             resultado = lote_triagem(request.app.state.con, validos)
         resultado["codigos_invalidos"] = invalidos
         return _resposta(resultado, pedido.formato)
+
+    @app.get("/v1/imoveis/{cod_imovel}/alertas-mapbiomas")
+    def alertas_mapbiomas_imovel(request: Request, cod_imovel: str) -> dict[str, Any]:
+        """R13 por imóvel: ``alertas_do_imovel`` (estado, lista, indício >1% quando houver)."""
+        codigo = cod_imovel.strip().upper()
+        if not _RE_CODIGO_CAR.match(codigo):
+            raise HTTPException(
+                status_code=422,
+                detail="código do CAR inválido; use UF-IBGE7-32hex",
+            )
+        if not _tabela_existe(request.app.state.con, "alerta_mapbiomas_imovel"):
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "MapBiomas Alerta não materializado neste banco; "
+                    "re-ingira com --mapbiomas"
+                ),
+            )
+        with request.app.state.trava_motor:
+            return alertas_do_imovel(request.app.state.con, codigo)
 
     @app.post("/v1/consultas")
     def criar_consulta(

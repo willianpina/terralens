@@ -19,13 +19,18 @@
     --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
   }
   *{box-sizing:border-box}
+  html{overflow-x:clip;max-width:100%}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
+    overflow-x:clip;max-width:100%;
     -webkit-font-smoothing:antialiased;
     background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
     radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
   :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
   .skip{position:absolute;left:-999px;top:8px;z-index:9}
   .skip:focus{left:60px;padding:6px 12px;border-radius:6px;background:#0b141c;color:#e6fbff}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}}
   .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.6;color:var(--mu);
     background:#080e15;border:1px solid var(--ln);border-radius:5px;padding:11px;
     white-space:pre-wrap;word-break:break-word}
@@ -225,6 +230,9 @@
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer b{color:var(--mu);font-weight:500}
+  footer .rodape-links{margin:6px 0 0;font-family:Inter,sans-serif;font-size:10px}
+  footer .rodape-links a{color:var(--cy);text-decoration:none}
+  footer .rodape-links a:hover{text-decoration:underline}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
     .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}
     .mapa-cena{height:320px}
@@ -253,6 +261,14 @@
     footer{font-size:9px;padding:8px 12px 14px}
   }
   @media (max-width:420px){.kpis{grid-template-columns:1fr}}
+  @media (max-width:320px){
+    /* REQ-09 reflow 320 */
+    .coluna,.cartao,.grade,.mapa-shell,.aviso,.ph{min-width:0;max-width:100%}
+    .ph em,.mapa-chips span{white-space:normal}
+    .chips-linha .dir{margin-left:0;width:100%;white-space:normal}
+    .titulo-linha .dir{margin-left:0;width:100%}
+    .tabela-wrap{max-width:100%}
+    footer{overflow-wrap:anywhere}}
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -444,7 +460,7 @@
 
   <section class="cartao" id="resultados-cartao">
     <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
-    <div class="tabela-wrap">
+    <div class="tabela-wrap" tabindex="0" role="region" aria-label="Resultados da consulta em tabela">
       <table id="resultados">
         <thead id="resultados-head"></thead>
         <tbody id="resultados-body"></tbody>
@@ -458,7 +474,10 @@
     </div>
   </section>
 </main>
-<footer id="fontes">Fontes: —</footer>
+<footer>
+  <div id="fontes">Fontes: —</div>
+  <p class="rodape-links"><a href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a></p>
+</footer>
 </div>
 
 <script>
@@ -1102,20 +1121,34 @@ function actualizarBorracha(x0, y0, x1, y1) {
   sel.style.height = Math.abs(y1 - y0) + "px";
 }
 
+function ligarBotaoZoomMapa(id, acao) {
+  const btn = $(id);
+  btn.addEventListener("click", acao);
+  btn.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    acao();
+  });
+}
+
+function zoomMapaAproximar() {
+  if (!mapaContexto) return;
+  zoomMapaEm(0.78);
+}
+
+function zoomMapaAfastar() {
+  if (!mapaContexto) return;
+  zoomMapaEm(1.28);
+}
+
 function ligarInteracaoMapa() {
   const cena = $("mapa-cena");
   const sel = $("mapa-sel");
   const svg = $("mapa");
   $("mapa-zoom-fechar").onclick = () => fecharZoomMapa();
-  $("mapa-btn-mais").onclick = () => {
-    if (!mapaContexto) return;
-    zoomMapaEm(0.78);
-  };
-  $("mapa-btn-menos").onclick = () => {
-    if (!mapaContexto) return;
-    zoomMapaEm(1.28);
-  };
-  $("mapa-btn-reset").onclick = () => resetVistaMapa();
+  ligarBotaoZoomMapa("mapa-btn-mais", zoomMapaAproximar);
+  ligarBotaoZoomMapa("mapa-btn-menos", zoomMapaAfastar);
+  ligarBotaoZoomMapa("mapa-btn-reset", resetVistaMapa);
 
   cena.addEventListener("wheel", (ev) => {
     if (!mapaContexto || ev.target.closest(".mapa-zoom")) return;

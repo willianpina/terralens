@@ -1,7 +1,8 @@
 """R13: alertas MapBiomas Alerta validados por imóvel (funções puras).
 
 Lê só as tabelas do snapshot congelado (Fase 1): ``alerta_mapbiomas``,
-``alerta_mapbiomas_imovel`` e ``mapbiomas_cobertura``. Sem rede, sem
+``alerta_mapbiomas_imovel``, ``mapbiomas_cobertura`` e ``mapbiomas_imovel``
+(``areaHa`` da consulta ``ruralProperty`` no snapshot). Sem rede, sem
 geometria e sem somar áreas. Nunca deduplica contra PRODES ou DETER.
 """
 
@@ -15,11 +16,27 @@ from carcore.fatos.r7_corte import meta_corte
 
 REGRA_ID = "R13"
 CITACAO_FONTE = "MapBiomas Alerta, CC BY 4.0"
+LIMIAR_AREA_REL_R13 = 0.01
+TEXTO_INDICIO_OUTRA_VERSAO_CAR = (
+    "indício de outra versão do CAR (área no MapBiomas Alerta difere mais de 1% "
+    "da área do WFS)"
+)
 
 
 def corte_r13() -> date:
     """Corte R7 sobre ``detectedAt`` (reaproveita ``meta_corte``)."""
     return date.fromisoformat(meta_corte()["deter_view_date_min"])
+
+
+def areas_imovel_divergem_mais_1pct(
+    area_wfs_ha: float | None, area_mapbiomas_ha: float | None
+) -> bool:
+    """Compara área do WFS com ``areaHa`` do imóvel no MapBiomas Alerta."""
+    if area_wfs_ha is None or area_mapbiomas_ha is None:
+        return False
+    if area_wfs_ha <= 0 or area_mapbiomas_ha <= 0:
+        return False
+    return abs(area_wfs_ha - area_mapbiomas_ha) / float(area_wfs_ha) > LIMIAR_AREA_REL_R13
 
 
 def _tabela_existe(con: Any, nome: str) -> bool:
@@ -71,6 +88,56 @@ def _coberto(con: Any, cod_imovel: str) -> bool:
     return bool(mun)
 
 
+def _area_wfs_ha(con: Any, cod_imovel: str) -> float | None:
+    if not _tabela_existe(con, "imovel"):
+        return None
+    cols = {
+        str(r[0])
+        for r in con.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_name = 'imovel'"
+        ).fetchall()
+    }
+    if "area_ha" not in cols:
+        return None
+    row = con.execute(
+        "SELECT area_ha FROM imovel WHERE cod_imovel = ?",
+        [cod_imovel],
+    ).fetchone()
+    if row is None or row[0] is None:
+        return None
+    return float(row[0])
+
+
+def _area_mapbiomas_ha(con: Any, cod_imovel: str) -> float | None:
+    if not _tabela_existe(con, "mapbiomas_imovel"):
+        return None
+    row = con.execute(
+        "SELECT area_ha FROM mapbiomas_imovel WHERE cod_imovel = ?",
+        [cod_imovel],
+    ).fetchone()
+    if row is None or row[0] is None:
+        return None
+    return float(row[0])
+
+
+def indicio_outra_versao_car(con: Any, cod_imovel: str) -> str | None:
+    """Texto do indício R13 quando áreas divergem >1%; senão ``None``."""
+    wfs = _area_wfs_ha(con, cod_imovel)
+    mb = _area_mapbiomas_ha(con, cod_imovel)
+    if not areas_imovel_divergem_mais_1pct(wfs, mb):
+        return None
+    return TEXTO_INDICIO_OUTRA_VERSAO_CAR
+
+
+def _campos_area_car(con: Any, cod_imovel: str) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    texto = indicio_outra_versao_car(con, cod_imovel)
+    if texto:
+        out["indicio_outra_versao_car"] = texto
+    return out
+
+
 def contar_alertas_validados(
     con: Any, cod_imovel: str, *, desde: date | None = None
 ) -> int:
@@ -98,12 +165,70 @@ def contar_alertas_validados(
 alertas_mapbiomas_validados = contar_alertas_validados
 
 
+def materializar_fato_indicio_outra_versao(
+    con: Any,
+    cod_imovel: str,
+    *,
+    snapshot_id: str,
+    mapbiomas_snapshot_id: str,
+) -> dict[str, Any] | None:
+    """Registro ``imovel_fato`` para a cláusula R13 de área >1% (quando houver)."""
+    if not _tabela_existe(con, "alerta_mapbiomas_imovel"):
+        return None
+    texto = indicio_outra_versao_car(con, cod_imovel)
+    if not texto:
+        return None
+    data_br, _snap = _data_extracao(con)
+    ids = json.dumps([snapshot_id, mapbiomas_snapshot_id], ensure_ascii=False)
+    return {
+        "cod_imovel": cod_imovel,
+        "tipo_fato": "indicio_outra_versao_car",
+        "valor": texto,
+        "unidade": None,
+        "fonte": f"{CITACAO_FONTE}, acessado em {data_br}",
+        "data_fonte": data_br,
+        "snapshot_ids": ids,
+        "regra": REGRA_ID,
+    }
+
+
+def materializar_fato_t12(
+    con: Any,
+    cod_imovel: str,
+    *,
+    snapshot_id: str,
+    mapbiomas_snapshot_id: str,
+) -> dict[str, Any] | None:
+    """Registro ``imovel_fato`` para a coluna ``alertas_mapbiomas_validados``."""
+    if not _tabela_existe(con, "alerta_mapbiomas_imovel"):
+        return None
+    r = alertas_do_imovel(con, cod_imovel)
+    if r["estado"] == "nao_consultado":
+        valor = r["texto"]
+        unidade = None
+    else:
+        valor = str(r["quantidade"])
+        unidade = "alerta"
+    ids = json.dumps([snapshot_id, mapbiomas_snapshot_id], ensure_ascii=False)
+    return {
+        "cod_imovel": cod_imovel,
+        "tipo_fato": "alertas_mapbiomas_validados",
+        "valor": valor,
+        "unidade": unidade,
+        "fonte": r["citacao"],
+        "data_fonte": r["data_extracao"],
+        "snapshot_ids": ids,
+        "regra": REGRA_ID,
+    }
+
+
 def alertas_do_imovel(con: Any, cod_imovel: str) -> dict[str, Any]:
     """Estado R13 de um imóvel: com_alertas, sem_alertas ou nao_consultado."""
     data_br, snapshot_id = _data_extracao(con)
     citacao = f"{CITACAO_FONTE}, acessado em {data_br}"
     corte = corte_r13()
     quantidade = contar_alertas_validados(con, cod_imovel)
+    area_extra = _campos_area_car(con, cod_imovel)
     if quantidade > 0:
         desde = contar_alertas_validados(con, cod_imovel, desde=corte)
         rows = con.execute(
@@ -144,6 +269,7 @@ def alertas_do_imovel(con: Any, cod_imovel: str) -> dict[str, Any]:
             "alertas": alertas,
             "citacao": citacao,
             "regra": REGRA_ID,
+            **area_extra,
         }
     if _coberto(con, cod_imovel):
         return {
@@ -161,6 +287,7 @@ def alertas_do_imovel(con: Any, cod_imovel: str) -> dict[str, Any]:
             ),
             "citacao": citacao,
             "regra": REGRA_ID,
+            **area_extra,
         }
     return {
         "cod_imovel": cod_imovel,
@@ -174,4 +301,5 @@ def alertas_do_imovel(con: Any, cod_imovel: str) -> dict[str, Any]:
         "texto": "não consultado no MapBiomas Alerta para este CAR",
         "citacao": citacao,
         "regra": REGRA_ID,
+        **area_extra,
     }

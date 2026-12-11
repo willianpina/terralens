@@ -52,6 +52,85 @@ def test_tela_servida_na_mesma_origem(cliente: TestClient) -> None:
     assert "Não é parecer nem decisão do órgão ambiental" in r.text
 
 
+_REDUCED_MOTION_CSS = "@media (prefers-reduced-motion:reduce)"
+
+
+def test_tabela_triagem_focavel_para_scroll_teclado(cliente: TestClient) -> None:
+    """REQ-11: região rolável da triagem (d3-2) acessível por teclado — complemento ao axe.
+
+    Prova de mutação: remover ``tabindex="0"`` do ``.tabela-wrap`` faz ``npm run test:axe`` falhar.
+    """
+    html = cliente.get("/terralens/triagem.html").text
+    assert 'class="tabela-wrap" tabindex="0" role="region"' in html
+    assert 'aria-label="Lote de triagem por imóvel"' in html
+
+
+def test_pagina_acessibilidade_e_links_no_rodape(cliente: TestClient) -> None:
+    """REQ-10: declaração WCAG 2.2 AA e link no rodapé das três telas d3.
+
+    Prova de mutação: remover o link ``acessibilidade.html`` do rodapé faz falhar aqui.
+    """
+    pagina = cliente.get("/terralens/acessibilidade.html")
+    assert pagina.status_code == 200, pagina.text
+    texto_a11y = pagina.text
+    assert "WCAG 2.2" in texto_a11y and "nível AA" in texto_a11y
+    assert 'id="conteudo"' in texto_a11y
+    link = 'href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a>'
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        assert link in cliente.get(url).text, url
+
+
+def test_reflow_320_css_nas_tres_telas_d3(cliente: TestClient) -> None:
+    """REQ-09: media query 320px evita overflow horizontal na página.
+
+    Prova de mutação: apagar o bloco ``/* REQ-09 reflow 320 */`` faz falhar aqui.
+    Playwright complementa em ``services/api/e2e/reflow-320.spec.ts``.
+    """
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        html = cliente.get(url).text
+        assert "/* REQ-09 reflow 320 */" in html, url
+        assert "@media (max-width:320px)" in html, url
+        assert "html{overflow-x:clip" in html, url
+
+
+def test_mapa_zoom_acessivel_por_teclado_na_consulta(cliente: TestClient) -> None:
+    """REQ-08: botões +/− focáveis, com nome acessível e Enter/Espaço.
+
+    Prova de mutação: remover ``ligarBotaoZoomMapa`` ou o listener keydown faz falhar.
+    """
+    html = cliente.get("/terralens/consulta.html").text
+    assert 'id="mapa-btn-mais"' in html
+    assert 'id="mapa-btn-menos"' in html
+    assert 'aria-label="Aproximar"' in html
+    assert 'aria-label="Afastar"' in html
+    assert 'role="group" aria-label="Zoom do mapa"' in html
+    assert "ligarBotaoZoomMapa" in html
+    assert 'e.key !== "Enter" && e.key !== " "' in html
+    assert "zoomMapaAproximar" in html and "zoomMapaAfastar" in html
+
+
+def test_prefers_reduced_motion_nas_tres_telas_d3(cliente: TestClient) -> None:
+    """REQ-07: bloco @media nas três páginas d3.
+
+    Prova de mutação: apagar o bloco de uma página faz falhar aqui.
+    """
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        html = cliente.get(url).text
+        assert _REDUCED_MOTION_CSS in html, url
+        assert "scroll-behavior:auto!important" in html, url
+
+
+def test_skip_para_conteudo_nas_tres_telas_d3(cliente: TestClient) -> None:
+    """Link de salto (REQ-06): igual em painel, consulta e triagem.
+
+    Prova de mutação: remover ``class="skip"`` do painel faz falhar aqui.
+    """
+    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+        html = cliente.get(url).text
+        assert '<a class="skip" href="#conteudo">Ir para o conteúdo</a>' in html, url
+        assert 'id="conteudo"' in html, url
+
+
 def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     r = cliente.get("/terralens/")
     assert r.status_code == 200
@@ -457,6 +536,9 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
     assert "/v1/triagem" in r.text
     # A regra do modelo está escrita na página: sem score.
     assert "Sem score de conformidade" in r.text
+    assert "MapBiomas Alerta validados" in r.text
+    assert "alertas_mapbiomas_validados" in r.text
+    assert "indicio_outra_versao_car" in r.text
 
 
 def test_navegacao_inclui_triagem_nas_tres_paginas(cliente: TestClient) -> None:

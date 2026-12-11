@@ -1,0 +1,33 @@
+# Terralens API — unidade systemd (sem segredos).
+#
+# Instalação (Linux):
+#   sudo useradd --system --home /opt/terralens --shell /usr/sbin/nologin terralens || true
+#   sudo cp docs/templates/terralens-api.service.example /etc/systemd/system/terralens-api.service
+#   sudo mkdir -p /etc/terralens
+#   sudo cp .env.example /etc/terralens/terralens.env
+#   sudo chmod 600 /etc/terralens/terralens.env
+#   # Editar /etc/terralens/terralens.env no host (nunca commitar).
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now terralens-api
+
+[Unit]
+Description=Terralens API (InovaCAR Desafio 3)
+Documentation=file:///opt/terralens/docs/publicar.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=terralens
+Group=terralens
+WorkingDirectory=/opt/terralens
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/terralens/packages/carcore:/opt/terralens/services/api
+# Segredos e caminhos só no ficheiro do host (fora do git):
+EnvironmentFile=-/etc/terralens/terralens.env
+ExecStart=/opt/terralens/.venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --app-dir /opt/terralens/services/api
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
