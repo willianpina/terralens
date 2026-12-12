@@ -35,7 +35,7 @@ from carcore.consulta.triagem import lote_triagem
 from carcore.fatos.r13_mapbiomas import alertas_do_imovel
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
+from app.estatico import TerralensStaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from app.configuracao import ConfiguracaoTradutor, modo_publico
@@ -344,7 +344,13 @@ def create_app(
     _estatico = Path(__file__).parent / "static"
     if _estatico.is_dir():
         app.mount(
-            "/terralens", StaticFiles(directory=_estatico, html=True), name="terralens"
+            "/terralens",
+            TerralensStaticFiles(
+                directory=_estatico,
+                html=True,
+                bloquear_admin=app.state.modo_publico,
+            ),
+            name="terralens",
         )
 
     @app.get("/v1/demo")
