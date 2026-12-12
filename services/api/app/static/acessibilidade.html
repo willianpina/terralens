@@ -54,6 +54,10 @@
   .cartao p,.cartao li{color:var(--mu);font-size:12px;line-height:1.65;margin:0 0 8px}
   .cartao ul{margin:0;padding-left:18px}
   .cartao a{color:var(--cy)}
+  .lista-fontes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .lista-fontes li{font-size:11px;line-height:1.55;color:var(--mu);overflow-wrap:anywhere}
+  .lista-fontes code{font-size:10.5px;color:var(--cy)}
+  .lista-fontes .meta{display:block;color:var(--mu2);font-size:10.5px;margin-top:2px}
   .tabela-reflow{overflow-x:auto;max-width:100%;margin-top:6px;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;font-size:11px}
   th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
@@ -117,6 +121,10 @@
     </table>
     </div>
   </section>
+  <section class="cartao" aria-labelledby="limites-titulo">
+    <h2 id="limites-titulo">Limites do que esta vitrine mostra</h2>
+    <p>Os números e mapas vêm só de <strong>bases públicas</strong> num recorte fixo de dados. Isto é leitura para apoio à análise: <strong>não é parecer, certidão nem decisão</strong> de órgão ambiental. Exportações (CSV e JSON) repetem o aviso legal no ficheiro.</p>
+  </section>
   <section class="cartao" aria-labelledby="medidas-titulo">
     <h2 id="medidas-titulo">Medidas adotadas</h2>
     <ul>
@@ -126,6 +134,12 @@
       <li>Layout utilizável em telemóveis estreitos (<strong>320px</strong>) sem rolagem horizontal da página.</li>
       <li><strong>Foco visível</strong> ao navegar por teclado; textos da interface em português do Brasil.</li>
     </ul>
+  </section>
+  <section class="cartao" aria-labelledby="fontes-titulo">
+    <h2 id="fontes-titulo">Fontes deste snapshot</h2>
+    <p>Ficheiros e APIs públicas que alimentam o painel, a consulta e a triagem neste recorte. As exportações CSV e JSON repetem o aviso legal e a versão do dado.</p>
+    <ul class="lista-fontes" id="lista-fontes" aria-live="polite"></ul>
+    <p id="fontes-erro" class="lead" hidden role="alert"></p>
   </section>
   <section class="cartao" aria-labelledby="verif-titulo">
     <h2 id="verif-titulo">Verificação</h2>
@@ -141,6 +155,39 @@
   · <a href="/terralens/">Voltar ao painel</a>
 </footer>
 </div>
+<script src="/terralens/assets/datas-br.js"></script>
+<script>
+async function carregarFontesSnapshot() {
+  const lista = document.getElementById("lista-fontes");
+  const erro = document.getElementById("fontes-erro");
+  try {
+    const r = await fetch("/v1/fontes");
+    if (!r.ok) throw new Error("fontes " + r.status);
+    const itens = (await r.json()).fontes || [];
+    lista.innerHTML = "";
+    if (!itens.length) {
+      lista.innerHTML = "<li>não informado</li>";
+      return;
+    }
+    for (const fonte of itens) {
+      const li = document.createElement("li");
+      const nome = document.createElement("code");
+      nome.textContent = fonte.nome || "não informado";
+      li.appendChild(nome);
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = "Coletado em " + TerralensDatas.formatarDataBr(fonte.coletado_em) +
+        " · versão do dado " + TerralensDatas.formatarDataBr(fonte.versao_do_dado);
+      li.appendChild(meta);
+      lista.appendChild(li);
+    }
+  } catch (e) {
+    erro.textContent = "Não consegui carregar a lista de fontes deste snapshot.";
+    erro.hidden = false;
+  }
+}
+carregarFontesSnapshot();
+</script>
 <script src="/terralens/assets/modo-demo.js"></script>
 </body>
 </html>
