@@ -67,7 +67,7 @@ _CAMPOS_DATA = frozenset(
 _CHAVE_FORA_DO_ESCOPO = "fora_do_escopo"
 
 MENSAGEM_FORA_DO_ESCOPO = (
-    "esta pergunta não é sobre imóveis rurais (CAR) nem sobre os fatos "
+    "Esta pergunta não é sobre imóveis rurais (CAR) nem sobre os fatos "
     "públicos que a Terralens consulta (condição, sobreposições declaradas, "
     "embargo, PRODES, DETER, APP a recompor, alertas MapBiomas). Reformule "
     "a pergunta ou use os filtros estruturados abaixo."
