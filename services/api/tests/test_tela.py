@@ -85,8 +85,18 @@ def test_pagina_acessibilidade_e_links_no_rodape(cliente: TestClient) -> None:
     assert pagina.status_code == 200, pagina.text
     texto_a11y = pagina.text
     assert "WCAG 2.2" in texto_a11y and "nível AA" in texto_a11y
+    assert "Desafio 3" not in texto_a11y
+    assert "InovaCAR" not in texto_a11y
+    assert "telas públicas desta vitrine" in texto_a11y
+    assert "docs/acessibilidade.md" in texto_a11y
+    assert "test_tela.py" not in texto_a11y
+    assert "reflow-320" not in texto_a11y
+    assert "órgão ambiental" not in texto_a11y
+    assert "Reportar barreiras" in texto_a11y
     assert 'id="conteudo"' in texto_a11y
     link = 'href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a>'
+    assert 'aria-label="Acessibilidade"' in pagina.text
+    assert 'href="/terralens/acessibilidade.html" class="fim"' in pagina.text
     for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
         assert link in cliente.get(url).text, url
 
@@ -258,7 +268,7 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
 
 
 def test_telas_d3_tem_breakpoints_de_celular(cliente: TestClient) -> None:
-    """Desafio 3 no telemóvel: as três páginas partilham o layout ≤720px."""
+    """Telas públicas no telemóvel: as três páginas partilham o layout ≤720px."""
     for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
         texto = cliente.get(url).text
         assert "max-width:720px" in texto, url
@@ -608,6 +618,19 @@ def test_tela_admin_servida_com_a_escolha_do_tradutor(cliente: TestClient) -> No
     assert "acessibilidade.html" in r.text
     assert "Desafio 3" not in r.text
     assert "InovaCAR" not in r.text
+
+
+def test_rail_tem_icone_acessibilidade_nas_quatro_telas(cliente: TestClient) -> None:
+    """Ícone fixo no rail: declaração WCAG e limites da demo (não é demo-local)."""
+    for url in (
+        "/terralens/",
+        "/terralens/consulta.html",
+        "/terralens/triagem.html",
+        "/terralens/acessibilidade.html",
+    ):
+        html = cliente.get(url).text
+        assert 'href="/terralens/acessibilidade.html" class="fim"' in html, url
+        assert 'aria-label="Acessibilidade"' in html, url
 
 
 def test_rail_oculta_admin_e_openapi_ate_confirmar_demo_local(cliente: TestClient) -> None:

@@ -34,7 +34,7 @@ from carcore.consulta.filtros import Filtro
 from carcore.consulta.triagem import lote_triagem
 from carcore.fatos.r13_mapbiomas import alertas_do_imovel
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from app.estatico import TerralensStaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
@@ -331,17 +331,21 @@ def create_app(
     )
     app.state.geojson_indisponivel = False
 
-    # No modo público a área Admin não existe na internet (decisão
-    # 04/12/2026). Rotas e página devolvem 404 antes do estático.
-    if app.state.modo_publico:
-
-        @app.get("/terralens/admin.html")
-        def _admin_html_ausente() -> None:
-            raise HTTPException(status_code=404, detail="não encontrado")
-
     # A tela é servida pela própria API (mesma origem; sem CORS): os
     # ficheiros estáticos fiéis às telas aprovadas vivem em app/static.
     _estatico = Path(__file__).parent / "static"
+
+    # Modo público: API admin 404; URL /admin.html mostra vitrine informativa
+    # (não o formulário nem texto cru de erro).
+    if app.state.modo_publico:
+        _pagina_admin_off = _estatico / "admin-indisponivel.html"
+
+        @app.get("/terralens/admin.html", response_class=HTMLResponse)
+        def _admin_html_demo_publica() -> HTMLResponse:
+            return HTMLResponse(
+                _pagina_admin_off.read_text(encoding="utf-8"),
+                headers={"Cache-Control": "no-store"},
+            )
     if _estatico.is_dir():
         app.mount(
             "/terralens",
