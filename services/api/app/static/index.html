@@ -211,7 +211,7 @@
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
   <section class="kpis">
-    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Perímetros no cadastro</div><div class="val" id="k-wfs">—</div><div class="nota">Geometria público SICAR (WFS)</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Perímetros no cadastro</div><div class="val" id="k-wfs">—</div><div class="nota">Geometria do cadastro público</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Registos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Códigos CAR com ficha Temas</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área de preservação permanente a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com área de preservação a recompor</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Alertas de desmatamento</div><div class="val" id="k-mb">—</div><div class="nota">Total no município (neste recorte)</div></div>
@@ -219,8 +219,8 @@
 
   <section class="grade">
     <div class="cartao">
-      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Condição dos perímetros (WFS)</h2>
-      <div class="dist-topo"><span class="v" id="dist-total">—</span><span class="dist-rot">registros no WFS</span><span class="src">[SICAR]</span></div>
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Condição dos perímetros</h2>
+      <div class="dist-topo"><span class="v" id="dist-total">—</span><span class="dist-rot">perímetros no cadastro público</span></div>
       <div id="distribuicao"></div>
       <p class="dist-nota" id="dist-nota"></p>
     </div>
@@ -488,7 +488,7 @@ function desenharMapaMunicipal(dados, wfsTotal) {
   const nDev = dados.n_devolvidos || nGeo;
   const nTot = dados.n_resultados || wfsTotal || nDev;
   let msg = "Amostra com " + fmt.format(nGeo) + " polígonos de " +
-    fmt.format(nDev) + " imóveis devolvidos (" + fmt.format(nTot) + " no WFS do município).";
+    fmt.format(nDev) + " imóveis devolvidos (" + fmt.format(nTot) + " no cadastro do município).";
   if (dados.truncado || (wfsTotal && nDev < wfsTotal)) {
     msg += " Truncado ao teto da API; use a Consulta para um recorte filtrado.";
   }
