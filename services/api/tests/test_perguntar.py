@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import logging
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -20,6 +21,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.main as main_mod
+import app.tradutor as tradutor_mod
 from app.main import create_app
 from app.tradutor import (
     MENSAGEM_FORA_DO_ESCOPO,
@@ -56,6 +58,23 @@ FILTRO_11 = {
     "cod_municipio_ibge": ["5107925"],
     "tem_alerta_mapbiomas_desde": "2024-01-01",
 }
+
+# Cruzam sinal CAR/rural com termos que a heurística genérica barraria sem o guard.
+_PERGUNTAS_CAR_COM_TERMO_BARRAVEL = (
+    "imóveis na fazenda Brasileirão em Sorriso",
+    "Fazenda Brasileirão em Sorriso",
+    "Propriedades do Brasileirão em Sorriso",
+    "receita de regularização nos imóveis de Sorriso",
+)
+
+_PERGUNTAS_FORA_ESCOPO_HEURISTICA = (
+    "receita de bolo de cenoura",
+    "como fazer um bolo",
+    "jogo do Brasileirão",
+    "copa do mundo",
+    "bitcoin",
+    "me conte uma piada",
+)
 
 
 class TradutorFalso:
@@ -178,35 +197,41 @@ def test_heuristica_copa_do_mundo() -> None:
 
 @pytest.mark.parametrize(
     "pergunta",
-    [
+    (
         "Como fazer a consulta de imóveis embargados em Sinop?",
         "Como fazer para ver o passivo ambiental em imóveis do Mato Grosso?",
-    ],
+        *_PERGUNTAS_CAR_COM_TERMO_BARRAVEL,
+    ),
 )
 def test_heuristica_nao_barra_perguntas_legitimas_car(pergunta: str) -> None:
     assert not pergunta_claramente_fora_do_escopo(pergunta)
 
 
-def test_heuristica_receita_culinaria_barrada() -> None:
-    assert pergunta_claramente_fora_do_escopo("Qual a receita de bolo de cenoura?")
-
-
-def test_pergunta_como_fazer_consulta_embargados_chega_ao_tradutor(con) -> None:
+@pytest.mark.parametrize("pergunta", _PERGUNTAS_CAR_COM_TERMO_BARRAVEL)
+def test_heuristica_car_com_termo_barravel_chega_ao_tradutor(con, pergunta: str) -> None:
     falso = TradutorFalso(resposta=dict(FILTRO_94))
-    pergunta = "Como fazer a consulta de imóveis embargados em Sinop?"
     with _cliente(con, falso) as cliente:
         r = cliente.post("/v1/perguntar", json={"pergunta": pergunta})
         assert r.status_code == 200, r.text
     assert falso.perguntas == [pergunta]
 
 
-def test_placar_futebol_barrado_sem_tradutor(con) -> None:
+def test_mutacao_desliga_sinais_car_brasileirao_na_fazenda_e_barrado(
+    monkeypatch,
+) -> None:
+    """Prova de mutação: sem ``_SINAIS_DOMINIO_CAR``, Brasileirão na fazenda vira 422 local."""
+    pergunta = "Fazenda Brasileirão em Sorriso"
+    assert not pergunta_claramente_fora_do_escopo(pergunta)
+    monkeypatch.setattr(tradutor_mod, "_SINAIS_DOMINIO_CAR", re.compile(r"$^"))
+    assert tradutor_mod.pergunta_claramente_fora_do_escopo(pergunta)
+
+
+@pytest.mark.parametrize("pergunta", _PERGUNTAS_FORA_ESCOPO_HEURISTICA)
+def test_heuristica_bloqueia_fora_escopo_sem_tradutor(con, pergunta: str) -> None:
+    assert pergunta_claramente_fora_do_escopo(pergunta)
     falso = TradutorFalso(resposta=dict(FILTRO_94))
     with _cliente(con, falso) as cliente:
-        r = cliente.post(
-            "/v1/perguntar",
-            json={"pergunta": "Quem venceu o jogo do Brasileirão ontem?"},
-        )
+        r = cliente.post("/v1/perguntar", json={"pergunta": pergunta})
         assert r.status_code == 422, r.text
         assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
     assert falso.perguntas == []
