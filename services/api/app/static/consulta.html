@@ -1361,10 +1361,12 @@ async function pedirMapa(filtro, seq) {
 ligarInteracaoMapa();
 
 let syncBarraResultados = () => {};
-syncBarraResultados = ligarBarraScrollHorizontal(
-  document.querySelector(".tabela-scroller"),
-  $("consulta-hbar")
-);
+if (typeof ligarBarraScrollHorizontal === "function") {
+  syncBarraResultados = ligarBarraScrollHorizontal(
+    document.querySelector(".tabela-scroller"),
+    $("consulta-hbar")
+  );
+}
 
 let ultimoTotal = 0;
 

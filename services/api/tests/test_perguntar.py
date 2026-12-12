@@ -126,15 +126,34 @@ def test_pergunta_copa_mundo_barrada_sem_tradutor(con) -> None:
     assert falso.perguntas == []
 
 
-def test_modelo_fora_do_escopo_422_e_devolve_cota(con) -> None:
+def test_modelo_fora_do_escopo_422_consome_cota_modo_publico(
+    con, tmp_path, monkeypatch
+) -> None:
+    """Após chamada ao provedor, 422 não devolve cota; 4ª pergunta no teto 3 → 429."""
+    monkeypatch.setenv("TERRALENS_MODO_PUBLICO", "1")
+    monkeypatch.setenv("TERRALENS_PERGUNTAR_LIMITE", "3")
     falso = TradutorFalso(resposta={"fora_do_escopo": True})
-    with _cliente(con, falso) as cliente:
-        demo_antes = cliente.get("/v1/demo").json()["perguntar"]["restantes"]
-        r = cliente.post("/v1/perguntar", json={"pergunta": "Explique a teoria da relatividade"})
-        assert r.status_code == 422, r.text
-        assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
-        demo_depois = cliente.get("/v1/demo").json()["perguntar"]["restantes"]
-    assert demo_antes == demo_depois
+    pergunta = "Explique a teoria da relatividade"
+    with TestClient(
+        create_app(
+            con,
+            tradutor=falso,
+            caminho_config=tmp_path / "terralens-config.json",
+        )
+    ) as cliente:
+        assert cliente.get("/v1/demo").json()["modo_publico"] is True
+        for _ in range(3):
+            r = cliente.post("/v1/perguntar", json={"pergunta": pergunta})
+            assert r.status_code == 422, r.text
+            assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
+        assert cliente.get("/v1/demo").json()["perguntar"] == {
+            "limite": 3,
+            "usados": 3,
+            "restantes": 0,
+        }
+        r4 = cliente.post("/v1/perguntar", json={"pergunta": pergunta})
+        assert r4.status_code == 429, r4.text
+    assert len(falso.perguntas) == 3
 
 
 def test_filtro_vazio_do_modelo_422(con, monkeypatch) -> None:
@@ -155,6 +174,42 @@ def test_filtro_vazio_do_modelo_422(con, monkeypatch) -> None:
 
 def test_heuristica_copa_do_mundo() -> None:
     assert pergunta_claramente_fora_do_escopo("Quem venceu a copa do mundo esse ano?")
+
+
+@pytest.mark.parametrize(
+    "pergunta",
+    [
+        "Como fazer a consulta de imóveis embargados em Sinop?",
+        "Como fazer para ver o passivo ambiental em imóveis do Mato Grosso?",
+    ],
+)
+def test_heuristica_nao_barra_perguntas_legitimas_car(pergunta: str) -> None:
+    assert not pergunta_claramente_fora_do_escopo(pergunta)
+
+
+def test_heuristica_receita_culinaria_barrada() -> None:
+    assert pergunta_claramente_fora_do_escopo("Qual a receita de bolo de cenoura?")
+
+
+def test_pergunta_como_fazer_consulta_embargados_chega_ao_tradutor(con) -> None:
+    falso = TradutorFalso(resposta=dict(FILTRO_94))
+    pergunta = "Como fazer a consulta de imóveis embargados em Sinop?"
+    with _cliente(con, falso) as cliente:
+        r = cliente.post("/v1/perguntar", json={"pergunta": pergunta})
+        assert r.status_code == 200, r.text
+    assert falso.perguntas == [pergunta]
+
+
+def test_placar_futebol_barrado_sem_tradutor(con) -> None:
+    falso = TradutorFalso(resposta=dict(FILTRO_94))
+    with _cliente(con, falso) as cliente:
+        r = cliente.post(
+            "/v1/perguntar",
+            json={"pergunta": "Quem venceu o jogo do Brasileirão ontem?"},
+        )
+        assert r.status_code == 422, r.text
+        assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
+    assert falso.perguntas == []
 
 
 def test_filtro_da_traducao_rejeita_fora_do_escopo() -> None:

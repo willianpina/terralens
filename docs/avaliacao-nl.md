@@ -40,12 +40,17 @@ módulos fiscais" traduzido como `modulos_fiscais_min: 4.01`.
 Para não banalizar o tradutor nem devolver território a curiosidades
 gerais, a camada HTTP aplica três travas (ver `services/api/app/tradutor.py`):
 
-1. **Heurística local** antes do fornecedor (ex.: copa do mundo, futebol,
-   receitas) → HTTP **422**, sem consumir o teto da demo.
-2. **Instrução ao modelo** para responder só `{"fora_do_escopo": true}` quando
-   a pergunta não for sobre CAR / fatos públicos da Terralens.
+1. **Heurística local** antes do fornecedor (ex.: copa do mundo sem contexto
+   CAR, receita culinária, curiosidades financeiras) → HTTP **422**, **sem
+   consumir** o teto da demo. Perguntas com sinais de imóvel rural / CAR
+   (município, embargo, MapBiomas, “como fazer a consulta…”) passam para o
+   modelo.
+2. **Recusa do modelo** (`{"fora_do_escopo": true}` ou filtro vazio após
+   chamada paga) → HTTP **422** e **consome** uma pergunta do teto no modo
+   público (a Maritaca já foi chamada; não há `devolver` de cota).
 3. **Filtro vazio** após validação Pydantic (só `limite` padrão) → **422**,
-   pedindo município, condição ou outro critério explícito.
+   pedindo município, condição ou outro critério explícito — também após
+   chamada ao fornecedor, portanto conta no teto.
 
 As 30 perguntas de avaliação permanecem dentro do escopo; esta governança
 não altera o gabarito da medição.

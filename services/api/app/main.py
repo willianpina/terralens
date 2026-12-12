@@ -564,7 +564,6 @@ def create_app(
             bruto = request.app.state.tradutor.traduzir(pedido.pergunta)
             filtro = filtro_da_traducao(bruto)
         except PerguntaForaDoEscopo as exc:
-            contador.devolver()
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except TradutorIndisponivel as exc:
             contador.devolver()

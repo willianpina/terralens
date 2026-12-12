@@ -617,10 +617,12 @@ async function exportar() {
 }
 
 let syncBarraLoteTabela = () => {};
-syncBarraLoteTabela = ligarBarraScrollHorizontal(
-  document.querySelector(".tabela-scroller"),
-  $("lote-hbar")
-);
+if (typeof ligarBarraScrollHorizontal === "function") {
+  syncBarraLoteTabela = ligarBarraScrollHorizontal(
+    document.querySelector(".tabela-scroller"),
+    $("lote-hbar")
+  );
+}
 
 $("btn-exportar").addEventListener("click", exportar);
 $("btn-triar").addEventListener("click", triar);

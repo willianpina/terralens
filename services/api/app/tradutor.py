@@ -79,8 +79,51 @@ MENSAGEM_FILTRO_VAZIO = (
     "consultar, ou use os filtros estruturados."
 )
 
-# Perguntas óbvias fora do domínio: barradas antes do fornecedor pago.
-_PADROES_FORA_DO_ESCOPO = re.compile(
+# Sinais do domínio CAR: heurística nunca barra antes do fornecedor.
+_SINAIS_DOMINIO_CAR = re.compile(
+    r"|".join(
+        (
+            r"\bcar\b",
+            r"cadastro ambiental",
+            r"im[óo]ve(l|is)",
+            r"rural",
+            r"matr[íi]cula",
+            r"munic[íi]pio",
+            r"\bapp\b",
+            r"reserva legal",
+            r"passivo ambiental",
+            r"embarg",
+            r"desmatamento",
+            r"\b[aá]rea\b",
+            r"hectar",
+            r"\bha\b",
+            r"mapbiomas",
+            r"sicar",
+            r"bioma",
+            r"sobreposi",
+            r"condi[çc][ãa]o",
+            r"pend[êe]ncia",
+            r"\bprodes\b",
+            r"\bdeter\b",
+            r"consulta",
+            r"triagem",
+            r"per[íi]metro",
+            r"wfs",
+        )
+    ),
+    re.IGNORECASE,
+)
+
+# Culinária e afins — sem ``como fazer`` genérico (evita falso positivo em consultas CAR).
+_PADROES_FORA_CULINARIA = re.compile(
+    r"\breceita de\b"
+    r"|\bcomo fazer (um |uma )?"
+    r"(bolo|arroz|caf[ée]|brigadeiro|p[ãa]o|lasanha|suco|feijoada|macarrão|macarrao)\b",
+    re.IGNORECASE,
+)
+
+# Curiosidades gerais sem sinal CAR (só avaliadas se ``_SINAIS_DOMINIO_CAR`` não casou).
+_PADROES_FORA_GENERICOS = re.compile(
     r"|".join(
         (
             r"\bcopa do mundo\b",
@@ -88,7 +131,6 @@ _PADROES_FORA_DO_ESCOPO = re.compile(
             r"\bmundial de futebol\b",
             r"\bfutebol\b",
             r"\b(sele(ç|c)(ã|a)o brasileira|libertadores|brasileir(ã|a)o)\b",
-            r"\b(receita de|como fazer)\b",
             r"\b(bitcoin|criptomoeda|dólar|bolsa de valores)\b",
             r"\b(piada|conte (uma )?históri(a|as))\b",
             r"\bquem (ganhou|venceu) (o |a )?(copa|mundial|jogo)\b",
@@ -369,7 +411,11 @@ def pergunta_claramente_fora_do_escopo(pergunta: str) -> bool:
     texto = " ".join(pergunta.split())
     if not texto:
         return False
-    return _PADROES_FORA_DO_ESCOPO.search(texto) is not None
+    if _SINAIS_DOMINIO_CAR.search(texto):
+        return False
+    if _PADROES_FORA_CULINARIA.search(texto):
+        return True
+    return _PADROES_FORA_GENERICOS.search(texto) is not None
 
 
 def filtro_sem_criterio_substantivo(filtro: Filtro) -> bool:
