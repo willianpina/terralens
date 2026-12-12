@@ -49,7 +49,7 @@ O servidor de teste sobe via `e2e/serve_test.py` (DuckDB sem geometria, igual ao
 
 ### Axe (WCAG automatizado) — REQ-11
 
-Alinhado ao **Plano Desafio 3** (`docs/tela-terralens.md`): apenas as três superfícies entregues **d3-3** (painel), **d3-1** (consulta) e **d3-2** (triagem).
+Alinhado ao **Plano Desafio 3** (`docs/tela-terralens.md`): as quatro páginas entregues **d3-3** (painel), **d3-1** (consulta), **d3-2** (triagem) e declaração de acessibilidade.
 
 ```bash
 cd services/api/e2e
