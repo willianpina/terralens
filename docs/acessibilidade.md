@@ -58,7 +58,7 @@ npx playwright install chromium
 npm run test:axe
 ```
 
-São **9 cenários** (3 rotas × larguras 320, 360 e 390 px). Critério: **zero** violações axe com impacto `serious` ou `critical`.
+São **12 cenários axe** (4 rotas × larguras 320, 360 e 390 px) **+ 4 de reflow** (320 px, uma por rota pública). Critério axe: **zero** violações com impacto `serious` ou `critical`; reflow: sem conteúdo estourando a viewport fora de contêiner rolável.
 
 **Prova de mutação (INV-4):** remover `tabindex="0"` do `.tabela-wrap` em `triagem.html` faz falhar a regra `scrollable-region-focusable` nos três cenários da triagem; `npm run test:axe` deve reproduzir a falha antes de restaurar o atributo.
 

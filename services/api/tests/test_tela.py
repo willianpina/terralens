@@ -15,11 +15,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-import app.main as main_mod
 import duckdb
 import pytest
-from app.main import create_app
 from fastapi.testclient import TestClient
+
+import app.main as main_mod
+from app.main import create_app
 
 _spec = importlib.util.spec_from_file_location(
     "banco_sem_geometria",
@@ -86,11 +87,16 @@ def test_reflow_320_css_nas_tres_telas_d3(cliente: TestClient) -> None:
     Prova de mutação: apagar o bloco ``/* REQ-09 reflow 320 */`` faz falhar aqui.
     Playwright complementa em ``services/api/e2e/reflow-320.spec.ts``.
     """
-    for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
+    for url in (
+        "/terralens/",
+        "/terralens/consulta.html",
+        "/terralens/triagem.html",
+        "/terralens/acessibilidade.html",
+    ):
         html = cliente.get(url).text
         assert "/* REQ-09 reflow 320 */" in html, url
         assert "@media (max-width:320px)" in html, url
-        assert "html{overflow-x:clip" in html, url
+        assert "overflow-x:clip" not in html, url
 
 
 def test_mapa_zoom_acessivel_por_teclado_na_consulta(cliente: TestClient) -> None:

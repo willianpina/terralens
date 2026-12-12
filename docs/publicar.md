@@ -126,4 +126,3 @@ Testes de acessibilidade (Desafio 3): ver `docs/acessibilidade.md`
 - `docs/decisao-publicacao-terralens.md` — contrato modo público
 - `docs/tela-terralens.md` — superfícies Desafio 3
 - `docs/terralens-s06.md` — motor, R13 e triagem
-- `AGENTS.md` — políticas de snapshot e CI

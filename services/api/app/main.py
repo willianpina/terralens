@@ -402,15 +402,15 @@ def create_app(
                 status_code=422,
                 detail="código do CAR inválido; use UF-IBGE7-32hex",
             )
-        if not _tabela_existe(request.app.state.con, "alerta_mapbiomas_imovel"):
-            raise HTTPException(
-                status_code=503,
-                detail=(
-                    "MapBiomas Alerta não materializado neste banco; "
-                    "re-ingira com --mapbiomas"
-                ),
-            )
         with request.app.state.trava_motor:
+            if not _tabela_existe(request.app.state.con, "alerta_mapbiomas_imovel"):
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        "MapBiomas Alerta não materializado neste banco; "
+                        "re-ingira com --mapbiomas"
+                    ),
+                )
             return alertas_do_imovel(request.app.state.con, codigo)
 
     @app.post("/v1/consultas")

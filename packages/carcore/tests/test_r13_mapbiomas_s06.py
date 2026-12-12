@@ -81,6 +81,28 @@ def test_areas_divergem_mais_1pct_funcao_pura() -> None:
     assert not r13.areas_imovel_divergem_mais_1pct(100.0, None)
 
 
+def test_areas_borda_exata_1pct_nao_dispara_indicio() -> None:
+    """Prova de mutação: trocar ``>`` por ``>=`` ou ``101`` por ``101.0`` falha aqui."""
+    assert not r13.areas_imovel_divergem_mais_1pct(100.0, 101.0)
+    assert r13.areas_imovel_divergem_mais_1pct(100.0, 101.01)
+
+
+def test_areas_denominador_sempre_wfs_ha() -> None:
+    """Mutação que troca o denominador para MapBiomas falha neste par assimétrico."""
+    limiar = r13.LIMIAR_AREA_REL_R13
+    assert abs(100.0 - 99.0) / 100.0 <= limiar
+    assert abs(100.0 - 99.0) / 99.0 > limiar
+    assert not r13.areas_imovel_divergem_mais_1pct(100.0, 99.0)
+
+
+def test_areas_zero_ou_negativa_nunca_disparam() -> None:
+    """Prova de mutação: remover ``area <= 0`` fala aqui."""
+    assert not r13.areas_imovel_divergem_mais_1pct(0.0, 100.0)
+    assert not r13.areas_imovel_divergem_mais_1pct(100.0, 0.0)
+    assert not r13.areas_imovel_divergem_mais_1pct(-10.0, 100.0)
+    assert not r13.areas_imovel_divergem_mais_1pct(100.0, -5.0)
+
+
 def test_r13_bafa_areas_reais_sem_indicio(con_r13) -> None:
     """Snapshot real: área WFS × areaHa MapBiomas no BAFA < 1%.
 
@@ -111,8 +133,15 @@ def test_r13_indicio_quando_area_wfs_diverge_mais_1pct(con_r13) -> None:
 
 
 def test_r13_sem_indicio_sem_area_wfs(con_r13) -> None:
-    con_r13.execute("UPDATE imovel SET area_ha = NULL WHERE cod_imovel = ?", [CB])
-    assert r13.indicio_outra_versao_car(con_r13, CB) is None
+    area_cb = _area_wfs_geojson(CB)
+    try:
+        con_r13.execute("UPDATE imovel SET area_ha = NULL WHERE cod_imovel = ?", [CB])
+        assert r13.indicio_outra_versao_car(con_r13, CB) is None
+    finally:
+        con_r13.execute(
+            "UPDATE imovel SET area_ha = ? WHERE cod_imovel = ?",
+            [area_cb, CB],
+        )
 
 
 def test_materializar_fato_indicio_mutacao_limiar_area(con_r13) -> None:

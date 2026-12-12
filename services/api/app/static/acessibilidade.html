@@ -16,9 +16,9 @@
     --tx:#d9e3ec; --mu:#7f91a3; --mu2:#566676; --cy:#2dd4e8; --gr:#3ddc97;
   }
   *{box-sizing:border-box}
-  html{overflow-x:clip;max-width:100%}
+  html{max-width:100%}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
-    overflow-x:clip;max-width:100%;
+    max-width:100%;
     -webkit-font-smoothing:antialiased;
     background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),
     radial-gradient(900px 600px at 10% 90%,rgba(245,165,36,.04),transparent 60%),var(--bg)}
@@ -53,10 +53,11 @@
   .cartao p,.cartao li{color:var(--mu);font-size:12px;line-height:1.65;margin:0 0 8px}
   .cartao ul{margin:0;padding-left:18px}
   .cartao a{color:var(--cy)}
-  table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
-  th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left}
+  .tabela-reflow{overflow-x:auto;max-width:100%;margin-top:6px;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
   th{background:rgba(8,12,17,.6);color:var(--mu2);font-weight:600}
-  code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--cy)}
+  code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--cy);word-break:break-word}
   footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
     font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
   footer a{color:var(--cy);text-decoration:none}
@@ -100,6 +101,7 @@
   </div>
   <section class="cartao" aria-labelledby="escopo-titulo">
     <h2 id="escopo-titulo">Escopo das rotas</h2>
+    <div class="tabela-reflow" tabindex="0" role="region" aria-label="Rotas na declaração de acessibilidade">
     <table>
       <thead><tr><th scope="col">Rota</th><th scope="col">Incluída na declaração AA</th></tr></thead>
       <tbody>
@@ -110,6 +112,7 @@
         <tr><td><code>/terralens/admin.html</code>, <code>/docs</code></td><td>Não — configuração técnica / OpenAPI</td></tr>
       </tbody>
     </table>
+    </div>
   </section>
   <section class="cartao" aria-labelledby="medidas-titulo">
     <h2 id="medidas-titulo">Medidas adotadas</h2>

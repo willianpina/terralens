@@ -56,7 +56,7 @@ curl -sS "$BASE/v1/triagem?formato=csv" -o triagem-sorriso.csv
 
 | Limite | Valor | Notas |
 | --- | --- | --- |
-| `POST /v1/perguntar` | **20** por instância (defeito) | Ajustável com `TERRALENS_PERGUNTAR_LIMITE`; esgotado → HTTP **429** |
+| `POST /v1/perguntar` | **20** por instância (defeito, **modo público**) | Local sem `TERRALENS_MODO_PUBLICO` não aplica este teto; ajustável com `TERRALENS_PERGUNTAR_LIMITE`; esgotado → HTTP **429** |
 | Consultas, painel, triagem, mapa | Sem teto de “perguntas” | Mesmo snapshot local |
 | Mapa municipal / consulta | Amostra até **1000** imóveis por pedido | Truncagem honesta na UI |
 | `POST /v1/triagem` (códigos CAR) | **1–500** códigos por pedido | Validação de formato |
@@ -130,8 +130,9 @@ repo se existir (sem sobrescrever o ambiente já definido). Modelo em
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
 Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar, `/docs` e
-OpenAPI desligam-se, e `POST /v1/perguntar` tem teto de 20 chamadas
-(ajustável). Filtros, painel e triagem não contam. Ver
+OpenAPI desligam-se, e `POST /v1/perguntar` tem teto de **20 chamadas por
+instância** (defeito; ajustável). Em desenvolvimento local, sem modo
+público, esse limite não se aplica. Filtros, painel e triagem não contam. Ver
 `docs/decisao-publicacao-terralens.md`. Deploy na VM (Caddy, systemd,
 re-ingestão MapBiomas pós-T-12): `docs/publicar.md`.
 
