@@ -336,7 +336,10 @@
       </div>
       <div class="chips-linha">
         <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
-        <span class="dir" id="filtro-estado"></span>
+        <span class="dir">
+          <button type="button" class="secundario small" id="btn-modo-tecnico" hidden>Ver termos técnicos</button>
+          <span id="filtro-estado"></span>
+        </span>
       </div>
     </div>
   </section>
@@ -508,6 +511,7 @@
 </div>
 
 <script src="/terralens/assets/scroll-hbar.js"></script>
+<script src="/terralens/assets/rotulos-leigo.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmtArea = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -524,30 +528,6 @@ let sequencia = 0;
 const novoPedido = () => ++sequencia;
 const pedidoRecente = (seq) => seq === sequencia;
 
-const ROTULOS_FILTRO = {
-  cod_municipio_ibge: "Município (IBGE)",
-  condicao_grupo: "Grupo de condição",
-  condicao_alterada_de: "Mudança de condição desde",
-  condicao_alterada_ate: "Mudança de condição até",
-  tem_alerta_mapbiomas_desde: "Alerta MapBiomas desde",
-  tem_app_a_recompor: "APP a recompor",
-  modulos_fiscais_min: "Módulos fiscais (mín.)",
-  modulos_fiscais_max: "Módulos fiscais (máx.)",
-  area_ha_min: "Área (mín., ha)",
-  area_ha_max: "Área (máx., ha)",
-  limite: "Limite"
-};
-const ROTULOS_COLUNA = {
-  cod_imovel: "Registro CAR",
-  condicao_temas: "Condição no Temas",
-  data_alteracao_condicao: "Última mudança",
-  area_ha: "Área (ha)",
-  modulos_fiscais: "Módulos fiscais",
-  condicao_wfs: "Condição no WFS",
-  status_imovel: "Estado",
-  uf: "UF",
-  cod_municipio_ibge: "Município"
-};
 const ORDEM_COLUNAS = ["cod_imovel", "condicao_temas", "data_alteracao_condicao",
   "area_ha", "modulos_fiscais", "condicao_wfs", "status_imovel", "uf", "cod_municipio_ibge"];
 
@@ -590,15 +570,10 @@ function classeChip(campo) {
 }
 
 const CAMPOS_INTERNOS = new Set(["campos", "limite", "cursor"]);
-const GRUPO_ROTULOS = {
-  aguardando_analise: "aguardando análise",
-  em_analise: "em análise",
-  analisado_com_pendencias: "analisado, com pendências",
-  analisado_aguardando_regularizacao: "analisado, aguardando regularização",
-  analisado_em_conformidade: "analisado, em conformidade",
-  em_regularizacao: "em regularização",
-  cancelado: "cancelado"
-};
+function rotuloColuna(campo) {
+  return (typeof TerralensLeigo !== "undefined"
+    ? TerralensLeigo.rotuloColuna(campo) : campo);
+}
 
 function desenharChips(filtro) {
   const caixa = $("chips-filtro");
@@ -617,10 +592,13 @@ function desenharChips(filtro) {
     const chip = document.createElement("span");
     chip.className = "chip " + classeChip(campo);
     const rotulo = document.createElement("b");
-    rotulo.textContent = (ROTULOS_FILTRO[campo] || campo) + ": ";
+    const rot = (typeof TerralensLeigo !== "undefined"
+      ? TerralensLeigo.rotuloFiltro(campo) : campo);
+    rotulo.textContent = rot + ": ";
     chip.appendChild(rotulo);
-    const legivel = campo === "condicao_grupo" ? (GRUPO_ROTULOS[valor] || valor) : valor;
-    chip.appendChild(document.createTextNode(texto(legivel)));
+    const legivel = (typeof TerralensLeigo !== "undefined"
+      ? TerralensLeigo.legivelValorFiltro(campo, valor) : texto(valor));
+    chip.appendChild(document.createTextNode(legivel));
     caixa.appendChild(chip);
   }
 }
@@ -714,7 +692,7 @@ function desenharTabela(linhas) {
     const botao = document.createElement("button");
     botao.type = "button";
     const seta = ordenacao.campo === campo ? (ordenacao.crescente ? " ↑" : " ↓") : "";
-    botao.textContent = (ROTULOS_COLUNA[campo] || campo) + seta;
+    botao.textContent = rotuloColuna(campo) + seta;
     botao.addEventListener("click", () => ordenarPor(campo));
     th.appendChild(botao);
     trHead.appendChild(th);
@@ -751,7 +729,7 @@ function ordenarPor(campo) {
   });
   desenharTabela(ordenadas);
   $("resultados-sub").textContent = "Ordenado por " +
-    (ROTULOS_COLUNA[campo] || campo) + " · sem dados do titular";
+    rotuloColuna(campo) + " · sem dados do titular";
   $("mostrando").textContent = "Mostrando " + fmt.format(ordenadas.length) +
     " de " + fmt.format(ultimoTotal);
 }
@@ -1392,7 +1370,10 @@ function mostrarResultado(d, seq) {
   $("btn-json").disabled = false;
   desenharChips(ultimoFiltro);
   $("filtro-estado").textContent = "Filtro validado · resultado abaixo";
-  $("consulta-explicada").textContent = (d.consulta_explicada || []).join("\n") || "Consulta sem recortes.";
+  const explicada = (typeof TerralensLeigo !== "undefined"
+    ? TerralensLeigo.humanizarConsultaExplicada(d.consulta_explicada)
+    : d.consulta_explicada) || [];
+  $("consulta-explicada").textContent = explicada.join("\n") || "Consulta sem recortes.";
   $("k-imoveis").textContent = fmt.format(d.n_resultados);
   $("k-area").innerHTML = "";
   $("k-area").appendChild(document.createTextNode(fmtArea.format(d.area_declarada_ha)));
@@ -1592,6 +1573,7 @@ $("btn-editar-filtros").addEventListener("click", () => {
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-csv").addEventListener("click", () => transferir("csv"));
 $("btn-json").addEventListener("click", () => transferir("json"));
+if (typeof TerralensLeigo !== "undefined") TerralensLeigo.initToggle("btn-modo-tecnico");
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>
 </body>
