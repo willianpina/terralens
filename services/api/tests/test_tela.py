@@ -56,13 +56,23 @@ def test_tela_servida_na_mesma_origem(cliente: TestClient) -> None:
 _REDUCED_MOTION_CSS = "@media (prefers-reduced-motion:reduce)"
 
 
+def test_scroll_hbar_js_referenciado_e_http_200(cliente: TestClient) -> None:
+    """Barra horizontal custom: script estático referenciado e servido pela API."""
+    for url in ("/terralens/consulta.html", "/terralens/triagem.html"):
+        html = cliente.get(url).text
+        assert 'src="/terralens/assets/scroll-hbar.js"' in html, url
+    js = cliente.get("/terralens/assets/scroll-hbar.js")
+    assert js.status_code == 200, js.text
+    assert "function ligarBarraScrollHorizontal" in js.text
+
+
 def test_tabela_triagem_focavel_para_scroll_teclado(cliente: TestClient) -> None:
     """REQ-11: região rolável da triagem (d3-2) acessível por teclado — complemento ao axe.
 
     Prova de mutação: remover ``tabindex="0"`` do ``.tabela-wrap`` faz ``npm run test:axe`` falhar.
     """
     html = cliente.get("/terralens/triagem.html").text
-    assert 'class="tabela-wrap" tabindex="0" role="region"' in html
+    assert 'class="tabela-scroller" tabindex="0" role="region"' in html
     assert 'aria-label="Lote de triagem por imóvel"' in html
 
 

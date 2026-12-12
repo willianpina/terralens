@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from datetime import date
@@ -63,12 +64,124 @@ _CAMPOS_DATA = frozenset(
     }
 )
 
+_CHAVE_FORA_DO_ESCOPO = "fora_do_escopo"
+
+MENSAGEM_FORA_DO_ESCOPO = (
+    "esta pergunta não é sobre imóveis rurais (CAR) nem sobre os fatos "
+    "públicos que a Terralens consulta (condição, sobreposições declaradas, "
+    "embargo, PRODES, DETER, APP a recompor, alertas MapBiomas). Reformule "
+    "a pergunta ou use os filtros estruturados abaixo."
+)
+
+MENSAGEM_FILTRO_VAZIO = (
+    "não identifiquei critérios sobre imóveis rurais nesta pergunta; "
+    "indique município, condição, datas ou outro fato do CAR que deseja "
+    "consultar, ou use os filtros estruturados."
+)
+
+# Sinais do domínio CAR: heurística nunca barra antes do fornecedor.
+_SINAIS_DOMINIO_CAR = re.compile(
+    r"|".join(
+        (
+            r"\bcar\b",
+            r"cadastro ambiental",
+            r"im[óo]ve(l|is)",
+            r"rural",
+            r"matr[íi]cula",
+            r"munic[íi]pio",
+            r"\bapp\b",
+            r"reserva legal",
+            r"passivo ambiental",
+            r"embarg",
+            r"desmatamento",
+            r"\b[aá]rea\b",
+            r"hectar",
+            r"\bha\b",
+            r"mapbiomas",
+            r"sicar",
+            r"bioma",
+            r"sobreposi",
+            r"condi[çc][ãa]o",
+            r"pend[êe]ncia",
+            r"\bprodes\b",
+            r"\bdeter\b",
+            r"consulta",
+            r"triagem",
+            r"per[íi]metro",
+            r"wfs",
+        )
+    ),
+    re.IGNORECASE,
+)
+
+# Culinária e afins — sem ``como fazer`` genérico (evita falso positivo em consultas CAR).
+_PADROES_FORA_CULINARIA = re.compile(
+    r"\breceita de\b"
+    r"|\bcomo fazer (um |uma )?"
+    r"(bolo|arroz|caf[ée]|brigadeiro|p[ãa]o|lasanha|suco|feijoada|macarrão|macarrao)\b",
+    re.IGNORECASE,
+)
+
+# Curiosidades gerais sem sinal CAR (só avaliadas se ``_SINAIS_DOMINIO_CAR`` não casou).
+_PADROES_FORA_GENERICOS = re.compile(
+    r"|".join(
+        (
+            r"\bcopa do mundo\b",
+            r"\bcampe(ã|õ)o do mundo\b",
+            r"\bmundial de futebol\b",
+            r"\bfutebol\b",
+            r"\b(sele(ç|c)(ã|a)o brasileira|libertadores|brasileir(ã|a)o)\b",
+            r"\b(bitcoin|criptomoeda|dólar|bolsa de valores)\b",
+            r"\b(piada|conte (uma )?históri(a|as))\b",
+            r"\bquem (ganhou|venceu) (o |a )?(copa|mundial|jogo)\b",
+        )
+    ),
+    re.IGNORECASE,
+)
+
+_CAMPOS_CRITERIO_FILTRO = frozenset(
+    {
+        "uf",
+        "cod_municipio_ibge",
+        "condicao",
+        "condicao_grupo",
+        "condicao_alterada_de",
+        "condicao_alterada_ate",
+        "condicao_wfs",
+        "status_imovel",
+        "tipo_imovel",
+        "modulos_fiscais_min",
+        "modulos_fiscais_max",
+        "area_ha_min",
+        "area_ha_max",
+        "retificado_de",
+        "retificado_ate",
+        "inscrito_de",
+        "inscrito_ate",
+        "adesao_pra",
+        "sobreposicao_origem",
+        "tem_app_a_recompor",
+        "tem_alerta_mapbiomas_desde",
+    }
+)
+
 _INSTRUCOES = """Você traduz perguntas em português sobre imóveis rurais \
 (CAR) para um filtro JSON fechado. Responda APENAS com um objeto JSON, \
 sem texto antes ou depois.
 
+Escopo (governança):
+- Só traduza perguntas sobre imóveis rurais cadastrados no CAR e fatos \
+públicos que a Terralens expõe (condição, mudança de condição, área, \
+módulos fiscais, APP a recompor, alertas MapBiomas, etc.).
+- Perguntas de curiosidade geral (esportes, política, receitas, clima \
+urbano, filosofia, outro cadastro) NÃO devem virar filtro: responda \
+exatamente {"fora_do_escopo": true} e nenhum outro campo.
+- Nunca invente município nem território para encaixar uma pergunta fora \
+do tema.
+
 Regras:
-- Use somente os campos do esquema; nunca invente campos.
+- Use somente os campos do esquema; nunca invente campos (exceto \
+fora_do_escopo quando indicado acima).
 - Omita os campos que a pergunta não pede.
 - Datas no formato AAAA-MM-DD. "desde 2024" vira "2024-01-01"; um ano \
 inteiro vira de "AAAA-01-01" até "AAAA-12-31".
@@ -96,6 +209,10 @@ class TradutorIndisponivel(Exception):
 
 class TraducaoInvalida(Exception):
     """A saída do modelo não é um objeto JSON aproveitável."""
+
+
+class PerguntaForaDoEscopo(Exception):
+    """Pergunta banal ou fora do domínio CAR/Terralens."""
 
 
 class Tradutor(Protocol):
@@ -289,6 +406,34 @@ def criar_tradutor() -> Tradutor:
     return construir_tradutor(nome)
 
 
+def pergunta_claramente_fora_do_escopo(pergunta: str) -> bool:
+    """Heurística local: evita chamar o fornecedor em perguntas banalizadas."""
+    texto = " ".join(pergunta.split())
+    if not texto:
+        return False
+    if _SINAIS_DOMINIO_CAR.search(texto):
+        return False
+    if _PADROES_FORA_CULINARIA.search(texto):
+        return True
+    return _PADROES_FORA_GENERICOS.search(texto) is not None
+
+
+def filtro_sem_criterio_substantivo(filtro: Filtro) -> bool:
+    """True quando só limite/cursor/campos vieram do modelo (consulta aberta demais)."""
+    for nome in _CAMPOS_CRITERIO_FILTRO:
+        if getattr(filtro, nome) is not None:
+            return False
+    return True
+
+
+def _levantar_se_fora_do_escopo(bruto: dict[str, Any]) -> dict[str, Any]:
+    if bruto.get(_CHAVE_FORA_DO_ESCOPO) is True:
+        raise PerguntaForaDoEscopo(MENSAGEM_FORA_DO_ESCOPO)
+    if _CHAVE_FORA_DO_ESCOPO in bruto:
+        bruto = {chave: valor for chave, valor in bruto.items() if chave != _CHAVE_FORA_DO_ESCOPO}
+    return bruto
+
+
 def filtro_da_traducao(bruto: Any) -> Filtro:
     """Dicionário do modelo -> `Filtro` validado (a rede de segurança da W5).
 
@@ -298,7 +443,7 @@ def filtro_da_traducao(bruto: Any) -> Filtro:
     """
     if not isinstance(bruto, dict):
         raise TraducaoInvalida("o modelo não devolveu um objeto JSON")
-    dados = dict(bruto)
+    dados = _levantar_se_fora_do_escopo(dict(bruto))
     for campo in _CAMPOS_DATA:
         valor = dados.get(campo)
         if isinstance(valor, str):
@@ -306,14 +451,17 @@ def filtro_da_traducao(bruto: Any) -> Filtro:
                 dados[campo] = date.fromisoformat(valor)
             except ValueError as exc:
                 raise TraducaoInvalida(f"data inválida em {campo}: {valor}") from exc
-    return Filtro(**dados)
+    filtro = Filtro(**dados)
+    if filtro_sem_criterio_substantivo(filtro):
+        raise PerguntaForaDoEscopo(MENSAGEM_FILTRO_VAZIO)
+    return filtro
 
 
 def comparar_traducao(esperado: dict[str, Any], bruto: Any) -> str:
     """Classifica uma tradução na medição: exato, divergente ou invalido."""
     try:
         obtido = filtro_da_traducao(bruto)
-    except (TraducaoInvalida, ValidationError):
+    except (TraducaoInvalida, ValidationError, PerguntaForaDoEscopo):
         return "invalido"
     referencia = filtro_da_traducao(esperado)
     return "exato" if obtido == referencia else "divergente"

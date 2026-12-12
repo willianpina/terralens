@@ -19,7 +19,7 @@
     --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
   }
   *{box-sizing:border-box}
-  html{max-width:100%}
+  html{max-width:100%;color-scheme:only dark}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
     max-width:100%;
     -webkit-font-smoothing:antialiased;
@@ -103,7 +103,28 @@
     font-weight:400;color:var(--mu2);font-size:10.5px}
   .corpo{padding:12px}
   .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
-  .tabela-wrap{overflow:auto}
+  .tabela-wrap{display:flex;flex-direction:column;background:#0a1018;border-top:1px solid var(--ln)}
+  .tabela-scroller{overflow:auto;color-scheme:only dark;background:#0a1018;
+    scrollbar-width:thin;scrollbar-color:#4d6273 #0a1018}
+  /* Edge/Windows: scrollbar horizontal nativo fica branco — escondemos e usamos .tabela-hbar */
+  .tabela-scroller::-webkit-scrollbar:horizontal{height:0!important;display:none!important}
+  .tabela-scroller::-webkit-scrollbar{-webkit-appearance:none;appearance:none;
+    width:8px;background:#0a1018}
+  .tabela-scroller::-webkit-scrollbar:vertical{width:8px;background:#0a1018}
+  .tabela-hbar{flex:none;padding:3px 8px 5px;background:#0a1018}
+  .tabela-hbar-inner{position:relative;height:6px;background:rgba(23,33,44,.75);border-radius:999px}
+  .tabela-hbar-thumb{position:absolute;left:0;top:0;height:100%;border-radius:999px;
+    background:#4d6273;min-width:36px;cursor:grab;touch-action:none}
+  .tabela-hbar-thumb:hover{background:#6a8499}
+  .tabela-hbar-thumb:active{cursor:grabbing;background:#7f99ad}
+  .tabela-scroller::-webkit-scrollbar-button,.tabela-scroller::-webkit-scrollbar-button:single-button{
+    display:none;width:0;height:0;background:#0a1018}
+  .tabela-scroller::-webkit-scrollbar-track,.tabela-scroller::-webkit-scrollbar-track-piece{
+    background:#0a1018}
+  .tabela-scroller::-webkit-scrollbar-thumb{border-radius:999px;background:#4d6273;
+    border:2px solid #0a1018;min-width:48px}
+  .tabela-scroller::-webkit-scrollbar-thumb:hover{background:#6a8499}
+  .tabela-scroller::-webkit-scrollbar-corner{background:#0a1018}
   table{border-collapse:collapse;width:100%}
   th,td{padding:7px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
   th{color:var(--mu2);font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
@@ -157,7 +178,7 @@
     .aviso .dir{display:none}
     .titulo-linha .dir{width:100%}
     .titulo-linha .dir .btn{width:100%;justify-content:center}
-    .tabela-wrap{max-height:50vh;-webkit-overflow-scrolling:touch}
+    .tabela-scroller{max-height:50vh;-webkit-overflow-scrolling:touch}
     footer{font-size:9px;padding:8px 12px 14px}
   }
   @media (max-width:320px){
@@ -218,7 +239,8 @@
   <div class="grade">
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em id="lote-origem">Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
-      <div class="tabela-wrap" tabindex="0" role="region" aria-label="Lote de triagem por imóvel">
+      <div class="tabela-wrap">
+        <div class="tabela-scroller" tabindex="0" role="region" aria-label="Lote de triagem por imóvel">
         <table id="lote-tabela">
           <thead>
             <tr>
@@ -234,6 +256,10 @@
           </thead>
           <tbody id="lote-body"></tbody>
         </table>
+        </div>
+        <div class="tabela-hbar" id="lote-hbar" hidden aria-hidden="true">
+          <div class="tabela-hbar-inner"><div class="tabela-hbar-thumb"></div></div>
+        </div>
       </div>
       <p class="vazio" id="lote-vazio">A carregar o lote de triagem…</p>
       <div class="tabela-rodape">
@@ -283,6 +309,7 @@
 </footer>
 </div>
 
+<script src="/terralens/assets/scroll-hbar.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmt2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -434,6 +461,7 @@ function desenharLote(d) {
   b.textContent = "Fontes: ";
   $("fontes").appendChild(b);
   $("fontes").appendChild(document.createTextNode(f || "não informado"));
+  requestAnimationFrame(syncBarraLoteTabela);
 }
 
 function valorExibicao(fato) {
@@ -586,6 +614,14 @@ async function exportar() {
     caixa.className = "mensagem erro";
     caixa.hidden = false;
   }
+}
+
+let syncBarraLoteTabela = () => {};
+if (typeof ligarBarraScrollHorizontal === "function") {
+  syncBarraLoteTabela = ligarBarraScrollHorizontal(
+    document.querySelector(".tabela-scroller"),
+    $("lote-hbar")
+  );
 }
 
 $("btn-exportar").addEventListener("click", exportar);
