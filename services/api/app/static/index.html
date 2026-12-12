@@ -220,8 +220,8 @@
   <div class="aviso" id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</div>
 
   <section class="kpis">
-    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Imóveis no WFS</div><div class="val" id="k-wfs">—</div><div class="nota">Perímetros no recorte (SICAR)</div></div>
-    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Códigos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Registos únicos por código CAR</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Perímetros no cadastro</div><div class="val" id="k-wfs">—</div><div class="nota">Geometria público SICAR (WFS)</div></div>
+    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Registos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Códigos CAR com ficha Temas</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">APP a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com APP a recompor</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Alertas MapBiomas</div><div class="val" id="k-mb">—</div><div class="nota">No município (fonte MapBiomas)</div></div>
   </section>
@@ -234,7 +234,8 @@
       <p class="dist-nota" id="dist-nota"></p>
     </div>
     <div class="cartao">
-      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Sobreposições e contexto 2026</h2>
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Coincidências de perímetro</h2>
+      <p class="dist-nota" style="margin:0 0 10px">Imóveis que também aparecem em outro cadastro público (contagem por tipo).</p>
       <div id="sobreposicao"></div>
       <div id="contexto" style="margin-top:14px"></div>
     </div>
@@ -276,6 +277,7 @@
 </footer>
 </div>
 
+<script src="/terralens/assets/rotulos-leigo.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const $ = (id) => document.getElementById(id);
@@ -366,7 +368,9 @@ async function carregar() {
       return [curto, x.imoveis, pctDe(x.imoveis, d.wfs_imoveis), classe];
     });
     barras($("distribuicao"), dist, Math.max(...dist.map(x=>x[1]), 1));
-    const sob = Object.entries(d.sobreposicao_origem || {}).map(([nome, n]) => [nome, n, "", "mu"]);
+    const sobLegivel = (nome) => (window.TerralensLeigo
+      ? TerralensLeigo.legivelSobreposicao(nome) : nome);
+    const sob = Object.entries(d.sobreposicao_origem || {}).map(([nome, n]) => [sobLegivel(nome), n, "", "mu"]);
     barras($("sobreposicao"), sob, Math.max(...sob.map(x=>x[1]), 1));
     const ctx = d.contexto_2026 || {};
     const ctxItens = [["Aguardando regularização", ctx.aguardando_regularizacao||0],

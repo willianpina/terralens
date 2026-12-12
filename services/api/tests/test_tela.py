@@ -223,6 +223,8 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "/v1/perguntar" in r.text
     assert "/v1/consultas" in r.text
     assert "/v1/mapa" in r.text
+    assert "/terralens/assets/rotulos-leigo.js" in r.text
+    assert 'id="btn-modo-tecnico"' in r.text
     # Favicon na barra do browser; Enter na pergunta dispara a consulta.
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
     assert 'e.key === "Enter"' in r.text
@@ -566,7 +568,10 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
     assert "/v1/triagem" in r.text
     # A regra do modelo está escrita na página: sem score.
     assert "Sem score de conformidade" in r.text
-    assert "MapBiomas Alerta validados" in r.text
+    assert "/terralens/assets/rotulos-leigo.js" in r.text
+    assert 'id="btn-modo-tecnico"' in r.text
+    assert "Alertas MapBiomas (validados)" in r.text
+    assert 'data-tecnico="alertas_mapbiomas_validados"' in r.text
     assert "alertas_mapbiomas_validados" in r.text
     assert "indicio_outra_versao_car" in r.text
 

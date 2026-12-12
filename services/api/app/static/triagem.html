@@ -78,6 +78,7 @@
     border:1px solid var(--ln2);color:var(--tx);cursor:pointer;
     background:rgba(255,255,255,.03)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  button.small{height:26px;padding:0 10px;font-size:11px}
   textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--ln2);
     border-radius:6px;color:var(--tx);font-family:'IBM Plex Mono',monospace;
     font-size:11px;line-height:1.6;padding:8px;resize:vertical}
@@ -222,7 +223,10 @@
   <div class="chips-linha">
     <span class="chip cy" id="chip-lote">Lote a carregar…</span>
     <span class="chip">Sem score de conformidade</span>
-    <span class="dir">Fatos com origem explícita; não equivalem a uma certidão</span>
+    <span class="dir">
+      <button type="button" class="btn small" id="btn-modo-tecnico" hidden>Ver termos técnicos</button>
+      Fatos com origem explícita; não equivalem a uma certidão
+    </span>
   </div>
 
   <section class="cartao">
@@ -246,14 +250,14 @@
         <table id="lote-tabela">
           <thead>
             <tr>
-              <th>Registro CAR / Fonte</th>
-              <th>Condição na fonte</th>
-              <th>Sobreposições (CSV)</th>
-              <th>Embargo</th>
-              <th>PRODES · 2020–2025</th>
-              <th>DETER · 2024–2026</th>
-              <th>APP a recompor</th>
-              <th>MapBiomas Alerta validados</th>
+              <th data-leigo="Registro CAR" data-tecnico="registro_car">Registro CAR</th>
+              <th data-leigo="Condição no cadastro" data-tecnico="condicao_wfs">Condição no cadastro</th>
+              <th data-leigo="Coincidências de perímetro" data-tecnico="sobreposicoes_csv">Coincidências de perímetro</th>
+              <th data-leigo="Embargo (cadastro + IBAMA)" data-tecnico="embargo_sicar / termos_ibama">Embargo (cadastro + IBAMA)</th>
+              <th data-leigo="Desmatamento PRODES (2020–2025)" data-tecnico="prodes_2020_2025_poligonos_intersectantes">Desmatamento PRODES (2020–2025)</th>
+              <th data-leigo="Alertas DETER (2024–2026)" data-tecnico="deter_2024_2026_desmatamento_intersectante">Alertas DETER (2024–2026)</th>
+              <th data-leigo="Área de preservação a recompor" data-tecnico="app_a_recompor_ha">Área de preservação a recompor</th>
+              <th data-leigo="Alertas MapBiomas (validados)" data-tecnico="alertas_mapbiomas_validados">Alertas MapBiomas (validados)</th>
             </tr>
           </thead>
           <tbody id="lote-body"></tbody>
@@ -312,25 +316,12 @@
 </div>
 
 <script src="/terralens/assets/scroll-hbar.js"></script>
+<script src="/terralens/assets/rotulos-leigo.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmt2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const $ = (id) => document.getElementById(id);
 
-const ROTULOS_FATO = {
-  condicao_wfs: "Condição no WFS",
-  situacao_wfs: "Situação no WFS",
-  sobreposicoes_csv: "Sobreposições (CSV)",
-  embargo_sicar_area_ha: "Embargo no SICAR (área)",
-  termos_ibama_relacao_geometrica: "Termos IBAMA (relação geométrica)",
-  termos_ibama_localizacao_aproximada: "Termos IBAMA (localização aproximada)",
-  prodes_2020_2025_poligonos_intersectantes: "PRODES 2020–2025 (polígonos)",
-  deter_2024_2026_desmatamento_intersectante: "DETER 2024–2026 (alertas)",
-  app_a_recompor_ha: "APP a recompor",
-  alertas_mapbiomas_validados: "MapBiomas Alerta validados",
-  indicio_outra_versao_car: "Indício de outra versão do CAR (área >1%)",
-  data_corte_usada: "Data de corte DETER usada"
-};
 const MARCADORES = {
   condicao_wfs: "[S1]", situacao_wfs: "[S1]", app_a_recompor_ha: "[S1]",
   sobreposicoes_csv: "[S2]", embargo_sicar_area_ha: "[S2]",
@@ -344,6 +335,14 @@ const MARCADORES = {
 
 let imoveis = [];
 let selecionado = null;
+
+function rotuloFatoRastreabilidade(tipo) {
+  if (typeof TerralensLeigo === "undefined") return tipo;
+  const rot = TerralensLeigo.rotuloFato(tipo);
+  if (TerralensLeigo.modoTecnico()) return rot;
+  const marc = MARCADORES[tipo] || "";
+  return marc ? rot + " " + marc : rot;
+}
 
 function numero(valor) {
   if (valor === null || valor === undefined) return null;
@@ -493,8 +492,7 @@ function selecionar(cod) {
     div.className = "fato";
     const r = document.createElement("div");
     r.className = "rot";
-    r.textContent = (ROTULOS_FATO[fato.tipo_fato] || fato.tipo_fato) +
-      " " + (MARCADORES[fato.tipo_fato] || "");
+    r.textContent = rotuloFatoRastreabilidade(fato.tipo_fato);
     const v = document.createElement("div");
     v.className = "val";
     v.textContent = valorExibicao(fato) + (fato.unidade ? " " + fato.unidade : "");
@@ -629,6 +627,10 @@ if (typeof ligarBarraScrollHorizontal === "function") {
 $("btn-exportar").addEventListener("click", exportar);
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
+if (typeof TerralensLeigo !== "undefined") {
+  TerralensLeigo.aplicarCabecalhosTabela($("lote-tabela"));
+  TerralensLeigo.initToggle("btn-modo-tecnico");
+}
 carregar();
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>
