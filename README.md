@@ -6,6 +6,65 @@ municipal sobre dados do Cadastro Ambiental Rural.
 
 Os dados são reais e públicos. Nada é simulado.
 
+## Demo pública (InovaCAR)
+
+| | |
+| --- | --- |
+| **URL** | https://147-15-35-197.sslip.io/terralens |
+| **Município de demonstração** | Sorriso / MT (IBGE `5107925`) |
+| **Registo deploy** | `docs/publicacoes.md` (commit `6baae19`, TLS até 04/03/2027) |
+| **Vídeo** | Roteiro ≤ 3 min em `docs/demo-terralens.md` |
+
+Telas: painel (`/terralens/`), consulta (`/terralens/consulta.html`),
+triagem (`/terralens/triagem.html`). Modo público: sem Admin nem OpenAPI na
+internet (`docs/decisao-publicacao-terralens.md`).
+
+## Exemplos `curl` (API v1)
+
+Substitua a base pela sua instância local (`http://127.0.0.1:8000`) se
+estiver a desenvolver. Respostas reais do snapshot; não requerem login.
+
+```bash
+BASE="https://147-15-35-197.sslip.io"
+
+# Modo público e teto de perguntas em NL
+curl -sS "$BASE/v1/demo"
+
+# Fontes ingeridas (versões, datas de coleta)
+curl -sS "$BASE/v1/fontes"
+
+# Painel municipal — resumo Sorriso
+curl -sS "$BASE/v1/municipios/5107925/resumo"
+
+# Consulta estruturada (não consome teto de /v1/perguntar)
+curl -sS -X POST "$BASE/v1/consultas" \
+  -H "Content-Type: application/json" \
+  -d '{"cod_municipio_ibge":["5107925"],"condicao_grupo":"analisado_com_pendencias","limite":5}'
+
+# Triagem em lote (fatos por imóvel, JSON)
+curl -sS "$BASE/v1/triagem" | head -c 2000
+
+# Triagem em CSV
+curl -sS "$BASE/v1/triagem?formato=csv" -o triagem-sorriso.csv
+```
+
+`POST /v1/perguntar` traduz linguagem natural via Maritaca **`sabia-4`** e
+**conta para o teto** na demo pública — use com moderação ou prefira
+`/v1/consultas` na inscrição.
+
+## Limites e custos (demo pública)
+
+| Limite | Valor | Notas |
+| --- | --- | --- |
+| `POST /v1/perguntar` | **20** por instância (defeito, **modo público**) | Local sem `TERRALENS_MODO_PUBLICO` não aplica este teto; ajustável com `TERRALENS_PERGUNTAR_LIMITE`; esgotado → HTTP **429** |
+| Consultas, painel, triagem, mapa | Sem teto de “perguntas” | Mesmo snapshot local |
+| Mapa municipal / consulta | Amostra até **1000** imóveis por pedido | Truncagem honesta na UI |
+| `POST /v1/triagem` (códigos CAR) | **1–500** códigos por pedido | Validação de formato |
+
+**Custo de referência (NL):** medição em `docs/avaliacao-nl.md` —
+**≈ R$ 0,0085** por pergunta com `sabia-4`; teto de 20 ≈ **R$ 0,17** por
+ciclo de demo (`docs/decisao-publicacao-terralens.md`).
+
 ## Núcleo de dados
 
 O pacote `packages/carcore` é o núcleo compartilhado de ingestão, regras
@@ -71,9 +130,11 @@ repo se existir (sem sobrescrever o ambiente já definido). Modelo em
     python -m uvicorn app.main:create_app --factory --app-dir services/api
 
 Com `TERRALENS_MODO_PUBLICO=1`, Admin fica fora do ar, `/docs` e
-OpenAPI desligam-se, e `POST /v1/perguntar` tem teto de 20 chamadas
-(ajustável). Filtros, painel e triagem não contam. Ver
-`docs/decisao-publicacao-terralens.md`.
+OpenAPI desligam-se, e `POST /v1/perguntar` tem teto de **20 chamadas por
+instância** (defeito; ajustável). Em desenvolvimento local, sem modo
+público, esse limite não se aplica. Filtros, painel e triagem não contam. Ver
+`docs/decisao-publicacao-terralens.md`. Deploy na VM (Caddy, systemd,
+re-ingestão MapBiomas pós-T-12): `docs/publicar.md`.
 
 A própria API serve a tela na mesma origem: painel em `/terralens/`,
 consulta em `/terralens/consulta.html`, triagem em
@@ -86,6 +147,10 @@ Testes da API (contra os snapshots reais, sem rede):
     python -m pytest services/api/tests -q
     python -m ruff check services/api
 
-## Licença
+## Licença e fontes
 
-Apache License 2.0. Ver [LICENSE](LICENSE).
+Código: Apache License 2.0 ([LICENSE](LICENSE)). Dados e atribuições
+(MapBiomas **CC BY 4.0**, CAR, INPE, IBAMA, etc.):
+[docs/licencas-fontes.md](docs/licencas-fontes.md). Roadmap pós-inscrição:
+[docs/pos-inscricao.md](docs/pos-inscricao.md). **9º Prêmio MapBiomas**
+(31/01/2027): [docs/premio-mapbiomas.md](docs/premio-mapbiomas.md).

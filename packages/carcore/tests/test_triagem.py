@@ -25,6 +25,14 @@ def _con_com_fatos() -> duckdb.DuckDBPyConnection:
         ("MT-1", "prodes_2020_2025_poligonos_intersectantes", "9", "poligono", "R5"),
         ("MT-1", "deter_2024_2026_desmatamento_intersectante", "2", "alerta", "R6"),
         ("MT-1", "app_a_recompor_ha", "0.7294", "ha", "R9"),
+        ("MT-1", "alertas_mapbiomas_validados", "9", "alerta", "R13"),
+        (
+            "MT-1",
+            "indicio_outra_versao_car",
+            "indício de outra versão do CAR (área no MapBiomas Alerta difere mais de 1% da área do WFS)",
+            None,
+            "R13",
+        ),
         ("MT-2", "condicao_wfs", "Em análise", None, "R3"),
     ]
     for cod, tipo, valor, unidade, regra in linhas:
@@ -45,6 +53,9 @@ def test_lote_faz_pivot_por_imovel():
     assert por_cod["MT-1"]["prodes_2020_2025_poligonos_intersectantes"] == "9"
     assert por_cod["MT-1"]["deter_2024_2026_desmatamento_intersectante"] == "2"
     assert por_cod["MT-1"]["app_a_recompor_ha"] == "0.7294"
+    assert por_cod["MT-1"]["alertas_mapbiomas_validados"] == "9"
+    assert "indício de outra versão" in por_cod["MT-1"]["indicio_outra_versao_car"]
+    assert por_cod["MT-2"]["indicio_outra_versao_car"] == "não informado"
     assert por_cod["MT-1"]["condicao_wfs"] == "Aguardando análise"
     assert por_cod["MT-1"]["fonte"] == FONTE
     assert por_cod["MT-1"]["data_extracao"] == "18/11/2026"
@@ -58,6 +69,7 @@ def test_fato_em_falta_e_nao_informado_nunca_ausencia_inventada():
         "não informado"
     )
     assert por_cod["MT-2"]["sobreposicoes_csv"] == "não informado"
+    assert por_cod["MT-2"]["alertas_mapbiomas_validados"] == "não informado"
 
 
 def test_rastreabilidade_traz_regra_e_ordem_de_leitura():

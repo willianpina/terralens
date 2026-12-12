@@ -1,6 +1,6 @@
 """Leitura do lote de triagem (tela d3-2) sobre o DuckDB local.
 
-Os fatos por imóvel (R3, R5–R11) são materializados na ingestão em
+Os fatos por imóvel (R3, R5–R11, R13/T-12) são materializados na ingestão em
 ``imovel_fato``; aqui só se lê e se organiza por imóvel — sem rede,
 sem spatial, sem recalcular nada e sem nenhum score. O valor servido
 é exatamente o gravado; fato sem linha para o imóvel é
@@ -36,6 +36,8 @@ ORDEM_TIPOS = (
     "prodes_2020_2025_poligonos_intersectantes",
     "deter_2024_2026_desmatamento_intersectante",
     "app_a_recompor_ha",
+    "alertas_mapbiomas_validados",
+    "indicio_outra_versao_car",
     "data_corte_usada",
 )
 
@@ -50,6 +52,8 @@ COLUNAS_LINHA = (
     "prodes_2020_2025_poligonos_intersectantes",
     "deter_2024_2026_desmatamento_intersectante",
     "app_a_recompor_ha",
+    "alertas_mapbiomas_validados",
+    "indicio_outra_versao_car",
     "fonte",
     "data_extracao",
 )
@@ -161,6 +165,12 @@ def lote_triagem(
                     mapa, "deter_2024_2026_desmatamento_intersectante"
                 ),
                 "app_a_recompor_ha": _valor(mapa, "app_a_recompor_ha"),
+                "alertas_mapbiomas_validados": _valor(
+                    mapa, "alertas_mapbiomas_validados"
+                ),
+                "indicio_outra_versao_car": _valor(
+                    mapa, "indicio_outra_versao_car"
+                ),
                 "fonte": str(primeiro.get("fonte") or _NAO_INFORMADO),
                 "data_extracao": str(
                     primeiro.get("data_fonte") or _NAO_INFORMADO

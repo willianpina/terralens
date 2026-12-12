@@ -191,10 +191,9 @@ Todos os outros campos da lista fechada do plano estão no `Filtro`.
 3. A coluna `alertas_mapbiomas_validados` da triagem é da S07; a função
    de contagem desta rodada (`contar_alertas_validados`) é a que ela vai
    chamar. A triagem não foi construída agora.
-4. A cláusula da R13 de diferença de área entre o Alerta e o WFS
-   (diferir mais de 1% → indício de outra versão do CAR) **ainda não
-   está implementada**: é da S07, quando a comparação de áreas entrar.
-   Ver `docs/regra-r13.md`.
+4. ~~Cláusula R13 área >1%~~ — implementada em `r13_mapbiomas.py` com
+   `mapbiomas_imovel.area_ha` (snapshot) × `imovel.area_ha` (WFS). Ver
+   `docs/regra-r13.md`.
 
 ## CI
 

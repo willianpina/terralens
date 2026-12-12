@@ -23,6 +23,7 @@ def _con_com_fatos() -> duckdb.DuckDBPyConnection:
         ("MT-1", "condicao_wfs", "Aguardando análise", None, "R3"),
         ("MT-1", "prodes_2020_2025_poligonos_intersectantes", "9", "poligono", "R5"),
         ("MT-1", "deter_2024_2026_desmatamento_intersectante", "2", "alerta", "R6"),
+        ("MT-1", "alertas_mapbiomas_validados", "3", "alerta", "R13"),
         ("MT-2", "condicao_wfs", "Em análise", None, "R3"),
     ]
     for cod, tipo, valor, unidade, regra in linhas:
@@ -49,12 +50,14 @@ def test_get_triagem_json(cliente: TestClient) -> None:
     assert corpo["total"] == 2
     por_cod = {ln["registro_car"]: ln for ln in corpo["linhas"]}
     assert por_cod["MT-1"]["prodes_2020_2025_poligonos_intersectantes"] == "9"
+    assert por_cod["MT-1"]["alertas_mapbiomas_validados"] == "3"
     assert por_cod["MT-2"]["deter_2024_2026_desmatamento_intersectante"] == (
         "não informado"
     )
     imovel = {i["cod_imovel"]: i for i in corpo["imoveis"]}["MT-1"]
     regras = {f["tipo_fato"]: f["regra"] for f in imovel["fatos"]}
     assert regras["prodes_2020_2025_poligonos_intersectantes"] == "R5"
+    assert regras["alertas_mapbiomas_validados"] == "R13"
     assert "Não é parecer nem decisão" in corpo["avisos"][0]
 
 
@@ -63,6 +66,8 @@ def test_get_triagem_csv_equivalente(cliente: TestClient) -> None:
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("text/csv")
     linhas = r.text.strip().splitlines()
+    assert "alertas_mapbiomas_validados" in linhas[0]
+    assert "indicio_outra_versao_car" in linhas[0]
     assert linhas[0].startswith("registro_car,condicao_wfs,")
     assert any(ln.startswith("MT-1,") for ln in linhas)
     assert "Não é parecer nem decisão" in r.text

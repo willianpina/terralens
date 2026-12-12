@@ -43,6 +43,11 @@ COLUNAS_ESPERADAS = {
         "snapshot_id",
         "data_acesso",
     },
+    "mapbiomas_imovel": {
+        "cod_imovel",
+        "area_ha",
+        "snapshot_id",
+    },
 }
 
 
@@ -239,6 +244,9 @@ def test_mapbiomas_sem_spatial_conexao_comum(con_mapbiomas) -> None:
     }
     assert extensoes.get("spatial") is False, extensoes
     assert stats["alertas"] == 81
+    assert (
+        con.execute("SELECT count(*) FROM mapbiomas_imovel").fetchone()[0] == 8
+    )
     assert (
         con.execute("SELECT count(*) FROM mapbiomas_cobertura").fetchone()[0] == 9
     )

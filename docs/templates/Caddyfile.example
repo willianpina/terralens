@@ -1,0 +1,18 @@
+# Terralens — exemplo Caddy (sem segredos; copiar e ajustar no host).
+# A API escuta só em loopback; o TLS termina no Caddy.
+#
+# Uso típico:
+#   sudo cp docs/templates/Caddyfile.example /etc/caddy/Caddyfile
+#   # editar o endereço do site
+#   sudo systemctl reload caddy
+
+{
+	# Opcional: e-mail para ACME (substituir pelo contacto do mantenedor)
+	# email admin@example.org
+}
+
+# Substitua pelo FQDN ou IP público com TLS (ex.: demo.example.org)
+demo.example.org {
+	encode gzip zstd
+	reverse_proxy 127.0.0.1:8000
+}
