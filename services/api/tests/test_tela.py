@@ -49,8 +49,7 @@ def test_tela_servida_na_mesma_origem(cliente: TestClient) -> None:
     assert r.status_code == 200, r.text
     assert "TERRALENS" in r.text
     assert "Painel municipal" in r.text
-    # O aviso fixo está na página mesmo antes de carregar os dados.
-    assert "Não é parecer nem decisão do órgão ambiental" in r.text
+    assert "Área de preservação permanente a recompor" in r.text
 
 
 _REDUCED_MOTION_CSS = "@media (prefers-reduced-motion:reduce)"
@@ -77,9 +76,9 @@ def test_tabela_triagem_focavel_para_scroll_teclado(cliente: TestClient) -> None
 
 
 def test_pagina_acessibilidade_e_links_no_rodape(cliente: TestClient) -> None:
-    """REQ-10: declaração WCAG 2.2 AA e link no rodapé das três telas d3.
+    """REQ-10: declaração WCAG 2.2 AA e link no rail das três telas d3.
 
-    Prova de mutação: remover o link ``acessibilidade.html`` do rodapé faz falhar aqui.
+    Prova de mutação: remover o link ``acessibilidade.html`` do rail faz falhar aqui.
     """
     pagina = cliente.get("/terralens/acessibilidade.html")
     assert pagina.status_code == 200, pagina.text
@@ -91,14 +90,20 @@ def test_pagina_acessibilidade_e_links_no_rodape(cliente: TestClient) -> None:
     assert "docs/acessibilidade.md" in texto_a11y
     assert "test_tela.py" not in texto_a11y
     assert "reflow-320" not in texto_a11y
-    assert "órgão ambiental" not in texto_a11y
+    assert "não é parecer" in texto_a11y
+    assert "Limites do que esta vitrine mostra" in texto_a11y
     assert "Reportar barreiras" in texto_a11y
+    assert 'id="lista-fontes"' in texto_a11y
+    assert 'id="fontes-titulo"' in texto_a11y
+    assert "/v1/fontes" in texto_a11y
     assert 'id="conteudo"' in texto_a11y
-    link = 'href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a>'
+    link_rail = 'href="/terralens/acessibilidade.html" class="fim"'
     assert 'aria-label="Acessibilidade"' in pagina.text
-    assert 'href="/terralens/acessibilidade.html" class="fim"' in pagina.text
+    assert link_rail in pagina.text
     for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):
-        assert link in cliente.get(url).text, url
+        html = cliente.get(url).text
+        assert link_rail in html, url
+        assert 'href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a>' not in html
 
 
 def test_reflow_320_css_nas_tres_telas_d3(cliente: TestClient) -> None:
@@ -224,7 +229,6 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "/v1/consultas" in r.text
     assert "/v1/mapa" in r.text
     assert "/terralens/assets/rotulos-leigo.js" in r.text
-    assert 'id="btn-modo-tecnico"' in r.text
     # Favicon na barra do browser; Enter na pergunta dispara a consulta.
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
     assert 'e.key === "Enter"' in r.text
@@ -559,7 +563,6 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
         'id="rastreabilidade"',
         'id="btn-exportar"',
         'id="chip-lote"',
-        'id="fontes"',
         'id="codigos"',
         'id="btn-triar"',
         'id="btn-lote-completo"',
@@ -569,7 +572,6 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
     # A regra do modelo está escrita na página: sem score.
     assert "Sem score de conformidade" in r.text
     assert "/terralens/assets/rotulos-leigo.js" in r.text
-    assert 'id="btn-modo-tecnico"' in r.text
     assert "Alertas MapBiomas (validados)" in r.text
     assert 'data-tecnico="alertas_mapbiomas_validados"' in r.text
     assert "alertas_mapbiomas_validados" in r.text

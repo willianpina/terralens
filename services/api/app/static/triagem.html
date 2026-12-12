@@ -78,7 +78,6 @@
     border:1px solid var(--ln2);color:var(--tx);cursor:pointer;
     background:rgba(255,255,255,.03)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
-  button.small{height:26px;padding:0 10px;font-size:11px}
   textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--ln2);
     border-radius:6px;color:var(--tx);font-family:'IBM Plex Mono',monospace;
     font-size:11px;line-height:1.6;padding:8px;resize:vertical}
@@ -106,10 +105,10 @@
   .corpo{padding:12px}
   .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
   .tabela-wrap{display:flex;flex-direction:column;background:#0a1018;border-top:1px solid var(--ln)}
-  .tabela-scroller{overflow:auto;color-scheme:only dark;background:#0a1018;
+  .tabela-scroller{overflow-x:hidden;overflow-y:auto;color-scheme:only dark;background:#0a1018;
     scrollbar-width:thin;scrollbar-color:#4d6273 #0a1018}
-  /* Edge/Windows: scrollbar horizontal nativo fica branco — escondemos e usamos .tabela-hbar */
-  .tabela-scroller::-webkit-scrollbar:horizontal{height:0!important;display:none!important}
+  .tabela-hscroll{overflow-x:auto;overflow-y:visible;scrollbar-width:none;-ms-overflow-style:none}
+  .tabela-hscroll::-webkit-scrollbar{display:none;width:0;height:0}
   .tabela-scroller::-webkit-scrollbar{-webkit-appearance:none;appearance:none;
     width:8px;background:#0a1018}
   .tabela-scroller::-webkit-scrollbar:vertical{width:8px;background:#0a1018}
@@ -134,7 +133,11 @@
   th:last-child,td:last-child{padding-right:15px}
   td{border-top:1px solid var(--ln);font-size:11px;vertical-align:top}
   td.car{font-family:'IBM Plex Mono',monospace;font-size:11px}
-  td .sub2{display:block;color:var(--mu2);font-size:10px;margin-top:2px;white-space:normal}
+  /* Condição e sobreposições vêm do cadastro em maiúsculas; alinha “não informado”. */
+  #lote-tabela tbody td:nth-child(2),
+  #lote-tabela tbody td:nth-child(3){text-transform:uppercase}
+  td .sub2{display:block;color:var(--mu2);font-size:10px;margin-top:2px;white-space:normal;
+    text-transform:none}
   tbody tr{cursor:pointer}
   tbody tr:hover{background:rgba(45,212,232,.04)}
   tbody tr.selecionado{background:rgba(45,212,232,.08)}
@@ -143,25 +146,24 @@
     padding:8px 15px;flex-wrap:wrap}
   .mostrando{color:var(--mu);font-size:10.5px;margin-right:auto}
   .vazio{color:var(--mu2);font-size:11px;padding:10px 15px;margin:0}
-  .fato{border-top:1px solid var(--ln);padding:9px 0}
-  .fato:first-child{border-top:0;padding-top:0}
-  .fato .rot{font-size:11px;font-weight:600;color:var(--tx)}
-  .fato .val{font-size:12px;margin-top:2px;word-break:break-word}
-  .fato .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center}
-  .tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;
-    font-size:9.5px;font-weight:600;background:rgba(45,212,232,.12);color:var(--cy);
+  .rast-cod{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--cy);
+    word-break:break-all;margin:0 0 8px;line-height:1.45}
+  .rast-fontes{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);
+    margin:0 0 10px;line-height:1.5}
+  .rast-tabela{width:100%;border-collapse:collapse;font-size:11px}
+  .rast-tabela th,.rast-tabela td{padding:7px 0;vertical-align:top;border-top:1px solid var(--ln);
+    text-align:left}
+  .rast-tabela tr:first-child th,.rast-tabela tr:first-child td{border-top:0;padding-top:0}
+  .rast-tabela th{width:44%;padding-right:12px;font-weight:600;color:var(--mu);line-height:1.45}
+  .rast-tabela td{color:var(--tx);line-height:1.5;word-break:break-word}
+  .rast-regra{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin-left:6px;
+    border-radius:3px;font-size:9px;font-weight:600;vertical-align:middle;
+    background:rgba(45,212,232,.12);color:var(--cy);
     box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
-  .fato .src{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2)}
   .dic{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:11px;line-height:1.6}
   .dic dt{font-family:'IBM Plex Mono',monospace;color:var(--cy);font-size:10.5px}
   .dic dd{margin:0;color:var(--mu)}
   ul.limites{margin:0;padding-left:18px;color:var(--mu);font-size:11px;line-height:1.7}
-  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
-    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
-  footer b{color:var(--mu);font-weight:500}
-  footer .rodape-links{margin:6px 0 0;font-family:Inter,sans-serif;font-size:10px}
-  footer .rodape-links a{color:var(--cy);text-decoration:none}
-  footer .rodape-links a:hover{text-decoration:underline}
   @media (max-width:1000px){.grade{grid-template-columns:1fr}}
   @media (max-width:720px){
     body{flex-direction:column;padding-bottom:56px}
@@ -181,13 +183,12 @@
     .titulo-linha .dir{width:100%}
     .titulo-linha .dir .btn{width:100%;justify-content:center}
     .tabela-scroller{max-height:50vh;-webkit-overflow-scrolling:touch}
-    footer{font-size:9px;padding:8px 12px 14px}
   }
   @media (max-width:320px){
     /* REQ-09 reflow 320 */
     .coluna,.cartao,.grade,.aviso{min-width:0;max-width:100%}
     .tabela-wrap{max-width:100%}
-    footer{overflow-wrap:anywhere}}
+  }
 </style>
 </head>
 <body>
@@ -223,10 +224,7 @@
   <div class="chips-linha">
     <span class="chip cy" id="chip-lote">Lote a carregar…</span>
     <span class="chip">Sem score de conformidade</span>
-    <span class="dir">
-      <button type="button" class="btn small" id="btn-modo-tecnico" hidden>Ver termos técnicos</button>
-      Fatos com origem explícita; não equivalem a uma certidão
-    </span>
+    <span class="dir">Fatos com origem explícita; não equivalem a uma certidão</span>
   </div>
 
   <section class="cartao">
@@ -247,6 +245,7 @@
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em id="lote-origem">Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
       <div class="tabela-wrap">
         <div class="tabela-scroller" tabindex="0" role="region" aria-label="Lote de triagem por imóvel">
+        <div class="tabela-hscroll">
         <table id="lote-tabela">
           <thead>
             <tr>
@@ -263,6 +262,7 @@
           <tbody id="lote-body"></tbody>
         </table>
         </div>
+        </div>
         <div class="tabela-hbar" id="lote-hbar" hidden aria-hidden="true">
           <div class="tabela-hbar-inner"><div class="tabela-hbar-thumb"></div></div>
         </div>
@@ -276,7 +276,7 @@
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Rastreabilidade do imóvel destacado</div>
       <div class="corpo" id="rastreabilidade">
-        <span class="vazio" style="padding:0">Selecione um imóvel do lote para ver cada fato com a regra, a fonte e a data que o produziram.</span>
+        <span class="vazio" style="padding:0">Selecione um imóvel do lote para ver os fatos, a regra e a fonte.</span>
       </div>
     </section>
   </div>
@@ -286,12 +286,12 @@
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>Dicionário das fontes</div>
       <div class="corpo">
         <dl class="dic">
-          <dt>[S1]</dt><dd>SICAR / WFS — condição e situação do imóvel no Cadastro Ambiental Rural e APP a recompor (R9).</dd>
-          <dt>[S2]</dt><dd>dados.gov.br / CAR (CSV) — sobreposições declaradas e área de embargo no SICAR.</dd>
-          <dt>[I]</dt><dd>IBAMA — termos de embargo com relação geométrica ao imóvel (R8).</dd>
-          <dt>[P]</dt><dd>INPE / PRODES — polígonos de desmatamento que intersectam o imóvel, 2020–2025 (R5).</dd>
-          <dt>[D]</dt><dd>INPE / DETER — alertas de desmatamento que intersectam o imóvel, 2024–2026 (R6), com a data de corte usada (R7).</dd>
-          <dt>[MB]</dt><dd>MapBiomas Alerta, CC BY 4.0 — quantidade de alertas validados (<code>alertCode</code> distintos) por imóvel (R13); nunca somados a PRODES ou DETER.</dd>
+          <dt>[S1]</dt><dd>Condição e situação do imóvel no CAR e área de preservação a recompor — SICAR / WFS (R9).</dd>
+          <dt>[S2]</dt><dd>Sobreposições declaradas e área de embargo no cadastro — portal Dados.gov.br, export CAR (CSV).</dd>
+          <dt>[I]</dt><dd>Termos de embargo com cruzamento geométrico ao imóvel — IBAMA (R8).</dd>
+          <dt>[P]</dt><dd>Polígonos de desmatamento que intersectam o imóvel (2020–2025) — INPE / PRODES (R5).</dd>
+          <dt>[D]</dt><dd>Alertas de desmatamento que intersectam o imóvel (2024–2026), com data de corte — INPE / DETER (R6, R7).</dd>
+          <dt>[MB]</dt><dd>Quantidade de alertas validados (<code>alertCode</code> distintos) por imóvel — MapBiomas Alerta, CC BY 4.0 (R13); nunca somados a PRODES ou DETER.</dd>
         </dl>
       </div>
     </section>
@@ -309,10 +309,6 @@
     </section>
   </div>
 </main>
-<footer>
-  <div id="fontes">Fontes: —</div>
-  <p class="rodape-links"><a href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a></p>
-</footer>
 </div>
 
 <script src="/terralens/assets/scroll-hbar.js"></script>
@@ -322,32 +318,23 @@ const fmt = new Intl.NumberFormat("pt-BR");
 const fmt2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const $ = (id) => document.getElementById(id);
 
-const MARCADORES = {
-  condicao_wfs: "[S1]", situacao_wfs: "[S1]", app_a_recompor_ha: "[S1]",
-  sobreposicoes_csv: "[S2]", embargo_sicar_area_ha: "[S2]",
-  termos_ibama_relacao_geometrica: "[I]",
-  termos_ibama_localizacao_aproximada: "[I]",
-  prodes_2020_2025_poligonos_intersectantes: "[P]",
-  deter_2024_2026_desmatamento_intersectante: "[D]", data_corte_usada: "[D]",
-  alertas_mapbiomas_validados: "[MB]",
-  indicio_outra_versao_car: "[MB]"
-};
-
 let imoveis = [];
 let selecionado = null;
 
-function rotuloFatoRastreabilidade(tipo) {
-  if (typeof TerralensLeigo === "undefined") return tipo;
-  const rot = TerralensLeigo.rotuloFato(tipo);
-  if (TerralensLeigo.modoTecnico()) return rot;
-  const marc = MARCADORES[tipo] || "";
-  return marc ? rot + " " + marc : rot;
+function rotuloFatoPainel(tipo) {
+  if (typeof TerralensLeigo !== "undefined") return TerralensLeigo.rotuloFato(tipo);
+  return tipo;
 }
 
 function numero(valor) {
   if (valor === null || valor === undefined) return null;
   const n = parseFloat(String(valor).replace(",", "."));
   return isNaN(n) ? null : n;
+}
+
+function exibirAusenciaLote(texto, colunaCadastro) {
+  if (texto !== "não informado") return texto;
+  return colunaCadastro ? "não informado" : "Não informado";
 }
 
 function fmtHa(v) { return fmt2.format(v) + " ha"; }
@@ -434,17 +421,11 @@ function desenharLote(d) {
     celulas.forEach(([classe, texto], i) => {
       const td = document.createElement("td");
       if (classe) td.className = classe;
-      td.textContent = texto;
+      td.textContent = exibirAusenciaLote(texto, i === 1 || i === 2);
       if (i === 0) {
         const sub = document.createElement("span");
         sub.className = "marc";
         sub.textContent = " [S1]";
-        td.appendChild(sub);
-      }
-      if (i === 1 && linha.situacao_wfs && linha.situacao_wfs !== "não informado") {
-        const sub = document.createElement("span");
-        sub.className = "sub2";
-        sub.textContent = "Situação: " + linha.situacao_wfs;
         td.appendChild(sub);
       }
       tr.appendChild(td);
@@ -456,12 +437,6 @@ function desenharLote(d) {
     body.appendChild(tr);
   }
   if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
-  const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
-  $("fontes").innerHTML = "";
-  const b = document.createElement("b");
-  b.textContent = "Fontes: ";
-  $("fontes").appendChild(b);
-  $("fontes").appendChild(document.createTextNode(f || "não informado"));
   requestAnimationFrame(syncBarraLoteTabela);
 }
 
@@ -469,6 +444,24 @@ function valorExibicao(fato) {
   const valor = fato.valor;
   if (valor === null || valor === undefined || String(valor) === "") return "não informado";
   return String(valor);
+}
+
+function textoValorRastreabilidade(fato) {
+  const bruto = valorExibicao(fato);
+  if (bruto === "não informado") return "Não informado";
+  return bruto + (fato.unidade ? " " + fato.unidade : "");
+}
+
+function chaveMetaFato(fato) {
+  return (fato.fonte || "") + "\0" + (fato.data_fonte || "");
+}
+
+function metaComumFatos(fatos) {
+  if (!fatos.length) return null;
+  const chaves = new Set(fatos.map(chaveMetaFato));
+  if (chaves.size !== 1) return null;
+  const f = fatos[0];
+  return (f.fonte || "não informado") + " · " + (f.data_fonte || "não informado");
 }
 
 function selecionar(cod) {
@@ -479,40 +472,49 @@ function selecionar(cod) {
   const caixa = $("rastreabilidade");
   caixa.innerHTML = "";
   if (!imovel) return;
-  const titulo = document.createElement("div");
-  titulo.className = "fato";
-  const rot = document.createElement("div");
-  rot.className = "rot";
-  rot.style.fontFamily = "'IBM Plex Mono',monospace";
-  rot.textContent = cod;
-  titulo.appendChild(rot);
-  caixa.appendChild(titulo);
-  for (const fato of (imovel.fatos || [])) {
-    const div = document.createElement("div");
-    div.className = "fato";
-    const r = document.createElement("div");
-    r.className = "rot";
-    r.textContent = rotuloFatoRastreabilidade(fato.tipo_fato);
-    const v = document.createElement("div");
-    v.className = "val";
-    v.textContent = valorExibicao(fato) + (fato.unidade ? " " + fato.unidade : "");
-    const meta = document.createElement("div");
-    meta.className = "meta";
+  const codEl = document.createElement("p");
+  codEl.className = "rast-cod";
+  codEl.textContent = cod;
+  caixa.appendChild(codEl);
+  const fatos = imovel.fatos || [];
+  const metaLinha = metaComumFatos(fatos);
+  if (metaLinha) {
+    const fontes = document.createElement("p");
+    fontes.className = "rast-fontes";
+    fontes.textContent = "Fonte · " + metaLinha;
+    caixa.appendChild(fontes);
+  }
+  const tabela = document.createElement("table");
+  tabela.className = "rast-tabela";
+  const corpo = document.createElement("tbody");
+  for (const fato of fatos) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.appendChild(document.createTextNode(rotuloFatoPainel(fato.tipo_fato)));
     if (fato.regra) {
       const tag = document.createElement("span");
-      tag.className = "tag";
+      tag.className = "rast-regra";
       tag.textContent = fato.regra;
-      meta.appendChild(tag);
+      th.appendChild(tag);
     }
-    const src = document.createElement("span");
-    src.className = "src";
-    src.textContent = (fato.fonte || "não informado") + " · " + (fato.data_fonte || "não informado");
-    meta.appendChild(src);
-    div.appendChild(r);
-    div.appendChild(v);
-    div.appendChild(meta);
-    caixa.appendChild(div);
+    const td = document.createElement("td");
+    td.textContent = textoValorRastreabilidade(fato);
+    if (!metaLinha) {
+      const sub = document.createElement("span");
+      sub.className = "rast-fontes";
+      sub.style.display = "block";
+      sub.style.marginTop = "4px";
+      sub.textContent = (fato.fonte || "não informado") + " · " +
+        (fato.data_fonte || "não informado");
+      td.appendChild(sub);
+    }
+    tr.appendChild(th);
+    tr.appendChild(td);
+    corpo.appendChild(tr);
   }
+  tabela.appendChild(corpo);
+  caixa.appendChild(tabela);
 }
 
 async function carregar() {
@@ -619,7 +621,7 @@ async function exportar() {
 let syncBarraLoteTabela = () => {};
 if (typeof ligarBarraScrollHorizontal === "function") {
   syncBarraLoteTabela = ligarBarraScrollHorizontal(
-    document.querySelector(".tabela-scroller"),
+    document.querySelector(".tabela-hscroll"),
     $("lote-hbar")
   );
 }
@@ -627,10 +629,6 @@ if (typeof ligarBarraScrollHorizontal === "function") {
 $("btn-exportar").addEventListener("click", exportar);
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
-if (typeof TerralensLeigo !== "undefined") {
-  TerralensLeigo.aplicarCabecalhosTabela($("lote-tabela"));
-  TerralensLeigo.initToggle("btn-modo-tecnico");
-}
 carregar();
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>

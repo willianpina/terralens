@@ -200,9 +200,10 @@
   .campos input,.campos select{width:100%;background:var(--p2);color:var(--tx);
     border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-family:Inter,sans-serif;font-size:12px}
   .tabela-wrap{display:flex;flex-direction:column;background:#0a1018;border-top:1px solid var(--ln)}
-  .tabela-scroller{overflow:auto;max-height:480px;color-scheme:only dark;background:#0a1018;
-    scrollbar-width:thin;scrollbar-color:#4d6273 #0a1018}
-  .tabela-scroller::-webkit-scrollbar:horizontal{height:0!important;display:none!important}
+  .tabela-scroller{overflow-x:hidden;overflow-y:auto;max-height:480px;color-scheme:only dark;
+    background:#0a1018;scrollbar-width:thin;scrollbar-color:#4d6273 #0a1018}
+  .tabela-hscroll{overflow-x:auto;overflow-y:visible;scrollbar-width:none;-ms-overflow-style:none}
+  .tabela-hscroll::-webkit-scrollbar{display:none;width:0;height:0}
   .tabela-scroller::-webkit-scrollbar{-webkit-appearance:none;appearance:none;width:8px;background:#0a1018}
   .tabela-scroller::-webkit-scrollbar:vertical{width:8px;background:#0a1018}
   .tabela-hbar{flex:none;padding:3px 8px 5px;background:#0a1018}
@@ -246,12 +247,6 @@
   .barra.vi .enche{background:var(--vi)} .barra.am .enche{background:var(--am)}
   .barra.mu .enche{background:var(--mu)} .barra.gr .enche{background:var(--gr)}
   .subtitulo-barras{font-size:12px;font-weight:500;color:var(--tx);margin:0 0 9px}
-  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
-    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
-  footer b{color:var(--mu);font-weight:500}
-  footer .rodape-links{margin:6px 0 0;font-family:Inter,sans-serif;font-size:10px}
-  footer .rodape-links a{color:var(--cy);text-decoration:none}
-  footer .rodape-links a:hover{text-decoration:underline}
   @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}
     .grade{grid-template-columns:1fr}.campos{grid-template-columns:1fr}
     .mapa-cena{height:320px}
@@ -277,7 +272,6 @@
     .kpis{grid-template-columns:1fr 1fr;gap:8px}
     .kpi .val{font-size:22px}
     .tabela-scroller{max-height:360px}
-    footer{font-size:9px;padding:8px 12px 14px}
   }
   @media (max-width:420px){.kpis{grid-template-columns:1fr}}
   @media (max-width:320px){
@@ -287,7 +281,7 @@
     .chips-linha .dir{margin-left:0;width:100%;white-space:normal}
     .titulo-linha .dir{margin-left:0;width:100%}
     .tabela-wrap{max-width:100%}
-    footer{overflow-wrap:anywhere}}
+  }
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -332,14 +326,10 @@
       <div class="linha-acoes">
         <button type="button" class="secundario" id="btn-editar-filtros"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg>Editar filtros</button>
         <button type="button" id="btn-perguntar">Consultar dados<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
-        <span class="nota">Só perguntas sobre imóveis rurais (CAR) e fatos públicos deste snapshot; curiosidades gerais não são traduzidas. A pergunta não é registada — só o filtro traduzido é mostrado para você confirmar.</span>
+        <span class="nota">Só imóveis rurais neste recorte. A pergunta não fica guardada — confira o filtro abaixo.</span>
       </div>
-      <div class="chips-linha">
-        <div class="chips" id="chips-filtro"><span class="vazio">Ainda não há filtro. Faça uma pergunta ou edite os filtros.</span></div>
-        <span class="dir">
-          <button type="button" class="secundario small" id="btn-modo-tecnico" hidden>Ver termos técnicos</button>
-          <span id="filtro-estado"></span>
-        </span>
+      <div class="chips-linha" id="chips-linha" hidden>
+        <div class="chips" id="chips-filtro"></div>
       </div>
     </div>
   </section>
@@ -486,10 +476,12 @@
     <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span id="resultados-titulo">Resultado em tabela</span><em id="resultados-sub">Ordenado pela área declarada · sem dados do titular</em></div>
     <div class="tabela-wrap">
       <div class="tabela-scroller" tabindex="0" role="region" aria-label="Resultados da consulta em tabela">
+      <div class="tabela-hscroll">
       <table id="resultados">
         <thead id="resultados-head"></thead>
         <tbody id="resultados-body"></tbody>
       </table>
+      </div>
       </div>
       <div class="tabela-hbar" id="consulta-hbar" hidden aria-hidden="true">
         <div class="tabela-hbar-inner"><div class="tabela-hbar-thumb"></div></div>
@@ -504,10 +496,6 @@
   </section>
   </div>
 </main>
-<footer>
-  <div id="fontes">Fontes: —</div>
-  <p class="rodape-links"><a href="/terralens/acessibilidade.html">Acessibilidade (WCAG 2.2 AA)</a></p>
-</footer>
 </div>
 
 <script src="/terralens/assets/scroll-hbar.js"></script>
@@ -577,17 +565,16 @@ function rotuloColuna(campo) {
 
 function desenharChips(filtro) {
   const caixa = $("chips-filtro");
+  const linha = $("chips-linha");
   caixa.innerHTML = "";
   const itens = Object.entries(filtro || {}).filter(([campo, v]) =>
     !CAMPOS_INTERNOS.has(campo) && v !== null && v !== undefined &&
     !(Array.isArray(v) && v.length === 0));
   if (!itens.length) {
-    const vazio = document.createElement("span");
-    vazio.className = "vazio";
-    vazio.textContent = "Sem recortes: todos os imóveis do âmbito da consulta.";
-    caixa.appendChild(vazio);
+    linha.hidden = true;
     return;
   }
+  linha.hidden = false;
   for (const [campo, valor] of itens) {
     const chip = document.createElement("span");
     chip.className = "chip " + classeChip(campo);
@@ -1345,7 +1332,7 @@ ligarInteracaoMapa();
 let syncBarraResultados = () => {};
 if (typeof ligarBarraScrollHorizontal === "function") {
   syncBarraResultados = ligarBarraScrollHorizontal(
-    document.querySelector(".tabela-scroller"),
+    document.querySelector("#resultados-cartao .tabela-hscroll"),
     $("consulta-hbar")
   );
 }
@@ -1369,7 +1356,6 @@ function mostrarResultado(d, seq) {
   $("btn-csv").disabled = false;
   $("btn-json").disabled = false;
   desenharChips(ultimoFiltro);
-  $("filtro-estado").textContent = "Filtro validado · resultado abaixo";
   const explicada = (typeof TerralensLeigo !== "undefined"
     ? TerralensLeigo.humanizarConsultaExplicada(d.consulta_explicada)
     : d.consulta_explicada) || [];
@@ -1399,12 +1385,6 @@ function mostrarResultado(d, seq) {
     avisos.appendChild(li);
   }
   if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
-  const f = (d.fontes || []).map(x => `${x.nome} (coletado em ${x.coletado_em}, versão ${x.versao_do_dado})`).join(" · ");
-  $("fontes").innerHTML = "";
-  const rotuloFontes = document.createElement("b");
-  rotuloFontes.textContent = "Fontes: ";
-  $("fontes").appendChild(rotuloFontes);
-  $("fontes").appendChild(document.createTextNode(f || "não informado"));
   desenharMedidor(d);
   desenharContexto(d, seq);
   pedirMapa(ultimoFiltro, seq);
@@ -1573,7 +1553,6 @@ $("btn-editar-filtros").addEventListener("click", () => {
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-csv").addEventListener("click", () => transferir("csv"));
 $("btn-json").addEventListener("click", () => transferir("json"));
-if (typeof TerralensLeigo !== "undefined") TerralensLeigo.initToggle("btn-modo-tecnico");
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>
 </body>
