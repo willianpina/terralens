@@ -70,7 +70,10 @@ def test_admin_api_e_pagina_dao_404_no_modo_publico(tmp_path, monkeypatch) -> No
         == 404
     )
     assert cliente.delete("/v1/admin/tradutor/chave").status_code == 404
-    assert cliente.get("/terralens/admin.html").status_code == 404
+    pagina_admin = cliente.get("/terralens/admin.html")
+    assert pagina_admin.status_code == 200, pagina_admin.text
+    assert "Configuração não está nesta vitrine" in pagina_admin.text
+    assert 'id="form-tradutor"' not in pagina_admin.text
 
 
 def test_chave_por_ambiente_sem_ficheiro(tmp_path, monkeypatch) -> None:

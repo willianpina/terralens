@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terralens · Configuração técnica</title>
+<link rel="icon" href="/terralens/assets/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(assets/inter-600.ttf) format('truetype')}
+  :root{
+    --bg:#06090d; --p:rgba(13,19,27,.82); --ln:rgba(130,170,200,.14); --ln2:rgba(130,170,200,.28);
+    --tx:#d9e3ec; --mu:#7f91a3; --cy:#2dd4e8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--tx);display:flex;min-height:100vh;font-family:Inter,sans-serif;font-size:12px;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 700px at 70% 30%,rgba(45,212,232,.06),transparent 60%),var(--bg)}
+  :focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
+  .rail{position:fixed;left:0;top:0;width:48px;height:100vh;z-index:1000;border-right:1px solid var(--ln);
+    background:#080c11;display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px}
+  .rail a{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    color:#566676;text-decoration:none}
+  .rail a:hover{color:var(--tx)}
+  .rail .fim{margin-top:auto;margin-bottom:10px}
+  .coluna{flex:1;margin-left:48px;display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:center;height:48px;padding:0 16px;border-bottom:1px solid var(--ln);
+    background:rgba(8,12,17,.9)}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .trilha{color:var(--mu);font-size:11.5px;margin-left:12px}
+  .trilha b{color:var(--tx);font-weight:500}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .painel{max-width:28rem;width:100%;background:var(--p);border:1px solid var(--ln2);border-radius:10px;
+    padding:22px 20px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+  .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+  h1{font-size:20px;font-weight:600;margin:0 0 10px;letter-spacing:-.4px}
+  p{margin:0 0 14px;color:var(--mu);font-size:12.5px;line-height:1.65}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:6px;
+    font-size:11.5px;font-weight:600;text-decoration:none;border:1px solid var(--ln2);color:var(--tx);
+    background:rgba(255,255,255,.03)}
+  .btn.prim{background:linear-gradient(180deg,#38e0f2,#1fb6cc);color:#04222a;border-color:transparent}
+  footer{padding:10px 16px;color:#566676;font-size:9.5px;border-top:1px solid var(--ln)}
+</style>
+</head>
+<body class="modo-publico">
+<a class="skip" href="#conteudo" style="position:absolute;left:-999px">Ir para o conteúdo</a>
+<aside class="rail" aria-label="Navegação principal">
+  <a href="/terralens/consulta.html" aria-label="Consulta inteligente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+  <a href="/terralens/" aria-label="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></a>
+  <a href="/terralens/triagem.html" aria-label="Triagem em lote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h18v14H3zM3 10h18M9 5v14"/></svg></a>
+  <a href="/terralens/acessibilidade.html" class="fim" aria-label="Acessibilidade"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16"/><path d="m7.5 20 2.5-7h4l2 7"/><path d="M9 13h6"/></svg></a>
+</aside>
+<div class="coluna">
+<header>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#2dd4e8" stroke-width="1.5"/></svg>TERRALENS</div>
+  <div class="trilha">Demonstração pública / <b>Configuração técnica</b></div>
+</header>
+<main id="conteudo">
+  <div class="painel" role="status">
+    <p class="sub">Área reservada</p>
+    <h1>Configuração não está nesta vitrine</h1>
+    <p>Na internet, o Terralens mostra só consulta, painel e triagem sobre dados públicos. Escolha de tradutor, modelos e chaves de API ficam no <strong>ambiente local</strong> (instalação open source no seu computador).</p>
+    <p>Isto não é falha do sistema: é o desenho da demonstração para não expor controles técnicos nem segredos.</p>
+    <div class="acoes">
+      <a class="btn prim" href="/terralens/consulta.html">Ir para a consulta</a>
+      <a class="btn" href="/terralens/acessibilidade.html">Acessibilidade e rotas</a>
+    </div>
+  </div>
+</main>
+<footer>API de administração e OpenAPI não são publicados nesta URL.</footer>
+</div>
+</body>
+</html>
