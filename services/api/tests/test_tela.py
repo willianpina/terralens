@@ -228,6 +228,10 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "Distribuição do resultado" in r.text
     assert 'id="distribuicao"' in r.text
     assert 'href="#distribuicao"' in r.text
+    assert 'id="painel-resultado"' in r.text
+    assert 'id="painel-resultado" hidden' in r.text
+    assert "revelarPainelResultado" in r.text
+    assert 'id="link-ver-consulta" hidden' in r.text
     assert 'id="mapa-cena"' in r.text
     assert 'id="mapa-zoom-painel"' in r.text
     assert "Arraste área = painel" in r.text
@@ -599,6 +603,25 @@ def test_tela_admin_servida_com_a_escolha_do_tradutor(cliente: TestClient) -> No
     assert "O que muda com cada fornecedor" not in r.text
     # A área diz com todas as letras que não tem login.
     assert "Área sem autenticação" in r.text
+    assert 'id="demo-publica-plano"' in r.text
+    assert "agosto de 2027" in r.text
+    assert "acessibilidade.html" in r.text
+    assert "Desafio 3" not in r.text
+    assert "InovaCAR" not in r.text
+
+
+def test_rail_oculta_admin_e_openapi_ate_confirmar_demo_local(cliente: TestClient) -> None:
+    """Demo pública: Admin e /docs começam hidden; modo-demo.js só revela fora do modo público."""
+    for url in (
+        "/terralens/",
+        "/terralens/consulta.html",
+        "/terralens/triagem.html",
+        "/terralens/acessibilidade.html",
+    ):
+        html = cliente.get(url).text
+        assert "/terralens/assets/modo-demo.js" in html, url
+        assert 'class="demo-local" hidden' in html, url
+        assert "d.modo_publico" in cliente.get("/terralens/assets/modo-demo.js").text
 
 
 def test_navegacao_inclui_admin_nas_quatro_paginas(cliente: TestClient) -> None:
