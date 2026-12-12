@@ -62,7 +62,7 @@ def test_tabela_triagem_focavel_para_scroll_teclado(cliente: TestClient) -> None
     Prova de mutação: remover ``tabindex="0"`` do ``.tabela-wrap`` faz ``npm run test:axe`` falhar.
     """
     html = cliente.get("/terralens/triagem.html").text
-    assert 'class="tabela-wrap" tabindex="0" role="region"' in html
+    assert 'class="tabela-scroller" tabindex="0" role="region"' in html
     assert 'aria-label="Lote de triagem por imóvel"' in html
 
 

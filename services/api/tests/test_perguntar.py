@@ -22,13 +22,16 @@ from fastapi.testclient import TestClient
 import app.main as main_mod
 from app.main import create_app
 from app.tradutor import (
+    MENSAGEM_FORA_DO_ESCOPO,
     GrokTradutor,
     MaritacaTradutor,
     OllamaTradutor,
+    PerguntaForaDoEscopo,
     TradutorIndisponivel,
     comparar_traducao,
     criar_tradutor,
     filtro_da_traducao,
+    pergunta_claramente_fora_do_escopo,
 )
 
 _spec = importlib.util.spec_from_file_location(
@@ -109,6 +112,54 @@ def test_perguntar_mapbiomas_11(con) -> None:
         )
         assert r.status_code == 200, r.text
         assert r.json()["n_resultados"] == 11
+
+
+def test_pergunta_copa_mundo_barrada_sem_tradutor(con) -> None:
+    falso = TradutorFalso(resposta=dict(FILTRO_94))
+    with _cliente(con, falso) as cliente:
+        r = cliente.post(
+            "/v1/perguntar",
+            json={"pergunta": "Quem venceu a copa do mundo esse ano?"},
+        )
+        assert r.status_code == 422, r.text
+        assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
+    assert falso.perguntas == []
+
+
+def test_modelo_fora_do_escopo_422_e_devolve_cota(con) -> None:
+    falso = TradutorFalso(resposta={"fora_do_escopo": True})
+    with _cliente(con, falso) as cliente:
+        demo_antes = cliente.get("/v1/demo").json()["perguntar"]["restantes"]
+        r = cliente.post("/v1/perguntar", json={"pergunta": "Explique a teoria da relatividade"})
+        assert r.status_code == 422, r.text
+        assert MENSAGEM_FORA_DO_ESCOPO in r.json()["detail"]
+        demo_depois = cliente.get("/v1/demo").json()["perguntar"]["restantes"]
+    assert demo_antes == demo_depois
+
+
+def test_filtro_vazio_do_modelo_422(con, monkeypatch) -> None:
+    executou: list[Any] = []
+    monkeypatch.setattr(
+        main_mod, "consultar", lambda *a, **k: executou.append((a, k))
+    )
+    falso = TradutorFalso(resposta={})
+    with _cliente(con, falso) as cliente:
+        r = cliente.post(
+            "/v1/perguntar",
+            json={"pergunta": "me mostre algo interessante sobre o cadastro"},
+        )
+        assert r.status_code == 422, r.text
+        assert "não identifiquei critérios" in r.json()["detail"]
+    assert executou == []
+
+
+def test_heuristica_copa_do_mundo() -> None:
+    assert pergunta_claramente_fora_do_escopo("Quem venceu a copa do mundo esse ano?")
+
+
+def test_filtro_da_traducao_rejeita_fora_do_escopo() -> None:
+    with pytest.raises(PerguntaForaDoEscopo):
+        filtro_da_traducao({"fora_do_escopo": True})
 
 
 def test_traducao_invalida_422_e_motor_nao_executa(con, monkeypatch) -> None:

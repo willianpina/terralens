@@ -43,10 +43,13 @@ from app.dotenv_local import carregar_dotenv
 from app.limite_perguntar import NOME_CONTADOR, ContadorPerguntar, limite_perguntar
 from app.medidor import com_medidor
 from app.tradutor import (
+    MENSAGEM_FORA_DO_ESCOPO,
+    PerguntaForaDoEscopo,
     TraducaoInvalida,
     Tradutor,
     TradutorIndisponivel,
     filtro_da_traducao,
+    pergunta_claramente_fora_do_escopo,
 )
 
 # `.env` na raiz (se existir): preenche só o que o processo ainda não tem.
@@ -546,6 +549,8 @@ def create_app(
         # ele só executa depois de validado pelo Filtro fechado do motor.
         # Teto (modo público): reserva antes do fornecedor pago; devolve
         # a cota se o tradutor estiver indisponível (sem chamada cobrada).
+        if pergunta_claramente_fora_do_escopo(pedido.pergunta):
+            raise HTTPException(status_code=422, detail=MENSAGEM_FORA_DO_ESCOPO)
         contador: ContadorPerguntar = request.app.state.contador_perguntar
         if not contador.consumir():
             raise HTTPException(
@@ -558,6 +563,9 @@ def create_app(
         try:
             bruto = request.app.state.tradutor.traduzir(pedido.pergunta)
             filtro = filtro_da_traducao(bruto)
+        except PerguntaForaDoEscopo as exc:
+            contador.devolver()
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except TradutorIndisponivel as exc:
             contador.devolver()
             raise HTTPException(

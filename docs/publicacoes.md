@@ -32,6 +32,16 @@ deste épico, o mantenedor deve:
 1. Seguir `docs/publicar.md` §2 (re-ingestão com `MAPBIOMAS_ID=2026-12-02`).
 2. Republicar e registar **nova** linha neste ficheiro (URL, commit novo, TLS).
 
+## Republicação 2026-12-12 (consulta/triagem UX + escopo NL)
+
+| Campo | Valor |
+| --- | --- |
+| **URL da demo** | https://147-15-35-197.sslip.io/terralens |
+| **Commit** | `38f8298` |
+| **Validade TLS** | Igual ao baseline (**04/03/2027**, salvo renovação no host) |
+
+Alterações: barra horizontal da tabela (`scroll-hbar.js`), região `.tabela-scroller` em consulta e triagem, filtro heurístico de perguntas fora do escopo CAR na API (`/v1/perguntar`). **Não** exige re-ingestão DuckDB (§2 de `docs/publicar.md`); bastam `git pull` e `systemctl restart terralens-api`.
+
 ## Como verificar TLS
 
 No host ou máquina com acesso à URL:

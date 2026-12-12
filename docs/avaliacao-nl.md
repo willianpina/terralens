@@ -35,6 +35,21 @@ Em equivalência de resultados, sabiazinho-4 faria 29/30 e o S5 30/30.
 A única divergência com efeito real é do sabiazinho-4: "mais de 4
 módulos fiscais" traduzido como `modulos_fiscais_min: 4.01`.
 
+## Governança de escopo (`POST /v1/perguntar`)
+
+Para não banalizar o tradutor nem devolver território a curiosidades
+gerais, a camada HTTP aplica três travas (ver `services/api/app/tradutor.py`):
+
+1. **Heurística local** antes do fornecedor (ex.: copa do mundo, futebol,
+   receitas) → HTTP **422**, sem consumir o teto da demo.
+2. **Instrução ao modelo** para responder só `{"fora_do_escopo": true}` quando
+   a pergunta não for sobre CAR / fatos públicos da Terralens.
+3. **Filtro vazio** após validação Pydantic (só `limite` padrão) → **422**,
+   pedindo município, condição ou outro critério explícito.
+
+As 30 perguntas de avaliação permanecem dentro do escopo; esta governança
+não altera o gabarito da medição.
+
 ## Decisão
 
 O **sabia-4 continua a ser o modelo por defeito**: é o único com

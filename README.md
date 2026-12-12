@@ -12,7 +12,7 @@ Os dados são reais e públicos. Nada é simulado.
 | --- | --- |
 | **URL** | https://147-15-35-197.sslip.io/terralens |
 | **Município de demonstração** | Sorriso / MT (IBGE `5107925`) |
-| **Registo deploy** | `docs/publicacoes.md` (commit `6baae19`, TLS até 04/03/2027) |
+| **Registo deploy** | `docs/publicacoes.md` (baseline `6baae19`; republicações datadas no mesmo ficheiro) |
 | **Vídeo** | Roteiro ≤ 3 min em `docs/demo-terralens.md` |
 
 Telas: painel (`/terralens/`), consulta (`/terralens/consulta.html`),
