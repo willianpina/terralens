@@ -39,13 +39,21 @@
     box-shadow:inset 0 0 0 1px rgba(45,212,232,.3)}
   .rail .fim{margin-top:auto;margin-bottom:10px}
   .rail .tip{display:none}
-  .coluna{flex:1;min-width:0;margin-left:48px}
   header{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;
     border-bottom:1px solid var(--ln);background:rgba(8,12,17,.9)}
   .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
   .trilha{color:var(--mu);font-size:11.5px}
   .trilha b{color:var(--tx);font-weight:500}
-  main{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;max-width:52rem}
+  .coluna{flex:1;min-width:0;margin-left:48px;display:flex;flex-direction:column;min-height:100vh}
+  main{flex:1;padding:14px 18px 22px;display:flex;flex-direction:column;gap:14px;width:100%;max-width:none}
+  .topo-a11y{max-width:40rem}
+  .grade-a11y{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-content:start;width:100%}
+  @media (min-width:900px){
+    .grade-a11y{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+    .cartao--largo{grid-column:1 / -1}}
+  @media (min-width:1280px){
+    main{padding:16px 22px 24px}
+    .grade-a11y{gap:14px}}
   .sub{color:var(--cy);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
   h1{font-size:23px;font-weight:600;letter-spacing:-.6px;margin:4px 0 0}
   .lead{color:var(--mu);font-size:12.5px;line-height:1.65;margin:0}
@@ -63,10 +71,6 @@
   th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
   th{background:rgba(8,12,17,.6);color:var(--mu2);font-weight:600}
   code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--cy);word-break:break-word}
-  footer{padding:8px 14px;color:var(--mu2);font-family:'IBM Plex Mono',monospace;
-    font-size:9.5px;border-top:1px solid var(--ln);background:rgba(6,9,13,.95)}
-  footer a{color:var(--cy);text-decoration:none}
-  footer a:hover{text-decoration:underline}
   @media (max-width:720px){
     body{flex-direction:column;padding-bottom:56px}
     .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:52px;
@@ -77,8 +81,7 @@
     .rail .fim{margin:0}
     header{height:auto;min-height:44px;flex-wrap:wrap;padding:8px 12px}
     .trilha,.logo small{display:none}
-    main{padding:10px 12px 18px}
-    footer{font-size:9px;padding:8px 12px 14px;overflow-wrap:anywhere}}
+    main{padding:10px 12px 20px}}
   @media (max-width:320px){
     /* REQ-09 reflow 320 */
     .coluna,.cartao{min-width:0;max-width:100%}}
@@ -100,12 +103,13 @@
   <div class="trilha">Terralens / <b>Acessibilidade</b></div>
 </header>
 <main id="conteudo">
-  <div>
+  <div class="topo-a11y">
     <p class="sub">Declaração pública</p>
     <h1>Acessibilidade e WCAG 2.2</h1>
     <p class="lead">O Terralens declara como objetivo de conformidade as <strong>WCAG 2.2, nível AA</strong> nas telas públicas desta vitrine — painel municipal, consulta inteligente e triagem em lote — mais esta página. A versão completa para mantenedores está em <code>docs/acessibilidade.md</code> no repositório.</p>
   </div>
-  <section class="cartao" aria-labelledby="escopo-titulo">
+  <div class="grade-a11y">
+  <section class="cartao cartao--largo" aria-labelledby="escopo-titulo">
     <h2 id="escopo-titulo">Escopo das rotas</h2>
     <div class="tabela-reflow" tabindex="0" role="region" aria-label="Rotas na declaração de acessibilidade">
     <table>
@@ -135,7 +139,7 @@
       <li><strong>Foco visível</strong> ao navegar por teclado; textos da interface em português do Brasil.</li>
     </ul>
   </section>
-  <section class="cartao" aria-labelledby="fontes-titulo">
+  <section class="cartao cartao--largo" aria-labelledby="fontes-titulo">
     <h2 id="fontes-titulo">Fontes deste snapshot</h2>
     <p>Ficheiros e APIs públicas que alimentam o painel, a consulta e a triagem neste recorte. As exportações CSV e JSON repetem o aviso legal e a versão do dado.</p>
     <ul class="lista-fontes" id="lista-fontes" aria-live="polite"></ul>
@@ -149,11 +153,8 @@
     <h2 id="reportar-titulo">Reportar barreiras</h2>
     <p>Se encontrou dificuldade para usar esta vitrine, descreva o que aconteceu (navegador, tela e passos) numa <strong>issue</strong> no repositório público do Terralens ou contacte quem mantém a sua instalação local.</p>
   </section>
+  </div>
 </main>
-<footer>
-  <a href="/terralens/acessibilidade.html" aria-current="page">Acessibilidade (WCAG 2.2 AA)</a>
-  · <a href="/terralens/">Voltar ao painel</a>
-</footer>
 </div>
 <script src="/terralens/assets/datas-br.js"></script>
 <script>

@@ -141,7 +141,6 @@
   tbody tr{cursor:pointer}
   tbody tr:hover{background:rgba(45,212,232,.04)}
   tbody tr.selecionado{background:rgba(45,212,232,.08)}
-  .marc{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2)}
   .tabela-rodape{display:flex;align-items:center;gap:10px;border-top:1px solid var(--ln);
     padding:8px 15px;flex-wrap:wrap}
   .mostrando{color:var(--mu);font-size:10.5px;margin-right:auto}
@@ -156,10 +155,6 @@
   .rast-tabela tr:first-child th,.rast-tabela tr:first-child td{border-top:0;padding-top:0}
   .rast-tabela th{width:44%;padding-right:12px;font-weight:600;color:var(--mu);line-height:1.45}
   .rast-tabela td{color:var(--tx);line-height:1.5;word-break:break-word}
-  .rast-regra{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin-left:6px;
-    border-radius:3px;font-size:9px;font-weight:600;vertical-align:middle;
-    background:rgba(45,212,232,.12);color:var(--cy);
-    box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
   .dic{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:11px;line-height:1.6}
   .dic dt{font-family:'IBM Plex Mono',monospace;color:var(--cy);font-size:10.5px}
   .dic dd{margin:0;color:var(--mu)}
@@ -276,7 +271,7 @@
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Rastreabilidade do imóvel destacado</div>
       <div class="corpo" id="rastreabilidade">
-        <span class="vazio" style="padding:0">Selecione um imóvel do lote para ver os fatos, a regra e a fonte.</span>
+        <span class="vazio" style="padding:0">Selecione um imóvel do lote para ver os fatos e a fonte.</span>
       </div>
     </section>
   </div>
@@ -286,12 +281,12 @@
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>Dicionário das fontes</div>
       <div class="corpo">
         <dl class="dic">
-          <dt>[S1]</dt><dd>Condição e situação do imóvel no CAR e área de preservação a recompor — SICAR / WFS (R9).</dd>
-          <dt>[S2]</dt><dd>Sobreposições declaradas e área de embargo no cadastro — portal Dados.gov.br, export CAR (CSV).</dd>
-          <dt>[I]</dt><dd>Termos de embargo com cruzamento geométrico ao imóvel — IBAMA (R8).</dd>
-          <dt>[P]</dt><dd>Polígonos de desmatamento que intersectam o imóvel (2020–2025) — INPE / PRODES (R5).</dd>
-          <dt>[D]</dt><dd>Alertas de desmatamento que intersectam o imóvel (2024–2026), com data de corte — INPE / DETER (R6, R7).</dd>
-          <dt>[MB]</dt><dd>Quantidade de alertas validados (<code>alertCode</code> distintos) por imóvel — MapBiomas Alerta, CC BY 4.0 (R13); nunca somados a PRODES ou DETER.</dd>
+          <dt>SICAR / WFS</dt><dd>Condição e situação do imóvel no CAR e área de preservação a recompor.</dd>
+          <dt>CAR (CSV)</dt><dd>Sobreposições declaradas e área de embargo no cadastro — portal Dados.gov.br.</dd>
+          <dt>IBAMA</dt><dd>Termos de embargo com cruzamento geométrico ao imóvel.</dd>
+          <dt>PRODES</dt><dd>Polígonos de desmatamento que intersectam o imóvel (2020–2025) — INPE.</dd>
+          <dt>DETER</dt><dd>Alertas de desmatamento que intersectam o imóvel (2024–2026), com data de corte — INPE.</dd>
+          <dt>MapBiomas</dt><dd>Quantidade de alertas validados (<code>alertCode</code> distintos) por imóvel — CC BY 4.0; nunca somados a PRODES ou DETER.</dd>
         </dl>
       </div>
     </section>
@@ -339,25 +334,25 @@ function exibirAusenciaLote(texto, colunaCadastro) {
 
 function fmtHa(v) { return fmt2.format(v) + " ha"; }
 
-function celulaContagem(valor, singular, plural, marcador) {
+function celulaContagem(valor, singular, plural) {
   if (valor === "não informado") return valor;
   const n = numero(valor);
   if (n === null) return valor;
-  if (n === 0) return "Sem interseção " + marcador;
-  return fmt.format(n) + " " + (n === 1 ? singular : plural) + " " + marcador;
+  if (n === 0) return "Sem interseção";
+  return fmt.format(n) + " " + (n === 1 ? singular : plural);
 }
 
 function celulaEmbargo(linha) {
   const ha = numero(linha.embargo_sicar_area_ha);
   const termos = linha.termos_ibama_relacao_geometrica;
   const partes = [];
-  if (ha !== null && ha > 0) partes.push(fmtHa(ha) + " [S2]");
-  if (termos && termos !== "não informado") partes.push(termos + " [I]");
+  if (ha !== null && ha > 0) partes.push(fmtHa(ha) + " no cadastro");
+  if (termos && termos !== "não informado") partes.push(termos);
   if (!partes.length) {
     if (linha.embargo_sicar_area_ha === "não informado" && termos === "não informado") {
       return "não informado";
     }
-    return "Não consta no recorte [S2]/[I]";
+    return "Não consta no recorte";
   }
   return partes.join(" · ");
 }
@@ -366,9 +361,9 @@ function celulaApp(valor) {
   if (valor === "não informado") return valor;
   const v = numero(valor);
   if (v === null) return valor;
-  if (v === 0) return "Sem feição [S1]";
-  if (v < 0.01) return fmt.format(Math.round(v * 10000)) + " m² [S1]";
-  return fmtHa(v) + " [S1]";
+  if (v === 0) return "Sem feição";
+  if (v < 0.01) return fmt.format(Math.round(v * 10000)) + " m²";
+  return fmtHa(v);
 }
 
 function celulaMapBiomas(linha) {
@@ -376,11 +371,9 @@ function celulaMapBiomas(linha) {
   const indicio = linha.indicio_outra_versao_car;
   let base;
   if (valor === "não informado") base = valor;
-  else if (String(valor).includes("não consultado")) base = valor + " [MB]";
+  else if (String(valor).includes("não consultado")) base = valor;
   else {
-    base = celulaContagem(
-      valor, "alerta validado", "alertas validados", "[MB]"
-    );
+    base = celulaContagem(valor, "alerta validado", "alertas validados");
   }
   if (indicio && indicio !== "não informado") {
     return base + " · " + indicio;
@@ -413,8 +406,8 @@ function desenharLote(d) {
       ["", linha.condicao_wfs],
       ["", linha.sobreposicoes_csv],
       ["", celulaEmbargo(linha)],
-      ["", celulaContagem(linha.prodes_2020_2025_poligonos_intersectantes, "polígono intersectante", "polígonos intersectantes", "[P]")],
-      ["", celulaContagem(linha.deter_2024_2026_desmatamento_intersectante, "alerta intersectante", "alertas intersectantes", "[D]")],
+      ["", celulaContagem(linha.prodes_2020_2025_poligonos_intersectantes, "polígono intersectante", "polígonos intersectantes")],
+      ["", celulaContagem(linha.deter_2024_2026_desmatamento_intersectante, "alerta intersectante", "alertas intersectantes")],
       ["", celulaApp(linha.app_a_recompor_ha)],
       ["", celulaMapBiomas(linha)]
     ];
@@ -422,12 +415,6 @@ function desenharLote(d) {
       const td = document.createElement("td");
       if (classe) td.className = classe;
       td.textContent = exibirAusenciaLote(texto, i === 1 || i === 2);
-      if (i === 0) {
-        const sub = document.createElement("span");
-        sub.className = "marc";
-        sub.textContent = " [S1]";
-        td.appendChild(sub);
-      }
       tr.appendChild(td);
     });
     tr.addEventListener("click", () => selecionar(linha.registro_car));
@@ -491,13 +478,7 @@ function selecionar(cod) {
     const tr = document.createElement("tr");
     const th = document.createElement("th");
     th.scope = "row";
-    th.appendChild(document.createTextNode(rotuloFatoPainel(fato.tipo_fato)));
-    if (fato.regra) {
-      const tag = document.createElement("span");
-      tag.className = "rast-regra";
-      tag.textContent = fato.regra;
-      th.appendChild(tag);
-    }
+    th.textContent = rotuloFatoPainel(fato.tipo_fato);
     const td = document.createElement("td");
     td.textContent = textoValorRastreabilidade(fato);
     if (!metaLinha) {
