@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from carcore.db import connect
-from carcore.fatos.imovel_fato import _termos_ibama_por_imovel
 from carcore.fatos.r4_area import LIMIAR_INTERSECAO_HA, sql_area_ha_utm
 from carcore.fatos.r5_prodes import PRODES_AMZ, PRODES_CERRADO
 from carcore.fatos.r6_deter import DETER_AMZ, DETER_CERRADO
-from carcore.fatos.r7_corte import ANO_PRODES_FIM, ANO_PRODES_INICIO, data_corte_deter
-from carcore.fatos.r8_ibama import TB_MUN_ARQUIVO, resumir_termos, vigente
+from carcore.fatos.r7_corte import ANO_PRODES_FIM, ANO_PRODES_INICIO
+from carcore.fatos.r8_ibama import (
+    TB_MUN_ARQUIVO,
+    classificar_geom_termo_no_municipio,
+    resumir_termos,
+    vigente,
+)
 from carcore.fontes.ibama import ler_embargos
-from carcore.fontes.wfs_sicar import imoveis_por_municipio
 
 _FONTE_IBAMA = "IBAMA — termos de embargo (lista permitida)"
 _FONTE_PRODES = "INPE — PRODES"
@@ -28,9 +32,26 @@ def geojson_wfs_municipio(snap_dir: Path) -> str:
     snap_dir = Path(snap_dir)
     meta = json.loads((snap_dir / "snapshot.json").read_text(encoding="utf-8"))
     for nome in meta.get("arquivos", []):
-        if nome.endswith("_imoveis.geojson") or nome.endswith("imoveis.geojson"):
+        if nome.endswith(("_imoveis.geojson", "imoveis.geojson")):
             return str(nome)
     return "sorriso_imoveis.geojson"
+
+
+def _carregar_limite_municipio(
+    con: Any,
+    snap_dir: Path,
+    *,
+    cod_municipio_ibge: str,
+) -> None:
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE limite_municipio AS
+        SELECT ST_MakeValid(geom) AS geom
+        FROM ST_Read(?)
+        WHERE CAST(geocodigo AS VARCHAR) = ?
+        """,
+        [str(snap_dir / TB_MUN_ARQUIVO), str(cod_municipio_ibge)],
+    )
 
 
 def _carregar_uniao_imoveis(
@@ -58,12 +79,18 @@ def _carregar_uniao_imoveis(
 
 
 def _area_prodes_ano_no_limite(
-    con: Any, snap_dir: Path, *, ano: int
+    con: Any,
+    snap_dir: Path,
+    *,
+    ano: int,
+    limite_tabela: str = "limite_municipio",
 ) -> float:
-    area_clip = sql_area_ha_utm("geom", ref_geom_expr="(SELECT geom FROM uniao_imoveis)")
+    area_clip = sql_area_ha_utm(
+        "geom", ref_geom_expr=f"(SELECT geom FROM {limite_tabela})"
+    )
     area_uniao = sql_area_ha_utm(
         "ST_MakeValid(ST_Union_Agg(geom))",
-        ref_geom_expr="(SELECT geom FROM uniao_imoveis)",
+        ref_geom_expr=f"(SELECT geom FROM {limite_tabela})",
     )
     unions: list[str] = []
     for nome, produto in (
@@ -89,7 +116,7 @@ def _area_prodes_ano_no_limite(
         WITH prodes AS ({prodes_sql}),
         clip AS (
           SELECT ST_MakeValid(ST_Intersection(p.geom, u.geom)) AS geom
-          FROM prodes p, uniao_imoveis u
+          FROM prodes p, {limite_tabela} u
           WHERE ST_Intersects(p.geom, u.geom)
         ),
         ranked AS (
@@ -107,17 +134,29 @@ def _area_prodes_ano_no_limite(
 
 
 def _agregado_deter(
-    con: Any, snap_dir: Path, *, corte_iso: str
+    con: Any,
+    snap_dir: Path,
+    *,
+    corte_iso: str,
+    corte_ate_iso: str | None = None,
+    limite_tabela: str = "limite_municipio",
 ) -> tuple[int, float]:
-    area_clip = sql_area_ha_utm("geom", ref_geom_expr="(SELECT geom FROM uniao_imoveis)")
+    area_clip = sql_area_ha_utm(
+        "geom", ref_geom_expr=f"(SELECT geom FROM {limite_tabela})"
+    )
     area_uniao = sql_area_ha_utm(
         "ST_MakeValid(ST_Union_Agg(geom))",
-        ref_geom_expr="(SELECT geom FROM uniao_imoveis)",
+        ref_geom_expr=f"(SELECT geom FROM {limite_tabela})",
     )
     for nome, produto in (
         (DETER_AMZ, "DETER_AMZ"),
         (DETER_CERRADO, "DETER_CERRADO"),
     ):
+        params: list[Any] = [str(snap_dir / nome), corte_iso]
+        filtro_ate = ""
+        if corte_ate_iso:
+            filtro_ate = " AND CAST(view_date AS DATE) <= ?"
+            params.append(corte_ate_iso)
         con.execute(
             f"""
             CREATE OR REPLACE TABLE deter_{produto} AS
@@ -127,9 +166,9 @@ def _agregado_deter(
               ST_MakeValid(geom) AS geom
             FROM ST_Read(?)
             WHERE upper(CAST(classname AS VARCHAR)) LIKE 'DESMATAMENTO%'
-              AND CAST(view_date AS DATE) >= ?
+              AND CAST(view_date AS DATE) >= ?{filtro_ate}
             """,
-            [str(snap_dir / nome), corte_iso],
+            params,
         )
     n_alertas, area_ha = con.execute(
         f"""
@@ -141,7 +180,7 @@ def _agregado_deter(
         clip AS (
           SELECT d.gid,
             ST_MakeValid(ST_Intersection(d.geom, u.geom)) AS geom
-          FROM deter d, uniao_imoveis u
+          FROM deter d, {limite_tabela} u
           WHERE ST_Intersects(d.geom, u.geom)
         ),
         ranked AS (
@@ -178,10 +217,17 @@ def calcular_agregados_painel(
         regs, mun_geojson=mun_geo, geocodigo=str(cod_municipio_ibge)
     )
     vigentes = sum(1 for r in regs if vigente(r))
-
-    codigos = [i["cod_imovel"] for i in imoveis_por_municipio(snap_dir, cod_municipio_ibge)]
-    relacao = _termos_ibama_por_imovel(snap_dir, codigos)
-    vigentes_poligono = sum(1 for c in codigos if (relacao.get(c) or "").strip())
+    # Cartão d3-3 / referencias-video: vigentes com geometria de polígono (R8),
+    # não contagem de imóveis com cruzamento (isso fica em imovel_fato / triagem).
+    vigentes_poligono = sum(
+        1
+        for r in regs
+        if vigente(r)
+        and classificar_geom_termo_no_municipio(
+            r, mun_geojson=mun_geo, geocodigo=str(cod_municipio_ibge)
+        )
+        == "poligono"
+    )
 
     con = connect()
     try:
@@ -191,10 +237,17 @@ def calcular_agregados_painel(
             cod_municipio_ibge=cod_municipio_ibge,
             imoveis_geojson=wfs,
         )
+        _carregar_limite_municipio(
+            con, snap_dir, cod_municipio_ibge=cod_municipio_ibge
+        )
         area_prodes = _area_prodes_ano_no_limite(con, snap_dir, ano=ANO_PRODES_FIM)
-        corte = data_corte_deter()
+        deter_de = date(2026, 1, 1)
+        deter_ate = date(2026, 12, 31)
         n_deter, area_deter = _agregado_deter(
-            con, snap_dir, corte_iso=corte.isoformat()
+            con,
+            snap_dir,
+            corte_iso=deter_de.isoformat(),
+            corte_ate_iso=deter_ate.isoformat(),
         )
     finally:
         con.close()
@@ -221,7 +274,7 @@ def calcular_agregados_painel(
         "deter_2026": {
             "alertas": int(n_deter),
             "area_ha_uniao": area_deter,
-            "corte_view_date": corte.isoformat(),
+            "corte_view_date": f"{deter_de.isoformat()}–{deter_ate.isoformat()}",
             "regra": "R6",
             "fonte": _FONTE_DETER,
             "data_referencia": data_snap,

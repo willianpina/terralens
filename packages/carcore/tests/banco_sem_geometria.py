@@ -18,11 +18,7 @@ from carcore.fatos.agregados_painel_municipio import (
     _FONTE_IBAMA,
     _FONTE_PRODES,
 )
-from carcore.fatos.r7_corte import (
-    ANO_PRODES_FIM,
-    ANO_PRODES_INICIO,
-    data_corte_deter,
-)
+from carcore.fatos.r7_corte import ANO_PRODES_FIM, ANO_PRODES_INICIO
 from carcore.fontes.dadosgov_temas import deduplicar_temas, normalizar_linha_temas
 from carcore.ingest.pipeline import _inserir_app_recompor, carregar_mapbiomas
 
@@ -36,7 +32,6 @@ def _payload_painel_oraculo() -> str:
     d = json.loads(
         (ROOT / "design" / "telas" / "referencias-video.json").read_text(encoding="utf-8")
     )["d3_3"]
-    corte = data_corte_deter()
     payload = {
         "ibama": {
             **d["ibama"],
@@ -56,7 +51,7 @@ def _payload_painel_oraculo() -> str:
         },
         "deter_2026": {
             **d["deter_2026"],
-            "corte_view_date": corte.isoformat(),
+            "corte_view_date": "2026-01-01–2026-12-31",
             "regra": "R6",
             "fonte": _FONTE_DETER,
             "data_referencia": "2026-11-18",
