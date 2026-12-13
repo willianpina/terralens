@@ -81,6 +81,14 @@ Resultado ao vivo: a coluna `alertas_mapbiomas_validados` (T-12) deixou de apare
 | **Deploy** | Pendente — **exige re-ingestão** DuckDB após merge (`ingerir_snapshot` com spatial no CPU-CASA); republicar API conforme `docs/publicar.md` |
 | **Smoke sugerido após deploy** | `GET /v1/municipios/5107925/resumo` → `ibama.termos` 84, `deter_2026.alertas` 12; painel com três cartões ambientais; mapa com legenda de condição |
 
+## PR-3 escala D03 — seletor + carga (em preparação)
+
+| Campo | Valor |
+| --- | --- |
+| **Escopo** | S24: `GET /v1/municipios`, seletor no painel, `k6` em `services/api/scripts/carga_k6.js`, `docs/escala.md` |
+| **S23 pendente** | Segundo snapshot MT (> Sorriso) — gate WFS só na CPU-CASA; ver `docs/escala.md` |
+| **CI** | Branch `feat/*` — push **não** dispara workflow; validar com `make.sh` local |
+
 ## Como verificar TLS
 
 No host ou máquina com acesso à URL:

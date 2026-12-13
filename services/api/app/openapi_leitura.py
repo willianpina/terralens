@@ -9,6 +9,7 @@ ROTAS_LEITURA = frozenset(
         "/v1/demo",
         "/v1/fontes",
         "/v1/imoveis",
+        "/v1/municipios",
         "/v1/municipios/{ibge}/resumo",
         "/v1/triagem",
         "/v1/consultas",

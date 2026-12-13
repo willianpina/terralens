@@ -167,7 +167,9 @@ def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     assert r.status_code == 200
     # A página pede o resumo ao vivo; os valores de referência não estão
     # escritos nela (placeholders até a resposta chegar).
-    assert "/v1/municipios/5107925/resumo" in r.text
+    assert "/v1/municipios" in r.text
+    assert 'id="sel-municipio"' in r.text
+    assert "carregarCatalogoMunicipios" in r.text
     assert "2.897" not in r.text
     assert "9.111" not in r.text
     assert "1.138" not in r.text
