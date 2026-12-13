@@ -42,6 +42,29 @@ deste épico, o mantenedor deve:
 
 Alterações: barra horizontal da tabela (`scroll-hbar.js`), região `.tabela-scroller` em consulta e triagem, filtro heurístico de perguntas fora do escopo CAR na API (`/v1/perguntar`). **Não** exige re-ingestão DuckDB (§2 de `docs/publicar.md`); bastam `git pull` e `systemctl restart terralens-api`.
 
+## Republicação 2026-12-12 (tema claro e escuro)
+
+| Campo | Valor |
+| --- | --- |
+| **URL da demo** | https://147-15-35-197.sslip.io/terralens |
+| **Commit** | `422ab85cbc9ab89941126dc1c173c1af759e27ae` (merge do PR #19, `feat/tema-claro-escuro`) |
+| **Validade TLS** | Igual ao baseline (**04/03/2027**, salvo renovação no host) |
+
+Alterações: alternância entre tema escuro (padrão) e claro nas seis páginas públicas (`assets/tema.js` e `assets/tema.css`), com contraste WCAG AA, redesenho reativo dos mapas e gráficos ao trocar de tema e sem script inline novo. Aplicado na VM Oracle em fast-forward (`e68ff97..422ab85`), seguido de reinício do `terralens-api`. Não exige re-ingestão do DuckDB. Smoke tests ao vivo: 12/12 (inclui `admin.html` sem formulário do tradutor e `/v1/admin/tradutor` e `/docs` em 404).
+
+## Re-ingestão do DuckDB com MapBiomas Alerta (T-12) em 2026-12-13
+
+| Campo | Valor |
+| --- | --- |
+| **URL da demo** | https://147-15-35-197.sslip.io/terralens |
+| **Commit em produção** | `422ab85cbc9ab89941126dc1c173c1af759e27ae` (sem mudança de código) |
+| **Procedimento** | `docs/publicar.md` §2, com `SNAP_ID=2026-11-18` e `MAPBIOMAS_ID=2026-12-02` |
+| **Banco novo (SHA256)** | `7a897a68…4dc1de` |
+| **Backup do banco anterior** | `/opt/terralens/backup-pre-reingest-mb-20261213/carcore-2026-11-18.duckdb` (SHA256 `d99490c0…50e198`) |
+| **Validade TLS** | Igual ao baseline (**04/03/2027**, salvo renovação no host) |
+
+Resultado ao vivo: a coluna `alertas_mapbiomas_validados` (T-12) deixou de aparecer como "não informado" na triagem e no CSV. No lote de 7 imóveis, `BAFA0A74…` mostra **9** alertas, `15CB2D5A…` mostra **3** e os outros cinco mostram **0**. Fica cumprida a nota pós-épico do baseline. O banco foi trocado com o serviço parado e os arquivos temporários da re-ingestão foram removidos.
+
 ## Como verificar TLS
 
 No host ou máquina com acesso à URL:
