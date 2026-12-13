@@ -1,0 +1,417 @@
+/* Terralens · alternância escuro (padrão) / claro */
+
+:root,
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --rd: #fb6f84;
+  --focus-ring: #ffd84d;
+  --surface-rail: #080c11;
+  --surface-header: rgba(8, 12, 17, 0.9);
+  --surface-skip: #0b141c;
+  --surface-skip-tx: #e6fbff;
+  --surface-tip: #121a24;
+  --surface-tip-tx: #e8f0f6;
+  --surface-tip-titulo: #f2f7fb;
+  --surface-tip-sub: #b7c7d6;
+  --surface-tabela: #0a1018;
+  --surface-tabela-head: #0b1119;
+  --surface-mapa: #080e15;
+  --surface-mapa-grad-a: #0d1620;
+  --surface-mapa-grad-b: #070b10;
+  --surface-input: #0b141c;
+  --surface-barra-trilho: #17212b;
+  --surface-barra-trilho-alt: #17212c;
+  --surface-scrollbar: #4d6273;
+  --surface-scrollbar-hover: #6a8499;
+  --surface-scrollbar-track: rgba(23, 33, 44, 0.75);
+  --surface-pre: #0b141c;
+  --surface-rail-mobile: rgba(6, 9, 13, 0.97);
+  --surface-th: rgba(8, 12, 17, 0.6);
+  --body-grad-cy: rgba(45, 212, 232, 0.06);
+  --body-grad-am: rgba(245, 165, 36, 0.04);
+  --mensagem-erro-bg: rgba(251, 111, 132, 0.1);
+  --mensagem-erro-ln: rgba(251, 111, 132, 0.4);
+  --mensagem-erro-tx: #f3b7bf;
+  --logo-accent: #2dd4e8;
+  --btn-prim-a: #38e0f2;
+  --btn-prim-b: #1fb6cc;
+  --btn-prim-tx: #04222a;
+  --shadow-painel: rgba(0, 0, 0, 0.45);
+  --mapa-chips-bg: rgba(13, 22, 32, 0.88);
+  --mapa-zoom-bg: rgba(13, 22, 32, 0.95);
+  --mapa-zoom-panel: rgba(8, 14, 21, 0.96);
+}
+
+html[data-tema="claro"] {
+  color-scheme: light;
+  --bg: #e8edf4;
+  --p: rgba(255, 255, 255, 0.96);
+  --p2: rgba(248, 251, 255, 0.98);
+  --ln: rgba(15, 35, 55, 0.14);
+  --ln2: rgba(15, 35, 55, 0.34);
+  --tx: #0c1520;
+  --mu: #334a5e;
+  --mu2: #4a6178;
+  --cy: #0a6b80;
+  --gr: #0a7a52;
+  --am: #a85f08;
+  --rs: #b4234a;
+  --rd: #b4234a;
+  --vi: #5b4bb8;
+  --bl: #1d5fbf;
+  --fundo: #e8edf4;
+  --painel: rgba(255, 255, 255, 0.96);
+  --painel2: rgba(248, 251, 255, 0.98);
+  --linha: rgba(15, 35, 55, 0.14);
+  --texto: #0c1520;
+  --suave: #334a5e;
+  --fraco: #4a6178;
+  --verde: #0a7a52;
+  --ambar: #a85f08;
+  --vermelho: #b4234a;
+  --azul: #1d5fbf;
+  --chip: #dce5ef;
+  --focus-ring: #b45309;
+  --surface-rail: #f0f4f9;
+  --surface-header: rgba(255, 255, 255, 0.94);
+  --surface-skip: #ffffff;
+  --surface-skip-tx: #0c1520;
+  --surface-tip: #ffffff;
+  --surface-tip-tx: #1a2a3a;
+  --surface-tip-titulo: #0c1520;
+  --surface-tip-sub: #4a6178;
+  --surface-tabela: #f4f7fb;
+  --surface-tabela-head: #e9eff6;
+  --surface-mapa: #dce6f0;
+  --surface-mapa-grad-a: #e8f0f8;
+  --surface-mapa-grad-b: #cfd9e6;
+  --surface-input: #ffffff;
+  --surface-barra-trilho: #c5d2df;
+  --surface-barra-trilho-alt: #c5d2df;
+  --surface-scrollbar: #8aa0b5;
+  --surface-scrollbar-hover: #6d8499;
+  --surface-scrollbar-track: rgba(180, 195, 210, 0.55);
+  --surface-pre: #f4f7fb;
+  --surface-rail-mobile: rgba(255, 255, 255, 0.98);
+  --surface-th: rgba(233, 239, 246, 0.98);
+  --body-grad-cy: rgba(10, 107, 128, 0.08);
+  --body-grad-am: rgba(168, 95, 8, 0.06);
+  --mensagem-erro-bg: rgba(180, 35, 74, 0.08);
+  --mensagem-erro-ln: rgba(180, 35, 74, 0.35);
+  --mensagem-erro-tx: #7f1335;
+  --logo-accent: #0a6b80;
+  --btn-prim-a: #1a9ab3;
+  --btn-prim-b: #0a6b80;
+  --btn-prim-tx: #ffffff;
+  --shadow-painel: rgba(15, 35, 55, 0.12);
+  --mapa-chips-bg: rgba(255, 255, 255, 0.92);
+  --mapa-zoom-bg: rgba(255, 255, 255, 0.96);
+  --mapa-zoom-panel: rgba(255, 255, 255, 0.98);
+}
+
+html[data-tema="claro"] body {
+  color: var(--tx);
+  background:
+    radial-gradient(1200px 700px at 70% 30%, var(--body-grad-cy), transparent 60%),
+    radial-gradient(900px 600px at 10% 90%, var(--body-grad-am), transparent 60%),
+    var(--bg);
+}
+
+html[data-tema="claro"] :focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+html[data-tema="claro"] .skip:focus {
+  background: var(--surface-skip);
+  color: var(--surface-skip-tx);
+}
+
+html[data-tema="claro"] .rail {
+  background: var(--surface-rail);
+}
+
+html[data-tema="claro"] .rail a[aria-current="page"] {
+  background: rgba(10, 107, 128, 0.12);
+  color: var(--cy);
+  box-shadow: inset 0 0 0 1px rgba(10, 107, 128, 0.35);
+}
+
+html[data-tema="claro"] header {
+  background: var(--surface-header);
+}
+
+html[data-tema="claro"] .tip {
+  background: var(--surface-tip);
+  border-color: rgba(15, 35, 55, 0.22);
+  color: var(--surface-tip-tx);
+  box-shadow: inset 0 0 0 1px #ffffff, 0 18px 40px rgba(15, 35, 55, 0.16);
+}
+
+html[data-tema="claro"] .tip b {
+  color: var(--surface-tip-titulo);
+}
+
+html[data-tema="claro"] .tip small {
+  color: var(--surface-tip-sub);
+}
+
+html[data-tema="claro"] .logo svg path {
+  stroke: var(--logo-accent);
+  fill: var(--logo-accent);
+}
+
+html[data-tema="claro"] .mensagem.erro {
+  background: var(--mensagem-erro-bg);
+  border-color: var(--mensagem-erro-ln);
+  color: var(--mensagem-erro-tx);
+}
+
+html[data-tema="claro"] .aviso {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+html[data-tema="claro"] .cartao::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), transparent 40%);
+}
+
+html[data-tema="claro"] .kpi,
+html[data-tema="claro"] .cartao {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 28px rgba(15, 35, 55, 0.06);
+}
+
+html[data-tema="claro"] .barra .trilho,
+html[data-tema="claro"] .barra .trilho-alt {
+  background: var(--surface-barra-trilho);
+}
+
+html[data-tema="claro"] .mapa-shell {
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--surface-mapa-grad-a),
+    var(--surface-mapa-grad-b) 75%
+  );
+}
+
+html[data-tema="claro"] .mapa-zoom svg,
+html[data-tema="claro"] svg.mapa-fundo {
+  background: var(--surface-mapa-grad-b);
+}
+
+html[data-tema="claro"] .mapa-chips span {
+  background: var(--mapa-chips-bg);
+}
+
+html[data-tema="claro"] .mapa-zoom-ctrls {
+  background: var(--mapa-zoom-bg);
+}
+
+html[data-tema="claro"] .mapa-zoom {
+  background: var(--mapa-zoom-panel);
+  box-shadow: 0 16px 48px rgba(15, 35, 55, 0.18);
+}
+
+html[data-tema="claro"] .mapa-escala {
+  color: var(--mu);
+}
+
+html[data-tema="claro"] .mapa-escala .barra {
+  border-color: var(--mu2);
+}
+
+html[data-tema="claro"] .tabela-wrap,
+html[data-tema="claro"] .tabela-scroller,
+html[data-tema="claro"] .tabela-hbar,
+html[data-tema="claro"] .tabela-scroller::-webkit-scrollbar,
+html[data-tema="claro"] .tabela-scroller::-webkit-scrollbar-corner {
+  background: var(--surface-tabela);
+}
+
+html[data-tema="claro"] .tabela-scroller {
+  color-scheme: light;
+  scrollbar-color: var(--surface-scrollbar) var(--surface-tabela);
+}
+
+html[data-tema="claro"] .tabela-scroller::-webkit-scrollbar-thumb {
+  background: var(--surface-scrollbar);
+  border-color: var(--surface-tabela);
+}
+
+html[data-tema="claro"] .tabela-scroller::-webkit-scrollbar-thumb:hover,
+html[data-tema="claro"] .tabela-hbar-thumb:hover {
+  background: var(--surface-scrollbar-hover);
+}
+
+html[data-tema="claro"] .tabela-hbar-inner {
+  background: var(--surface-scrollbar-track);
+}
+
+html[data-tema="claro"] .tabela-hbar-thumb {
+  background: var(--surface-scrollbar);
+}
+
+html[data-tema="claro"] thead th {
+  background: var(--surface-tabela-head);
+}
+
+html[data-tema="claro"] th {
+  background: var(--surface-th);
+}
+
+html[data-tema="claro"] tbody tr:hover {
+  background: rgba(10, 107, 128, 0.06);
+}
+
+html[data-tema="claro"] tbody tr.selecionado {
+  background: rgba(10, 107, 128, 0.1);
+}
+
+html[data-tema="claro"] select,
+html[data-tema="claro"] input[type="text"],
+html[data-tema="claro"] input[type="password"],
+html[data-tema="claro"] input[type="number"],
+html[data-tema="claro"] input[type="date"],
+html[data-tema="claro"] textarea {
+  background: var(--surface-input);
+}
+
+html[data-tema="claro"] pre.teste {
+  background: var(--surface-pre);
+}
+
+html[data-tema="claro"] .cartao.pergunta {
+  border-color: rgba(10, 107, 128, 0.34);
+  background: linear-gradient(
+    125deg,
+    rgba(10, 107, 128, 0.09),
+    rgba(255, 255, 255, 0.97) 58%
+  );
+}
+
+html[data-tema="claro"] .mono {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--ln2);
+  color: var(--mu);
+}
+
+html[data-tema="claro"] .btn {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--ln2);
+  color: var(--tx);
+}
+
+html[data-tema="claro"] .btn.secundario,
+html[data-tema="claro"] button.secundario {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--ln2);
+  color: var(--tx);
+}
+
+html[data-tema="claro"] .btn.prim {
+  background: linear-gradient(180deg, var(--btn-prim-a), var(--btn-prim-b));
+  color: var(--btn-prim-tx);
+  border-color: transparent;
+}
+
+html[data-tema="claro"] button:not(.secundario):not(.btn-tema):not(.small) {
+  border-color: rgba(10, 107, 128, 0.42);
+  color: var(--btn-prim-tx);
+  background: linear-gradient(180deg, var(--btn-prim-a), var(--btn-prim-b));
+}
+
+html[data-tema="claro"] th button,
+html[data-tema="claro"] .mapa-zoom-ctrls button,
+html[data-tema="claro"] .mapa-zoom-ph button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+}
+
+html[data-tema="claro"] .mapa-zoom-ctrls button {
+  border-bottom: 1px solid var(--ln);
+  color: var(--mu);
+}
+
+html[data-tema="claro"] .mapa-zoom-ph button {
+  border: 1px solid var(--ln2);
+  border-radius: 5px;
+  color: var(--tx);
+  background: rgba(255, 255, 255, 0.85);
+  height: 24px;
+  padding: 0 8px;
+  font-size: 10.5px;
+}
+
+html[data-tema="claro"] .mapa-norte svg {
+  filter: drop-shadow(0 1px 2px rgba(15, 35, 55, 0.2));
+}
+
+html[data-tema="claro"] .painel {
+  box-shadow: 0 24px 80px var(--shadow-painel);
+}
+
+html[data-tema="claro"] footer {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--mu2);
+}
+
+/* Botão de tema */
+header .dir {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  html[data-tema="claro"] .rail {
+    background: var(--surface-rail-mobile);
+  }
+
+  header .dir {
+    margin-left: 0;
+  }
+}
+
+header .dir .btn-tema,
+header > .btn-tema {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--ln2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--mu);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html[data-tema="claro"] header .dir .btn-tema,
+html[data-tema="claro"] header > .btn-tema {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--cy);
+}
+
+header .dir .btn-tema:hover,
+header > .btn-tema:hover {
+  color: var(--tx);
+  border-color: var(--mu2);
+}
+
+header .dir .btn-tema:focus-visible,
+header > .btn-tema:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 320px) {
+  header .dir .btn-tema,
+  header > .btn-tema {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
