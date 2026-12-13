@@ -70,7 +70,7 @@ Resultado ao vivo: a coluna `alertas_mapbiomas_validados` (T-12) deixou de apare
 | Campo | Valor |
 | --- | --- |
 | **Escopo** | S17–S18: `/terralens/api/` (Redoc + `openapi-leitura.json`), versões múltiplas de `fontes[]` no painel e na triagem |
-| **Deploy** | Pendente — merge e republicação pelo mantenedor (Grok Bot / `docs/publicar.md`); **não** exige re-ingestão DuckDB |
+| **Deploy** | **Merge** `e4e507b` em `main` (PR #21, 2026-12-13); republicação demo ainda pelo mantenedor (`docs/publicar.md`); **não** exige re-ingest só para S17–S18 |
 | **Smoke sugerido após deploy** | `GET /terralens/api/` → 200; `GET /docs` → 404 com `TERRALENS_MODO_PUBLICO=1`; painel mostra CAR e MapBiomas com datas distintas |
 
 ## PR-2 fechamento D03 — painel d3-3 integral (2026-12-13)
@@ -78,7 +78,7 @@ Resultado ao vivo: a coluna `alertas_mapbiomas_validados` (T-12) deixou de apare
 | Campo | Valor |
 | --- | --- |
 | **Escopo** | S19–S22: `imovel_fato` municipal, `municipio_painel_agregado`, blocos IBAMA/PRODES/DETER no `/resumo`, cartões e choropleth no painel |
-| **Deploy** | Pendente — **exige re-ingestão** DuckDB após merge (`ingerir_snapshot` com spatial no CPU-CASA); republicar API conforme `docs/publicar.md` |
+| **Deploy** | Incluído no merge `e4e507b`; **exige re-ingestão** DuckDB (`MAPBIOMAS_ID=2026-12-02 bash scripts/make.sh ingest`) antes do smoke dos cartões d3-3; republicar API conforme `docs/publicar.md` |
 | **Smoke sugerido após deploy** | `GET /v1/municipios/5107925/resumo` → `ibama.termos` 84, `deter_2026.alertas` 12; painel com três cartões ambientais; mapa com legenda de condição |
 
 ## PR-3 escala D03 — seletor + carga (em preparação)
