@@ -102,8 +102,10 @@ A data `notAfter` deve coincidir com a validade registada na tabela acima
 
 ## Referências
 
+- `docs/checklist-fechamento-d03.md` — ordem CPU-CASA → S23 → k6 → VM → registro
 - `docs/demo-terralens.md` — roteiro de vídeo ≤ 3 min (InovaCAR)
 - `docs/licencas-fontes.md` — MapBiomas CC BY 4.0 e demais fontes
 - `docs/pos-inscricao.md` — escopo pós-inscrição (Gov.br, etc.)
+- `docs/premio-mapbiomas.md` — inscrição 9º Prêmio enviada 13/12/2026 15:54 (Brasília)
 - `docs/publicar.md` — procedimento de deploy e re-ingestão
 - `docs/decisao-publicacao-terralens.md` — contrato modo público

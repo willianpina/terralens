@@ -2,6 +2,8 @@
 
 Documento do **PR-3** (REQ-25–26): segundo município na base, seletor no painel e prova de carga **reprodutível na CPU-CASA**, sem depender de CI remota.
 
+**Estado:** o seletor e `GET /v1/municipios` podem ir à produção com um só IBGE (merge #22). A tabela de resultados k6 e o segundo município fecham **depois do S23** — ver ordem em `docs/checklist-fechamento-d03.md`.
+
 ## Municípios na demo
 
 | IBGE | Município | Perímetros WFS (snapshot) | Estado |
