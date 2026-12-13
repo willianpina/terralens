@@ -85,3 +85,11 @@ tmp-telas/
 
 # PNGs de conferência gerados localmente. Os já rastreados permanecem.
 docs/revisoes/telas-r*/*.png
+
+# Material de agentes e planejamento local (não faz parte do produto publicado)
+_bmad/
+_bmad-output/
+.agents/
+.cursor/
+AGENTS.md
+skills-lock.json
