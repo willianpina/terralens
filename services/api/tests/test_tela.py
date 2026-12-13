@@ -179,6 +179,10 @@ def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     assert "limite: 1000" in r.text  # amostra no teto vigente
     assert "mapbiomas.citacao" in r.text or "d.mapbiomas.citacao" in r.text
     assert "não consultado neste município" in r.text  # ramo sem cobertura
+    assert 'id="ibama-termos"' in r.text
+    assert 'id="mapa-legenda"' in r.text
+    assert "Indício a partir de bases públicas" in r.text
+    assert "preencherCartoesAmbientais" in r.text
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
 
 
@@ -418,6 +422,8 @@ def test_mapa_usa_geojson_do_snapshot_quando_o_banco_nao_le(
             corpo = r.json()
             assert corpo["n_geometrias"] == 2
             assert [f["properties"]["cod_imovel"] for f in corpo["features"]] == codigos[:2]
+            for feat, linha in zip(corpo["features"], devolvidos[:2], strict=True):
+                assert feat["properties"]["condicao_wfs"] == linha["condicao_wfs"]
             assert any("GeoJSON do snapshot" in a for a in corpo["avisos"])
             # Repetível: a falha do banco está memorizada e o recurso
             # continua a servir o mapa.
@@ -675,6 +681,19 @@ def test_tela_triagem_sem_numeros_de_referencia(cliente: TestClient) -> None:
     # só mostra o que /v1/triagem devolver.
     for proibido in ("5107925", "B42AC82F", "86.5891", "7.244", "991.5942"):
         assert proibido not in r.text, proibido
+
+
+def test_painel_e_triagem_exibem_varias_versoes_de_fonte(cliente: TestClient) -> None:
+    corpo = cliente.get("/v1/municipios/5107925/resumo").json()
+    versoes = {f["versao_do_dado"] for f in corpo.get("fontes", [])}
+    assert "2026-11-18" in versoes
+    assert "2026-12-02" in versoes
+    painel = cliente.get("/terralens/").text
+    triagem = cliente.get("/terralens/triagem.html").text
+    for html in (painel, triagem):
+        assert "fontes-resumo.js" in html
+        assert "TerralensFontes.formatarLinhaVersoesFontes" in html
+        assert 'id="tag-versoes-fontes"' in html
 
 
 def test_resumo_http_traz_distribuicao_e_serie(cliente: TestClient) -> None:

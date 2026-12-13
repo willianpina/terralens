@@ -11,6 +11,7 @@ import duckdb
 
 from carcore.codigo import CAR_RE
 from carcore.db import assert_duckdb_version, connect
+from carcore.fatos.agregados_painel_municipio import calcular_agregados_painel
 from carcore.fatos.imovel_fato import materializar_imovel_fato
 from carcore.fatos.r3_equivalencia import _calcular_um, materializar_r3
 from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
@@ -809,16 +810,31 @@ def ingerir_snapshot(
             ],
         )
 
-    # Fatos R5–R11 dos 7 códigos da triagem (aceite S02); lote municipal na Terralens.
+    # Fatos R5–R11 por imóvel (município inteiro); R13/T-12 só no lote da triagem.
+    codigos_municipio = [
+        str(r[0])
+        for r in con.execute(
+            "SELECT cod_imovel FROM imovel WHERE cod_municipio_ibge = ?",
+            [cod_municipio_ibge],
+        ).fetchall()
+    ]
     triagem_csv = snap_dir / "triagem-publica.csv"
+    codigos_triagem: list[str] = []
     if triagem_csv.is_file():
         with triagem_csv.open(encoding="utf-8-sig", newline="") as f:
             codigos_triagem = [
                 row["registro_car"]
                 for row in csv.DictReader(f, delimiter=";")
             ]
+
+    lote_fatos = 120
+    for inicio in range(0, len(codigos_municipio), lote_fatos):
+        pedaco = codigos_municipio[inicio : inicio + lote_fatos]
         for fato in materializar_imovel_fato(
-            snap_dir, codigos_triagem, snapshot_id=snapshot_id
+            snap_dir,
+            pedaco,
+            snapshot_id=snapshot_id,
+            cod_municipio_ibge=cod_municipio_ibge,
         ):
             con.execute(
                 """
@@ -838,46 +854,62 @@ def ingerir_snapshot(
                     fato["regra"],
                 ],
             )
-        if mapbiomas_dir is not None:
-            mb_snap = Path(mapbiomas_dir).name
-            for cod in codigos_triagem:
-                fato_r13 = materializar_fato_t12(
-                    con,
-                    cod,
-                    snapshot_id=snapshot_id,
-                    mapbiomas_snapshot_id=mb_snap,
+    if mapbiomas_dir is not None:
+        mb_snap = Path(mapbiomas_dir).name
+        for cod in codigos_triagem:
+            fato_r13 = materializar_fato_t12(
+                con,
+                cod,
+                snapshot_id=snapshot_id,
+                mapbiomas_snapshot_id=mb_snap,
+            )
+            fatos_r13 = [fato_r13] if fato_r13 is not None else []
+            fato_indicio = materializar_fato_indicio_outra_versao(
+                con,
+                cod,
+                snapshot_id=snapshot_id,
+                mapbiomas_snapshot_id=mb_snap,
+            )
+            if fato_indicio is not None:
+                fatos_r13.append(fato_indicio)
+            for fato_mb in fatos_r13:
+                con.execute(
+                    """
+                    INSERT OR REPLACE INTO imovel_fato
+                    (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
+                     snapshot_ids, regra)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    [
+                        fato_mb["cod_imovel"],
+                        fato_mb["tipo_fato"],
+                        fato_mb["valor"],
+                        fato_mb.get("unidade"),
+                        fato_mb.get("fonte"),
+                        fato_mb.get("data_fonte"),
+                        fato_mb["snapshot_ids"],
+                        fato_mb["regra"],
+                    ],
                 )
-                fatos_r13 = [fato_r13] if fato_r13 is not None else []
-                fato_indicio = materializar_fato_indicio_outra_versao(
-                    con,
-                    cod,
-                    snapshot_id=snapshot_id,
-                    mapbiomas_snapshot_id=mb_snap,
-                )
-                if fato_indicio is not None:
-                    fatos_r13.append(fato_indicio)
-                for fato_mb in fatos_r13:
-                    con.execute(
-                        """
-                        INSERT OR REPLACE INTO imovel_fato
-                        (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
-                         snapshot_ids, regra)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        [
-                            fato_mb["cod_imovel"],
-                            fato_mb["tipo_fato"],
-                            fato_mb["valor"],
-                            fato_mb.get("unidade"),
-                            fato_mb.get("fonte"),
-                            fato_mb.get("data_fonte"),
-                            fato_mb["snapshot_ids"],
-                            fato_mb["regra"],
-                        ],
-                    )
+    if codigos_municipio:
         con.execute(
             "INSERT OR REPLACE INTO ingest_stats VALUES ('imovel_fato', ?)",
-            [len(codigos_triagem)],
+            [len(codigos_municipio)],
+        )
+        agregados = calcular_agregados_painel(
+            snap_dir, cod_municipio_ibge=cod_municipio_ibge
+        )
+        con.execute(
+            """
+            INSERT OR REPLACE INTO municipio_painel_agregado
+            (cod_municipio_ibge, snapshot_id, payload)
+            VALUES (?, ?, ?)
+            """,
+            [
+                cod_municipio_ibge,
+                snapshot_id,
+                json.dumps(agregados, ensure_ascii=False),
+            ],
         )
 
     n_c_im, n_c_viz, n_c_ap = 0, 0, 0

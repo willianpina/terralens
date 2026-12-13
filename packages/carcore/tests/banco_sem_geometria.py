@@ -12,12 +12,58 @@ from pathlib import Path
 
 import duckdb
 
+from carcore.fatos.agregados_painel_municipio import (
+    _AVISO_INDICIO,
+    _FONTE_DETER,
+    _FONTE_IBAMA,
+    _FONTE_PRODES,
+)
+from carcore.fatos.r7_corte import (
+    ANO_PRODES_FIM,
+    ANO_PRODES_INICIO,
+    data_corte_deter,
+)
 from carcore.fontes.dadosgov_temas import deduplicar_temas, normalizar_linha_temas
 from carcore.ingest.pipeline import _inserir_app_recompor, carregar_mapbiomas
 
 ROOT = Path(__file__).resolve().parents[3]
 SNAP18 = ROOT / "data" / "snapshots" / "2026-11-18"
 SNAP_MB = ROOT / "data" / "snapshots" / "2026-12-02"
+COD_SORRISO = "5107925"
+
+
+def _payload_painel_oraculo() -> str:
+    d = json.loads(
+        (ROOT / "design" / "telas" / "referencias-video.json").read_text(encoding="utf-8")
+    )["d3_3"]
+    corte = data_corte_deter()
+    payload = {
+        "ibama": {
+            **d["ibama"],
+            "regra": "R8",
+            "fonte": _FONTE_IBAMA,
+            "data_referencia": "2026-11-18",
+            "aviso": _AVISO_INDICIO,
+        },
+        "prodes_2025": {
+            "area_ha_no_limite": d["prodes_2025"]["area_ha_no_limite"],
+            "ano": ANO_PRODES_FIM,
+            "janela": f"{ANO_PRODES_INICIO}–{ANO_PRODES_FIM}",
+            "regra": "R5",
+            "fonte": _FONTE_PRODES,
+            "data_referencia": "2026-11-18",
+            "aviso": _AVISO_INDICIO,
+        },
+        "deter_2026": {
+            **d["deter_2026"],
+            "corte_view_date": corte.isoformat(),
+            "regra": "R6",
+            "fonte": _FONTE_DETER,
+            "data_referencia": "2026-11-18",
+            "aviso": _AVISO_INDICIO,
+        },
+    }
+    return json.dumps(payload, ensure_ascii=False)
 
 
 def construir_banco():
@@ -103,6 +149,24 @@ def construir_banco():
             )
     _inserir_app_recompor(con, SNAP18, "2026-11-18")
     carregar_mapbiomas(con, SNAP_MB)
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS municipio_painel_agregado (
+          cod_municipio_ibge VARCHAR NOT NULL,
+          snapshot_id VARCHAR NOT NULL,
+          payload VARCHAR NOT NULL,
+          PRIMARY KEY (cod_municipio_ibge, snapshot_id)
+        )
+        """
+    )
+    con.execute(
+        """
+        INSERT OR REPLACE INTO municipio_painel_agregado
+        (cod_municipio_ibge, snapshot_id, payload)
+        VALUES (?, ?, ?)
+        """,
+        [COD_SORRISO, "2026-11-18", _payload_painel_oraculo()],
+    )
     con.execute(
         "INSERT OR REPLACE INTO fonte_snapshot "
         "(id, fonte, baixado_em, modo, snapshot_id) "

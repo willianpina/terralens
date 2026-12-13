@@ -120,6 +120,10 @@
   .mapa-chips a{color:var(--tx);text-decoration:none;border-bottom:1px solid var(--ln2);
     font-size:11px;margin-left:auto;align-self:center}
   .mapa-chips a:hover{color:var(--cy);border-color:var(--cy)}
+  .grade-fontes{grid-template-columns:repeat(3,1fr)}
+  .mapa-legenda{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;font-size:10px;color:var(--mu)}
+  .mapa-legenda span{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+  .mapa-legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--ln2);flex-shrink:0}
   .erro{color:var(--rs)}
   .titulo-linha{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
   .titulo-linha .tag{margin-left:auto}
@@ -178,6 +182,7 @@
     .coluna,.cartao,.grade,.mapa-shell{min-width:0;max-width:100%}
     .mapa-chips{align-items:flex-start}
     .mapa-chips a{white-space:normal}
+    .grade-fontes{grid-template-columns:1fr}
     .serie-tab th:first-child,.serie-tab td:first-child{width:auto;max-width:42%}}
 
 </style>
@@ -190,7 +195,7 @@
   <a href="/terralens/" aria-current="page" aria-label="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span class="tip"><b>Painel municipal</b><small>Resumo do município: perímetros, condições, série de 2026 e alertas.</small></span></a>
   <a href="/terralens/triagem.html" aria-label="Triagem em lote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span class="tip"><b>Triagem em lote</b><small>Fatos públicos imóvel a imóvel: lote, rastreabilidade e exportação. Sem score.</small></span></a>
   <a href="/terralens/admin.html" class="demo-local" hidden aria-label="Administração"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tip"><b>Administração</b><small>Fornecedor que traduz a pergunta (Maritaca ou Ollama) e modelo. A chave vive só no servidor.</small></span></a>
-  <a class="demo-local" hidden href="/docs" aria-label="API (OpenAPI)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="tip"><b>API (OpenAPI)</b><small>Documentação técnica: endpoints, filtros e esquemas de resposta.</small></span></a>
+  <a href="/terralens/api/" aria-label="Documentação da API"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="tip"><b>Documentação da API</b><small>Endpoints de leitura, filtros e esquemas (demo pública).</small></span></a>
   <a href="/terralens/acessibilidade.html" class="fim" aria-label="Acessibilidade"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16"/><path d="m7.5 20 2.5-7h4l2 7"/><path d="M9 13h6"/></svg><span class="tip"><b>Acessibilidade</b><small>Declaração WCAG 2.2 AA, atalhos, rotas da demo e limites do modo público.</small></span></a>
 </aside>
 <div class="coluna">
@@ -208,7 +213,7 @@
       <div class="sub">Observatório / Recorte municipal</div>
       <h1 id="titulo">Painel municipal</h1>
     </div>
-    <span class="tag" id="tag-versao">Versão do dado: —</span>
+    <span class="tag" id="tag-versoes-fontes">Versões do dado: —</span>
   </div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
@@ -244,8 +249,39 @@
     </div>
   </section>
 
+  <section class="grade grade-fontes" aria-label="Fontes ambientais no limite municipal">
+    <div class="cartao mb">
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>IBAMA · embargos</h2>
+      <div class="linha">
+        <div class="n"><div class="v" id="ibama-termos">—</div><div class="r">termos no município</div></div>
+        <div class="n"><div class="v" id="ibama-vigentes">—</div><div class="r">vigentes</div></div>
+        <div class="n"><div class="v" id="ibama-poligono">—</div><div class="r">imóveis com cruzamento</div></div>
+      </div>
+      <div class="citacao" id="ibama-fonte"></div>
+      <div class="citacao" id="ibama-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+    </div>
+    <div class="cartao mb">
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>INPE · DETER</h2>
+      <div class="linha">
+        <div class="n"><div class="v" id="deter-alertas">—</div><div class="r">alertas no limite</div></div>
+        <div class="n"><div class="v" id="deter-area">—</div><div class="r">área na união (ha)</div></div>
+      </div>
+      <div class="citacao" id="deter-fonte"></div>
+      <div class="citacao" id="deter-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+    </div>
+    <div class="cartao mb">
+      <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 18V8m6 10V4m6 14v-6"/></svg>INPE · PRODES</h2>
+      <div class="linha">
+        <div class="n"><div class="v" id="prodes-area">—</div><div class="r">área no limite em 2025 (ha)</div></div>
+      </div>
+      <div class="citacao" id="prodes-fonte"></div>
+      <div class="citacao" id="prodes-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+    </div>
+  </section>
+
   <section class="cartao">
-    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa dos perímetros<span class="leg primeiro">Amostra local · sem tiles</span></h2>
+    <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa dos perímetros<span class="leg primeiro">Cor = condição no cadastro</span></h2>
+    <div class="mapa-legenda" id="mapa-legenda" aria-label="Legenda do mapa por condição"></div>
     <div class="mapa-chips">
       <span id="mapa-chip-mun">Sorriso / MT</span>
       <span id="mapa-chip-limite">Amostra até o teto da API</span>
@@ -267,6 +303,7 @@
 </div>
 
 <script src="/terralens/assets/datas-br.js"></script>
+<script src="/terralens/assets/fontes-resumo.js"></script>
 <script src="/terralens/assets/rotulos-leigo.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
@@ -299,6 +336,92 @@ function rotuloCondicao(nome) {
   if (n.includes("em regularização")) return ["Em regularização", "vi"];
   if (n.includes("em análise")) return ["Em análise", "bl"];
   return [nome, "mu"];
+}
+
+const CORES_CONDICAO = {
+  mu: { fill: "rgba(127,145,163,.32)", stroke: "#7f91a3" },
+  am: { fill: "rgba(245,165,36,.35)", stroke: "#f5a524" },
+  gr: { fill: "rgba(61,220,151,.32)", stroke: "#3ddc97" },
+  rs: { fill: "rgba(251,111,132,.3)", stroke: "#fb6f84" },
+  vi: { fill: "rgba(167,139,250,.3)", stroke: "#a78bfa" },
+  bl: { fill: "rgba(91,156,255,.3)", stroke: "#5b9cff" },
+};
+
+function estiloChoropleth(condicao) {
+  const nome = (condicao || "").toLowerCase();
+  const [, classe] = rotuloCondicao(condicao);
+  const base = CORES_CONDICAO[classe] || CORES_CONDICAO.mu;
+  return {
+    fill: base.fill,
+    stroke: base.stroke,
+    dash: nome.includes("cancelado") ? "5 3" : "",
+    opacity: nome.includes("cancelado") ? "0.28" : "0.38",
+  };
+}
+
+function desenharLegendaMapa() {
+  const amostras = [
+    ["Aguardando análise", "Aguardando análise"],
+    ["Em análise", "Em análise"],
+    ["Aguarda notificação", "Analisado, aguardando atendimento a notificação"],
+    ["Aguarda regularização", "Analisado, aguardando regularização ambiental (Lei nº 12.651/2012)"],
+    ["Em conformidade", "Analisado, em conformidade com a Lei nº 12.651/2012"],
+    ["Em regularização", "Analisado, em regularização ambiental (Lei nº 12.651/2012)"],
+    ["Cancelado · administrativa", "Cancelado por decisão administrativa"],
+    ["Cancelado · judicial", "Cancelado por decisão judicial"],
+  ];
+  $("mapa-legenda").innerHTML = amostras.map(([curto, longo]) => {
+    const e = estiloChoropleth(longo);
+    const dash = e.dash ? ` stroke-dasharray="${e.dash}"` : "";
+    return `<span><i style="background:${e.fill};border-color:${e.stroke}"${dash} aria-hidden="true"></i>${curto}</span>`;
+  }).join("");
+}
+
+const fmtHa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+function citacaoBlocoFonte(bloco) {
+  if (!bloco) return "";
+  const partes = [bloco.fonte, bloco.regra ? "regra " + bloco.regra : ""];
+  if (bloco.data_referencia) partes.push("snapshot " + bloco.data_referencia);
+  if (bloco.janela) partes.push("janela " + bloco.janela);
+  if (bloco.corte_view_date) partes.push("corte " + bloco.corte_view_date);
+  return partes.filter(Boolean).join(" · ");
+}
+
+function preencherCartoesAmbientais(d) {
+  const avisoPadrao =
+    "Indício a partir de bases públicas; não é parecer nem decisão do órgão.";
+  if (d.ibama) {
+    $("ibama-termos").textContent = fmt.format(d.ibama.termos);
+    $("ibama-vigentes").textContent = fmt.format(d.ibama.vigentes);
+    $("ibama-poligono").textContent = fmt.format(d.ibama.vigentes_com_poligono);
+    $("ibama-fonte").textContent = citacaoBlocoFonte(d.ibama);
+    $("ibama-aviso").textContent = d.ibama.aviso || avisoPadrao;
+  } else {
+    $("ibama-termos").textContent = $("ibama-vigentes").textContent =
+      $("ibama-poligono").textContent = "não informado";
+    $("ibama-fonte").textContent = "";
+    $("ibama-aviso").textContent = avisoPadrao;
+  }
+  if (d.deter_2026) {
+    $("deter-alertas").textContent = fmt.format(d.deter_2026.alertas);
+    $("deter-area").textContent = fmtHa.format(d.deter_2026.area_ha_uniao);
+    $("deter-fonte").textContent = citacaoBlocoFonte(d.deter_2026);
+    $("deter-aviso").textContent = d.deter_2026.aviso || avisoPadrao;
+  } else {
+    $("deter-alertas").textContent = $("deter-area").textContent = "não informado";
+    $("deter-fonte").textContent = "";
+    $("deter-aviso").textContent = avisoPadrao;
+  }
+  if (d.prodes_2025) {
+    $("prodes-area").textContent = fmtHa.format(d.prodes_2025.area_ha_no_limite);
+    $("prodes-fonte").textContent = citacaoBlocoFonte(d.prodes_2025);
+    $("prodes-aviso").textContent = d.prodes_2025.aviso || avisoPadrao;
+  } else {
+    $("prodes-area").textContent = "não informado";
+    $("prodes-fonte").textContent = "";
+    $("prodes-aviso").textContent = avisoPadrao;
+  }
 }
 
 const MESES = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
@@ -355,9 +478,9 @@ async function carregar() {
     $("dist-total").textContent = fmt.format(d.wfs_imoveis);
     $("dist-nota").textContent = "O CSV Temas cobre " + fmt.format(d.temas_codigos) +
       " códigos neste recorte. Os universos são diferentes; os indicadores não foram misturados.";
-    if ((d.fontes || []).length) {
-      $("tag-versao").textContent = "Versão do dado: " +
-        TerralensDatas.formatarDataBr(d.fontes[0].versao_do_dado);
+    if ((d.fontes || []).length && window.TerralensFontes) {
+      $("tag-versoes-fontes").textContent =
+        "Versões do dado: " + TerralensFontes.formatarLinhaVersoesFontes(d.fontes);
     }
     const dist = (d.condicao_distribuicao || []).map(x => {
       const [curto, classe] = rotuloCondicao(x.condicao);
@@ -406,7 +529,9 @@ async function carregar() {
         "MapBiomas Alerta não consultado neste município neste snapshot — não significa ausência de alerta.";
       $("mb-aviso").hidden = false;
     }
+    preencherCartoesAmbientais(d);
     desenharSerie(d.ultima_mudanca_mensal_2026 || []);
+    desenharLegendaMapa();
     carregarMapaMunicipal(d.wfs_imoveis || 0);
   } catch (e) {
     const caixa = $("mensagem");
@@ -468,11 +593,11 @@ function desenharMapaMunicipal(dados, wfsTotal) {
     sobraX + (lon - minLon) * escala,
     altura - sobraY - (lat - minLat) * escala
   ];
-  const pal = (typeof TerralensTema !== "undefined") ? TerralensTema.paletaMapa() : {
-    imovelFill: "#2dd4e8", imovelStroke: "#2dd4e8", imovelFillOpacity: "0.22", imovelStrokeWidth: "0.55"
-  };
   const ns = "http://www.w3.org/2000/svg";
   for (const f of features) {
+    const props = f.properties || {};
+    const est = estiloChoropleth(props.condicao_wfs);
+    const [rotuloCurto] = rotuloCondicao(props.condicao_wfs);
     for (const poligono of poligonosDe(f.geometry)) {
       const path = document.createElementNS(ns, "path");
       let d = "";
@@ -483,13 +608,14 @@ function desenharMapaMunicipal(dados, wfsTotal) {
         }).join(" ") + " Z ";
       }
       path.setAttribute("d", d.trim());
-      path.setAttribute("fill", pal.imovelFill);
-      path.setAttribute("fill-opacity", pal.imovelFillOpacity);
+      path.setAttribute("fill", est.fill);
+      path.setAttribute("fill-opacity", est.opacity);
       path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("stroke", pal.imovelStroke);
-      path.setAttribute("stroke-width", pal.imovelStrokeWidth);
+      path.setAttribute("stroke", est.stroke);
+      path.setAttribute("stroke-width", "0.65");
+      if (est.dash) path.setAttribute("stroke-dasharray", est.dash);
       const titulo = document.createElementNS(ns, "title");
-      titulo.textContent = (f.properties || {}).cod_imovel || "não informado";
+      titulo.textContent = (props.cod_imovel || "não informado") + " · " + rotuloCurto;
       path.appendChild(titulo);
       svg.appendChild(path);
     }
@@ -540,6 +666,7 @@ async function carregarMapaMunicipal(wfsTotal) {
 
 document.addEventListener("terralens:tema", () => {
   if (serieUltima.length) desenharSerie(serieUltima);
+  desenharLegendaMapa();
   if (ultimoMapaPainel) {
     desenharMapaMunicipal(ultimoMapaPainel.dados, ultimoMapaPainel.wfsTotal);
   }

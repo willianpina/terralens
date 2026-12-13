@@ -25,6 +25,18 @@ from carcore.fontes.wfs_sicar import imoveis_por_municipio
 COD_SORRISO = "5107925"
 
 
+def _cod_municipio_snapshot(snap_dir: Path, cod_municipio_ibge: str | None) -> str:
+    if cod_municipio_ibge:
+        return str(cod_municipio_ibge)
+    meta_path = Path(snap_dir) / "snapshot.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        ibge = (meta.get("municipio") or {}).get("cod_municipio_ibge")
+        if ibge:
+            return str(ibge)
+    return COD_SORRISO
+
+
 def _app_ha_por_imovel(snap_dir: Path) -> dict[str, float]:
     path = Path(snap_dir) / "wfs" / "app_recompor_por_imovel.csv"
     out: dict[str, float] = {}
@@ -241,6 +253,7 @@ def linha_triagem(
     snap_dir: Path,
     cod_imovel: str,
     *,
+    cod_municipio_ibge: str | None = None,
     imovel: dict[str, Any] | None = None,
     sobreps: list[dict[str, str]] | None = None,
     app_ha: float | None = None,
@@ -250,10 +263,11 @@ def linha_triagem(
 ) -> dict[str, str]:
     """Uma linha no formato de triagem-publica.csv (valores como string)."""
     snap_dir = Path(snap_dir)
+    ibge = _cod_municipio_snapshot(snap_dir, cod_municipio_ibge)
     if imovel is None:
         imoveis = {
             i["cod_imovel"]: i
-            for i in imoveis_por_municipio(snap_dir, COD_SORRISO)
+            for i in imoveis_por_municipio(snap_dir, ibge)
         }
         imovel = imoveis[cod_imovel]
     if sobreps is None:
@@ -293,10 +307,14 @@ def linha_triagem(
 
 
 def fatos_triagem(
-    snap_dir: Path, codigos: list[str] | None = None
+    snap_dir: Path,
+    codigos: list[str] | None = None,
+    *,
+    cod_municipio_ibge: str | None = None,
 ) -> list[dict[str, str]]:
     """Fatos dos códigos da triagem (ou lista explícita), campo a campo."""
     snap_dir = Path(snap_dir)
+    ibge = _cod_municipio_snapshot(snap_dir, cod_municipio_ibge)
     if codigos is None:
         with (snap_dir / "triagem-publica.csv").open(
             encoding="utf-8-sig", newline=""
@@ -304,7 +322,7 @@ def fatos_triagem(
             codigos = [r["registro_car"] for r in csv.DictReader(f, delimiter=";")]
 
     imoveis = {
-        i["cod_imovel"]: i for i in imoveis_por_municipio(snap_dir, COD_SORRISO)
+        i["cod_imovel"]: i for i in imoveis_por_municipio(snap_dir, ibge)
     }
     sobrep = _sobreposicoes_por_imovel(snap_dir)
     app = _app_ha_por_imovel(snap_dir)
@@ -318,6 +336,7 @@ def fatos_triagem(
         linha = linha_triagem(
             snap_dir,
             cod,
+            cod_municipio_ibge=ibge,
             imovel=imoveis[cod],
             sobreps=sobrep.get(cod, []),
             app_ha=app.get(cod, 0.0),
@@ -336,12 +355,15 @@ def materializar_imovel_fato(
     codigos: list[str],
     *,
     snapshot_id: str | None = None,
+    cod_municipio_ibge: str | None = None,
 ) -> list[dict[str, Any]]:
     """Gera registros para a tabela imovel_fato a partir das regras R5–R11."""
     snap_dir = Path(snap_dir)
     sid = snapshot_id or snap_dir.name
     ids = json.dumps([sid], ensure_ascii=False)
-    linhas = fatos_triagem(snap_dir, codigos)
+    linhas = fatos_triagem(
+        snap_dir, codigos, cod_municipio_ibge=cod_municipio_ibge
+    )
     registros: list[dict[str, Any]] = []
     for ln in linhas:
         cod = ln["registro_car"]

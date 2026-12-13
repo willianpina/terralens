@@ -1,0 +1,761 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Terralens — API de filtros",
+    "description": "Documentação de leitura da API pública Terralens (demo InovaCAR). Rotas administrativas e de configuração não são expostas nesta URL.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/demo": {
+      "get": {
+        "summary": "Estado Demo",
+        "description": "Estado da demo pública: modo, teto de perguntas (sem segredos).",
+        "operationId": "estado_demo_v1_demo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Estado Demo V1 Demo Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imoveis": {
+      "get": {
+        "summary": "Listar Imoveis",
+        "operationId": "listar_imoveis_v1_imoveis_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/triagem": {
+      "get": {
+        "summary": "Obter Triagem",
+        "description": "Lote de triagem (tela d3-2): fatos públicos por imóvel.\n\nLê `imovel_fato` do banco local (pivot no motor, sem spatial\ne sem rede). Sem a tabela, devolve o lote vazio com aviso —\nnunca um erro nem linhas inventadas. Sem score.",
+        "operationId": "obter_triagem_v1_triagem_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Triar Codigos",
+        "description": "Triagem de códigos submetidos (1 a 500; tela d3-2).\n\nCada código é normalizado (maiúsculas, sem espaços) e\nconferido com o formato do CAR antes de qualquer consulta.\nOs inválidos voltam em `codigos_invalidos`; os bem formados\nsem fatos neste snapshot, em `codigos_sem_fatos` (motor).\nSem score, sem rede.",
+        "operationId": "triar_codigos_v1_triagem_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriagemHTTP"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/consultas": {
+      "post": {
+        "summary": "Criar Consulta",
+        "operationId": "criar_consulta_v1_consultas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaHTTP",
+                "examples": [
+                  {
+                    "cod_municipio_ibge": [
+                      "5107925"
+                    ],
+                    "condicao_grupo": "analisado_com_pendencias",
+                    "condicao_alterada_de": "2026-01-01",
+                    "condicao_alterada_ate": "2026-12-31"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mapa": {
+      "post": {
+        "summary": "Mapa",
+        "description": "Polígonos do resultado da consulta, em GeoJSON (tela `d3-1`).\n\nRecurso próprio, separado do `formato` json/csv de\n`/v1/consultas`: reutiliza o motor (`consultar` +\n`geometrias_dos_imoveis`, que é quem tem o SQL) e só monta a\nFeatureCollection. Um polígono por imóvel **devolvido** pela\nconsulta — nunca geometria de imóvel fora do resultado.\n\nSem extensão `spatial` ou sem a coluna `geom` neste ambiente, a\ngeometria não pode ser lida: responde `503` em PT-BR e a tabela\n(via `/v1/consultas`) continua utilizável. Nunca `500`, nunca\num mapa fingido. Com o GeoJSON do snapshot configurado\n(`TERRALENS_GEOJSON_PATH`), ele é a segunda fonte local e um\naviso diz que o mapa veio dele.",
+        "operationId": "mapa_v1_mapa_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaHTTP"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Mapa V1 Mapa Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/perguntar": {
+      "post": {
+        "summary": "Perguntar",
+        "operationId": "perguntar_v1_perguntar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaHTTP"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/municipios/{ibge}/resumo": {
+      "get": {
+        "summary": "Resumo",
+        "operationId": "resumo_v1_municipios__ibge__resumo_get",
+        "parameters": [
+          {
+            "name": "ibge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ibge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Resumo V1 Municipios  Ibge  Resumo Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fontes": {
+      "get": {
+        "summary": "Fontes",
+        "operationId": "fontes_v1_fontes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Fontes V1 Fontes Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChaveMaritacaHTTP": {
+        "properties": {
+          "chave": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Chave"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chave"
+        ],
+        "title": "ChaveMaritacaHTTP",
+        "description": "Corpo do PUT /v1/admin/tradutor/chave: a chave lançada na tela.\n\nO valor só entra; nunca sai em nenhuma resposta (o estado expõe\napenas se existe e de onde veio)."
+      },
+      "ConsultaHTTP": {
+        "properties": {
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "cod_municipio_ibge": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cod Municipio Ibge"
+          },
+          "condicao": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao"
+          },
+          "condicao_grupo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aguardando_analise",
+                  "em_analise",
+                  "analisado_com_pendencias",
+                  "analisado_aguardando_regularizacao",
+                  "analisado_em_conformidade",
+                  "em_regularizacao",
+                  "cancelado"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Grupo"
+          },
+          "condicao_alterada_de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Alterada De"
+          },
+          "condicao_alterada_ate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Alterada Ate"
+          },
+          "condicao_wfs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicao Wfs"
+          },
+          "status_imovel": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Imovel"
+          },
+          "tipo_imovel": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Imovel"
+          },
+          "modulos_fiscais_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modulos Fiscais Min"
+          },
+          "modulos_fiscais_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modulos Fiscais Max"
+          },
+          "area_ha_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Ha Min"
+          },
+          "area_ha_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Ha Max"
+          },
+          "retificado_de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retificado De"
+          },
+          "retificado_ate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retificado Ate"
+          },
+          "inscrito_de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inscrito De"
+          },
+          "inscrito_ate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inscrito Ate"
+          },
+          "adesao_pra": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adesao Pra"
+          },
+          "sobreposicao_origem": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "TERRAS DA UNIÃO",
+                    "ASSENTAMENTOS",
+                    "UNIDADE DE CONSERVAÇÃO",
+                    "ÁREAS EMBARGADAS SOBREPOSIÇÃO"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sobreposicao Origem"
+          },
+          "tem_app_a_recompor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tem App A Recompor"
+          },
+          "tem_alerta_mapbiomas_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tem Alerta Mapbiomas Desde"
+          },
+          "campos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos"
+          },
+          "limite": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Limite",
+            "default": 100
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "formato": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "title": "Formato",
+            "default": "json"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ConsultaHTTP",
+        "description": "Corpo do POST: o `Filtro` do motor mais o `formato` da camada HTTP."
+      },
+      "EscolhaTradutorHTTP": {
+        "properties": {
+          "fornecedor": {
+            "type": "string",
+            "title": "Fornecedor"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fornecedor"
+        ],
+        "title": "EscolhaTradutorHTTP",
+        "description": "Corpo do PUT /v1/admin/tradutor: fornecedor e modelo escolhidos."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PerguntaHTTP": {
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Pergunta"
+          },
+          "formato": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "title": "Formato",
+            "default": "json"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "title": "PerguntaHTTP",
+        "description": "Corpo do POST /v1/perguntar: a pergunta e o `formato` da camada HTTP."
+      },
+      "TriagemHTTP": {
+        "properties": {
+          "codigos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Codigos"
+          },
+          "formato": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "title": "Formato",
+            "default": "json"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigos"
+        ],
+        "title": "TriagemHTTP",
+        "description": "Corpo do POST /v1/triagem: códigos submetidos e `formato`.\n\n1 a 500 códigos por lote. A separação válidos/inválidos é por\ncódigo: inválido nunca é descartado em silêncio — volta na\nresposta, em `codigos_invalidos`."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
