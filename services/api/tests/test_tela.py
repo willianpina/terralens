@@ -267,8 +267,9 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert 'id="mapa-escala"' in r.text
     assert "Contorno da amostra municipal" in r.text
     assert "convexHull" in r.text
-    assert 'fill: "#f5a524"' in r.text
-    assert 'stroke: "#607b8e"' in r.text
+    assert "estilosMapa" in r.text
+    assert "resultadoFill" in r.text
+    assert "demaisStroke" in r.text
     assert "limite: 1000" in r.text
     assert r.text.index('id="mapa"') < r.text.index('id="resultados"')
 

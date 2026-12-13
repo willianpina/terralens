@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terralens · Consulta inteligente</title>
 <link rel="icon" href="/terralens/assets/favicon.svg" type="image/svg+xml">
+<script src="assets/tema.js"></script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
   @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
@@ -285,6 +286,7 @@
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<link rel="stylesheet" href="assets/tema.css">
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -740,27 +742,44 @@ function visitarCoordenadas(coords, fn) {
 const MAPA_LARGURA = 720, MAPA_ALTURA = 420, MAPA_MARGEM = 16;
 const ZOOM_LARGURA = 360, ZOOM_ALTURA = 260, ZOOM_MARGEM = 12;
 
-const ESTILO_DEMAIS = {
-  fill: "transparent",
-  fillOpacity: "0",
-  stroke: "#607b8e",
-  strokeWidth: "0.5",
-  classe: "demais"
-};
-const ESTILO_RESULTADO = {
-  fill: "#f5a524",
-  fillOpacity: "0.38",
-  stroke: "#f5a524",
-  strokeWidth: "0.65",
-  classe: "resultado"
-};
-const ESTILO_CONTORNO = {
-  fill: "none",
-  fillOpacity: "0",
-  stroke: "#8fa3b3",
-  strokeWidth: "1.35",
-  classe: "contorno-mun"
-};
+function estilosMapa() {
+  const p = (typeof TerralensTema !== "undefined") ? TerralensTema.paletaMapa() : {
+    demaisStroke: "#607b8e",
+    demaisStrokeWidth: "0.5",
+    resultadoFill: "#f5a524",
+    resultadoStroke: "#f5a524",
+    resultadoFillOpacity: "0.38",
+    resultadoStrokeWidth: "0.65",
+    contornoStroke: "#8fa3b3",
+    contornoStrokeWidth: "1.35",
+  };
+  return {
+    demais: {
+      fill: "transparent",
+      fillOpacity: "0",
+      stroke: p.demaisStroke,
+      strokeWidth: p.demaisStrokeWidth,
+      classe: "demais",
+    },
+    resultado: {
+      fill: p.resultadoFill,
+      fillOpacity: p.resultadoFillOpacity,
+      stroke: p.resultadoStroke,
+      strokeWidth: p.resultadoStrokeWidth,
+      classe: "resultado",
+    },
+    contorno: {
+      fill: "none",
+      fillOpacity: "0",
+      stroke: p.contornoStroke,
+      strokeWidth: p.contornoStrokeWidth,
+      classe: "contorno-mun",
+    },
+  };
+}
+
+let ultimoMapaConsulta = null;
+let ultimoZoomMapa = null;
 
 let mapaContexto = null;
 let mapaArrasto = null;
@@ -833,6 +852,7 @@ function convexHull(points) {
 
 function desenharContorno(svg, hullLonLat, projetar) {
   if (!hullLonLat || hullLonLat.length < 3) return;
+  const contorno = estilosMapa().contorno;
   const ns = "http://www.w3.org/2000/svg";
   const path = document.createElementNS(ns, "path");
   const d = hullLonLat.map((p, i) => {
@@ -841,10 +861,10 @@ function desenharContorno(svg, hullLonLat, projetar) {
   }).join(" ") + " Z";
   path.setAttribute("d", d);
   path.setAttribute("fill", "none");
-  path.setAttribute("stroke", ESTILO_CONTORNO.stroke);
-  path.setAttribute("stroke-width", ESTILO_CONTORNO.strokeWidth);
+  path.setAttribute("stroke", contorno.stroke);
+  path.setAttribute("stroke-width", contorno.strokeWidth);
   path.setAttribute("stroke-linejoin", "round");
-  path.setAttribute("class", ESTILO_CONTORNO.classe);
+  path.setAttribute("class", contorno.classe);
   path.setAttribute("pointer-events", "none");
   const titulo = document.createElementNS(ns, "title");
   titulo.textContent = "Contorno da amostra municipal (envelope dos perímetros; não é limite oficial do IBGE)";
@@ -974,6 +994,7 @@ function fecharZoomMapa() {
   $("mapa-zoom").innerHTML = "";
   $("mapa-zoom-nota").textContent = "Selecione uma área no mapa.";
   $("mapa-zoom-chip").textContent = "Zoom";
+  ultimoZoomMapa = null;
 }
 
 function featuresNoBbox(features, bbox) {
@@ -1005,8 +1026,9 @@ function abrirZoomMapa(bbox, rotulo) {
   const svg = $("mapa-zoom");
   svg.innerHTML = "";
   const {projetar} = projetorDe(view, ZOOM_LARGURA, ZOOM_ALTURA, ZOOM_MARGEM);
-  desenharFeatures(svg, demais, projetar, ESTILO_DEMAIS);
-  desenharFeatures(svg, resultado, projetar, ESTILO_RESULTADO);
+  const est = estilosMapa();
+  desenharFeatures(svg, demais, projetar, est.demais);
+  desenharFeatures(svg, resultado, projetar, est.resultado);
   const hullZoom = convexHull(pontosDasFeatures(noRecorte, 4));
   desenharContorno(svg, hullZoom, projetar);
   const nRes = resultado.length;
@@ -1015,6 +1037,7 @@ function abrirZoomMapa(bbox, rotulo) {
     ? (fmt.format(nRes) + " imóvel(is) do resultado neste recorte · Fechar para voltar ao município.")
     : "Nenhum imóvel do resultado neste recorte · arraste outra área.";
   $("mapa-zoom-painel").hidden = false;
+  ultimoZoomMapa = {bbox, rotulo: rotulo || null};
 }
 
 function aplicarVistaMapa(x, y, w, h) {
@@ -1072,9 +1095,10 @@ function desenharMapaContexto(munDados, resultDados) {
     return;
   }
   const proj = projetorDe(bbox, MAPA_LARGURA, MAPA_ALTURA, MAPA_MARGEM);
+  const est = estilosMapa();
   const demais = munFeats.filter(f => !resultCodes.has((f.properties || {}).cod_imovel));
-  desenharFeatures(svg, demais, proj.projetar, ESTILO_DEMAIS);
-  desenharFeatures(svg, resultFeats, proj.projetar, ESTILO_RESULTADO);
+  desenharFeatures(svg, demais, proj.projetar, est.demais);
+  desenharFeatures(svg, resultFeats, proj.projetar, est.resultado);
   // Contorno = envelope convexo da amostra municipal (visual do mockup;
   // não inventa geometria IBGE — só fecha os perímetros já desenhados).
   const baseContorno = munFeats.length ? munFeats : resultFeats;
@@ -1309,10 +1333,11 @@ async function pedirMapa(filtro, seq) {
     const [resultado, municipal] = await Promise.all([pRes, pMun]);
     if (!pedidoRecente(seq)) return;
     if (resultado.ok || (municipal && municipal.ok)) {
-      desenharMapaContexto(
-        municipal && municipal.ok ? municipal.dados : null,
-        resultado.ok ? resultado.dados : {features: []}
-      );
+      ultimoMapaConsulta = {
+        mun: municipal && municipal.ok ? municipal.dados : null,
+        result: resultado.ok ? resultado.dados : {features: []},
+      };
+      desenharMapaContexto(ultimoMapaConsulta.mun, ultimoMapaConsulta.result);
       if (municipal && municipal.ok) {
         const nDev = municipal.dados.n_devolvidos || (municipal.dados.features || []).length;
         const nMun = municipal.dados.n_resultados || nDev;
@@ -1553,6 +1578,33 @@ $("btn-editar-filtros").addEventListener("click", () => {
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-csv").addEventListener("click", () => transferir("csv"));
 $("btn-json").addEventListener("click", () => transferir("json"));
+
+document.addEventListener("terralens:tema", () => {
+  if (!ultimoMapaConsulta) return;
+  desenharMapaContexto(ultimoMapaConsulta.mun, ultimoMapaConsulta.result);
+  actualizarCoresMapaUi();
+  const painel = $("mapa-zoom-painel");
+  if (ultimoZoomMapa && painel && !painel.hidden) {
+    abrirZoomMapa(ultimoZoomMapa.bbox, ultimoZoomMapa.rotulo);
+  }
+});
+
+function actualizarCoresMapaUi() {
+  const p = (typeof TerralensTema !== "undefined") ? TerralensTema.paletaMapa() : null;
+  if (!p) return;
+  const norte = document.querySelector("#mapa-norte");
+  if (!norte) return;
+  const circulo = norte.querySelector("circle");
+  const seta = norte.querySelector("path");
+  const norteTxt = norte.querySelector("text");
+  if (circulo) {
+    if (p.norteCircleFill) circulo.setAttribute("fill", p.norteCircleFill);
+    if (p.norteCircleStroke) circulo.setAttribute("stroke", p.norteCircleStroke);
+  }
+  if (seta) seta.setAttribute("fill", p.norteFill);
+  if (norteTxt) norteTxt.setAttribute("fill", p.norteLabel);
+}
+actualizarCoresMapaUi();
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>
 </body>

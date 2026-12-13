@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terralens · Painel municipal</title>
 <link rel="icon" href="/terralens/assets/favicon.svg" type="image/svg+xml">
+<script src="assets/tema.js"></script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf) format('truetype')}
   @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf) format('truetype')}
@@ -180,6 +181,7 @@
     .serie-tab th:first-child,.serie-tab td:first-child{width:auto;max-width:42%}}
 
 </style>
+<link rel="stylesheet" href="assets/tema.css">
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -300,10 +302,15 @@ function rotuloCondicao(nome) {
 }
 
 const MESES = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+let serieUltima = [];
+let ultimoMapaPainel = null;
 
 function desenharSerie(serie) {
+  serieUltima = serie || [];
   // Geometria do modelo aprovado (d3-3): eixo com grelha e escala em
   // mono, barras azul-petróleo com o segmento de pendências em âmbar.
+  const p = (typeof TerralensTema !== "undefined") ? TerralensTema.paletaMapa() : null;
+  const cor = (chave, fb) => (p && p[chave]) ? p[chave] : fb;
   const W = 1044, x0 = 44, base = 120, topoH = 98;
   const maxTotal = Math.max(...serie.map(s => s.total), 1);
   const escalaMax = Math.max(50, Math.ceil(maxTotal / 50) * 50);
@@ -311,16 +318,16 @@ function desenharSerie(serie) {
   let g = "";
   for (let f = 0; f <= 4; f++) {
     const y = base - topoH * f / 4;
-    g += `<line x1="${x0}" y1="${y}" x2="${W-8}" y2="${y}" stroke="#1a2835"/>`;
-    g += `<text x="${x0-8}" y="${y+3}" text-anchor="end" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#566676">${escalaMax * f / 4}</text>`;
+    g += `<line x1="${x0}" y1="${y}" x2="${W-8}" y2="${y}" stroke="${cor("grade", "#1a2835")}"/>`;
+    g += `<text x="${x0-8}" y="${y+3}" text-anchor="end" font-family="'IBM Plex Mono',monospace" font-size="8" fill="${cor("eixo", "#566676")}">${escalaMax * f / 4}</text>`;
   }
   serie.forEach((s, i) => {
     const cx = x0 + slot * i + slot / 2, x = cx - bw / 2;
     const hT = topoH * s.total / escalaMax, hP = topoH * s.com_pendencias / escalaMax;
-    g += `<rect x="${x}" y="${base-hT}" width="${bw}" height="${hT}" rx="2" fill="#2d5a6b"/>`;
-    if (s.com_pendencias) g += `<rect x="${x}" y="${base-hP}" width="${bw}" height="${hP}" rx="1.5" fill="#f5a524"/>`;
-    if (s.total) g += `<text x="${cx}" y="${base-hT-6}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#b7c8d4">${s.total}</text>`;
-    g += `<text x="${cx}" y="${base+16}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8.5" fill="#7f91a3">${MESES[s.mes-1]}</text>`;
+    g += `<rect x="${x}" y="${base-hT}" width="${bw}" height="${hT}" rx="2" fill="${cor("barraTotal", "#2d5a6b")}"/>`;
+    if (s.com_pendencias) g += `<rect x="${x}" y="${base-hP}" width="${bw}" height="${hP}" rx="1.5" fill="${cor("barraPendencias", "#f5a524")}"/>`;
+    if (s.total) g += `<text x="${cx}" y="${base-hT-6}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="${cor("rotuloValor", "#b7c8d4")}">${s.total}</text>`;
+    g += `<text x="${cx}" y="${base+16}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8.5" fill="${cor("rotuloMes", "#7f91a3")}">${MESES[s.mes-1]}</text>`;
   });
   $("serie").innerHTML = g;
   const tot = serie.reduce((a,s)=>a+s.total,0), pend = serie.reduce((a,s)=>a+s.com_pendencias,0);
@@ -461,6 +468,9 @@ function desenharMapaMunicipal(dados, wfsTotal) {
     sobraX + (lon - minLon) * escala,
     altura - sobraY - (lat - minLat) * escala
   ];
+  const pal = (typeof TerralensTema !== "undefined") ? TerralensTema.paletaMapa() : {
+    imovelFill: "#2dd4e8", imovelStroke: "#2dd4e8", imovelFillOpacity: "0.22", imovelStrokeWidth: "0.55"
+  };
   const ns = "http://www.w3.org/2000/svg";
   for (const f of features) {
     for (const poligono of poligonosDe(f.geometry)) {
@@ -473,11 +483,11 @@ function desenharMapaMunicipal(dados, wfsTotal) {
         }).join(" ") + " Z ";
       }
       path.setAttribute("d", d.trim());
-      path.setAttribute("fill", "#2dd4e8");
-      path.setAttribute("fill-opacity", "0.22");
+      path.setAttribute("fill", pal.imovelFill);
+      path.setAttribute("fill-opacity", pal.imovelFillOpacity);
       path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("stroke", "#2dd4e8");
-      path.setAttribute("stroke-width", "0.55");
+      path.setAttribute("stroke", pal.imovelStroke);
+      path.setAttribute("stroke-width", pal.imovelStrokeWidth);
       const titulo = document.createElementNS(ns, "title");
       titulo.textContent = (f.properties || {}).cod_imovel || "não informado";
       path.appendChild(titulo);
@@ -520,12 +530,20 @@ async function carregarMapaMunicipal(wfsTotal) {
       return;
     }
     const dados = await r.json();
+    ultimoMapaPainel = {dados, wfsTotal};
     desenharMapaMunicipal(dados, wfsTotal);
   } catch (e) {
     estado.textContent =
       "Não consegui pedir o mapa neste ambiente. Os números do observatório acima continuam válidos.";
   }
 }
+
+document.addEventListener("terralens:tema", () => {
+  if (serieUltima.length) desenharSerie(serieUltima);
+  if (ultimoMapaPainel) {
+    desenharMapaMunicipal(ultimoMapaPainel.dados, ultimoMapaPainel.wfsTotal);
+  }
+});
 
 carregar();
 </script>
