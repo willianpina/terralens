@@ -126,6 +126,10 @@ def test_resumo_municipio_http(cliente: TestClient) -> None:
     assert corpo["mapbiomas"]["alertas_cruzados_imoveis"] == 69
     assert corpo["mapbiomas"]["imoveis_com_alerta"] == 63
     assert "alertas_unicos" not in corpo["mapbiomas"]
+    assert corpo["ibama"]["termos"] == 84
+    assert corpo["ibama"]["vigentes_com_poligono"] == 10
+    assert corpo["deter_2026"]["alertas"] == 12
+    assert corpo["prodes_2025"]["area_ha_no_limite"] == pytest.approx(28.7, abs=0.1)
 
 
 def test_resumo_ibge_invalido_422(cliente: TestClient) -> None:

@@ -78,3 +78,13 @@ def test_referencias_resumo_municipio(con_video, referencias) -> None:
         Filtro(cod_municipio_ibge=["5107925"], tem_app_a_recompor=True, limite=1),
     )
     assert filtrado["n_resultados"] == d["app_a_recompor"]["imoveis"]
+    assert resumo["ibama"]["termos"] == d["ibama"]["termos"]
+    assert resumo["ibama"]["vigentes"] == d["ibama"]["vigentes"]
+    assert resumo["ibama"]["vigentes_com_poligono"] == d["ibama"]["vigentes_com_poligono"]
+    assert resumo["deter_2026"]["alertas"] == d["deter_2026"]["alertas"]
+    assert resumo["deter_2026"]["area_ha_uniao"] == pytest.approx(
+        d["deter_2026"]["area_ha_uniao"], abs=0.01
+    )
+    assert resumo["prodes_2025"]["area_ha_no_limite"] == pytest.approx(
+        d["prodes_2025"]["area_ha_no_limite"], abs=0.1
+    )

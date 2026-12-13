@@ -181,7 +181,7 @@ Texto completo da regra, com os casos de teste: [docs/regra-r13.md](docs/regra-r
 
 | Tema | Como o Terralens trata |
 | --- | --- |
-| **Modo público** | Com `TERRALENS_MODO_PUBLICO=1`, a área Administrativa e `/v1/admin/*` respondem **404**, e `/docs`, `/redoc` e `/openapi.json` ficam desligados. |
+| **Modo público** | Com `TERRALENS_MODO_PUBLICO=1`, a área Administrativa e `/v1/admin/*` respondem **404**; `/docs`, `/redoc` e `/openapi.json` dinâmicos ficam desligados. A documentação de **leitura** fica em [`/terralens/api/`](services/api/app/static/api/index.html) (Redoc + `openapi-leitura.json`, sem rotas admin). |
 | **Segredos** | A chave da Maritaca existe **só** na variável `TERRALENS_MARITACA_API_KEY` do servidor. Nunca aparece no navegador nem no repositório. |
 | **Custo controlado** | Teto de **20 perguntas** em linguagem natural na demonstração pública (`TERRALENS_PERGUNTAR_LIMITE`). Consultas estruturadas, painel e triagem não contam. Esgotado, a API responde HTTP 429. |
 | **Dados congelados e verificáveis** | Snapshots em `data/snapshots/` com `SHA256SUMS` conferidos por `scripts/verificar_snapshot.sh`. |

@@ -139,6 +139,13 @@ CREATE TABLE IF NOT EXISTS ingest_stats (
   valor BIGINT
 );
 
+CREATE TABLE IF NOT EXISTS municipio_painel_agregado (
+  cod_municipio_ibge VARCHAR NOT NULL,
+  snapshot_id VARCHAR NOT NULL,
+  payload VARCHAR NOT NULL,
+  PRIMARY KEY (cod_municipio_ibge, snapshot_id)
+);
+
 CREATE TABLE IF NOT EXISTS imovel_r3 (
   cod_imovel VARCHAR PRIMARY KEY,
   divergencia_fontes BOOLEAN,

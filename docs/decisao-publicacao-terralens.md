@@ -23,7 +23,7 @@ trocaria um risco controlado (admin privado) por um risco de prazo
 
 | Superfície | Na internet? | Autenticação |
 |---|---|---|
-| Consulta, painel, triagem, OpenAPI de leitura | Sim | Nenhuma (dados públicos do snapshot) |
+| Consulta, painel, triagem, documentação da API de leitura (`/terralens/api/`) | Sim | Nenhuma (dados públicos do snapshot) |
 | Administração (fornecedor, modelo, chave) | **Não** | Ambiente local / rede privada; inexistente no deploy público |
 | Login Gov.br | Não nesta fase | Pós-inscrição / piloto B2G com órgão |
 
@@ -41,7 +41,11 @@ trocaria um risco controlado (admin privado) por um risco de prazo
    `terralens-perguntar-contador.json`; esgotado → HTTP 429.
 4. `GET /v1/demo` expõe `modo_publico` e restantes do teto (sem
    segredos). No modo público `/docs`, `/redoc` e `/openapi.json`
-   ficam desligados.
+   **dinâmicos** ficam desligados; a vitrine serve **documentação
+   estática** em `/terralens/api/` (`openapi-leitura.json` sem rotas
+   `/v1/admin/*`). Regenerar com
+   `python services/api/scripts/exportar_openapi_leitura.py` quando a
+   API mudar.
 5. Gov.br fica para pós-inscrição / piloto B2G.
 
 Custo de referência do teto: 20 × R$ 0,0085 ≈ **R$ 0,17** (sabia-4,

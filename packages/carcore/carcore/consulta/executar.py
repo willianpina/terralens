@@ -77,6 +77,26 @@ def _fontes(con: Any) -> list[dict[str, Any]]:
     return fontes
 
 
+def _painel_agregado(con: Any, cod_ibge: str) -> dict[str, Any] | None:
+    if not _tabela_existe(con, "municipio_painel_agregado"):
+        return None
+    sid = con.execute(
+        "SELECT max(snapshot_id) FROM municipio_painel_agregado "
+        "WHERE cod_municipio_ibge = ?",
+        [cod_ibge],
+    ).fetchone()[0]
+    if not sid:
+        return None
+    row = con.execute(
+        "SELECT payload FROM municipio_painel_agregado "
+        "WHERE cod_municipio_ibge = ? AND snapshot_id = ?",
+        [cod_ibge, sid],
+    ).fetchone()
+    if not row or not row[0]:
+        return None
+    return json.loads(str(row[0]))
+
+
 def _cobertura_mapbiomas(con: Any) -> dict[str, Any]:
     if not _tabela_existe(con, "mapbiomas_cobertura"):
         return {}
@@ -483,4 +503,10 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         resultado["avisos"].append(
             f"MapBiomas Alerta, CC BY 4.0, acessado em {data_br}"
         )
+
+    painel = _painel_agregado(con, cod_ibge)
+    if painel:
+        for chave in ("ibama", "prodes_2025", "deter_2026"):
+            if chave in painel:
+                resultado[chave] = painel[chave]
     return resultado

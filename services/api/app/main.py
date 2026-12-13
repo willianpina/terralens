@@ -510,15 +510,22 @@ def create_app(
                 detail="geometria indisponível neste ambiente",
             ) from erro_geometria
 
-        features = [
-            {
-                "type": "Feature",
-                "properties": {"cod_imovel": cod},
-                "geometry": geometrias[cod],
-            }
-            for cod in codigos
-            if cod in geometrias
-        ]
+        features: list[dict[str, Any]] = []
+        for linha in resultado["linhas"]:
+            cod = str(linha.get("cod_imovel") or "")
+            if not cod or cod not in geometrias:
+                continue
+            props: dict[str, Any] = {"cod_imovel": cod}
+            cond = linha.get("condicao_wfs")
+            if cond is not None:
+                props["condicao_wfs"] = cond
+            features.append(
+                {
+                    "type": "Feature",
+                    "properties": props,
+                    "geometry": geometrias[cod],
+                }
+            )
         avisos = list(resultado["avisos"])
         if via_geojson:
             avisos.append(
