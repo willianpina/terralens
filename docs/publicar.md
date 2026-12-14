@@ -56,6 +56,16 @@ cobertura MapBiomas. Na triagem (`/terralens/triagem.html`), a coluna
 **[MB]** / `alertas_mapbiomas_validados` deve deixar de estar vazia para o
 lote de demonstração.
 
+### Caminho recomendado para a VM Oracle (CPU-CASA → cópia)
+
+Quando a ingestão espacial é pesada ou o disco da VM é justo, **gerar o
+`.duckdb` completo na CPU-CASA** (agregados d3-3, segundo município, T-12) e
+**só transferir o ficheiro** para o path de `TERRALENS_DUCKDB_PATH` na VM —
+sem repetir `make ingest` no host. Antes do `scp`/`rsync`, medir espaço livre
+via SSH (`df -h`, tamanho do banco actual). Parar `terralens-api`, fazer backup
+do `.duckdb` anterior, substituir o ficheiro, `git pull` no código da API e
+`systemctl restart`. Ordem detalhada: `docs/checklist-fechamento-d03.md` §5.
+
 ## 3. Variáveis de ambiente (host público)
 
 Definir **só no host** (ficheiro `EnvironmentFile` ou secret do orchestrator).
@@ -116,7 +126,8 @@ Testes de acessibilidade (Desafio 3): ver `docs/acessibilidade.md`
 ## 8. Republicação após novo commit
 
 1. `git pull` no host.
-2. Se mudou ingestão ou snapshots: repetir §2 com `MAPBIOMAS_ID=2026-12-02`.
+2. Se mudou ingestão ou snapshots: repetir §2 na CPU-CASA **ou** copiar o
+   `.duckdb` já gerado (§2, caminho recomendado para a VM).
 3. `sudo systemctl restart terralens-api`.
 4. Repetir smoke do §6.
 

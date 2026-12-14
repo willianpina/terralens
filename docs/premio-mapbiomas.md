@@ -1,7 +1,27 @@
-# 9º Prêmio MapBiomas — checklist Terralens
+# 9º Prêmio MapBiomas — Terralens
 
-Esqueleto para o mantenedor montar o **PDF de inscrição** (máx. **10.000 palavras**
-no corpo, conforme item 4.1.3–4.1.4 do edital) e anexos até **31/01/2027**.
+## Inscrição enviada
+
+| Campo | Valor |
+| --- | --- |
+| **Data e hora** | **13/12/2026, 15:54** (horário de Brasília) |
+| **Edição** | 9ª Edição Prêmio MapBiomas |
+| **Estado** | Inscrição **concluída** no portal oficial (formulário + anexos conforme edital) |
+
+Este ficheiro passa a ser **registo histórico** do envio e referência para o júri
+(repositório, demo, licenças). O prazo limite do edital (**31/01/2027**) deixou
+de ser meta de trabalho do projeto; o próximo marco relevante é o **resultado**
+(julho/2027, conforme edital).
+
+Actualizar aqui apenas se houver **retificação** pedida pela organização ou nova
+republicação da demo que o júri deva consultar (commit + `docs/publicacoes.md`).
+
+---
+
+## Arquivo: preparação da inscrição (pré-envio)
+
+Texto abaixo descreve como o PDF e os anexos foram montados (máx. **10.000 palavras**
+no corpo, item 4.1.3–4.1.4 do edital).
 
 **Edital oficial (9ª edição):**
 [Edital 9ª Edição Prêmio MapBiomas (PT)](https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/08/Edital-9a-Edicao-Premio-MapBiomas-PT.pdf)
@@ -23,14 +43,14 @@ Categoria Geral, ver edital §3.3):
 
 Confirmar elegibilidade e campos obrigatórios no PDF do edital antes de enviar.
 
-## Checklist de envio (item 4.1.3)
+## Checklist de envio (item 4.1.3) — concluído em 13/12/2026
 
-- [ ] Formulário online completo (dados do autor responsável e do trabalho)
-- [ ] **PDF do trabalho** (≤ 10.000 palavras no corpo — ver regras de contagem abaixo)
-- [ ] **Código público** ou anexo: repositório Terralens (Apache-2.0) com `packages/carcore` e `services/api`
-- [ ] **Anexo I** — declaração assinada (PDF separado; assinatura digital aceite)
-- [ ] URL da demo e commit registados (`docs/publicacoes.md`)
-- [ ] Citação **MapBiomas Alerta, CC BY 4.0** (`docs/licencas-fontes.md`)
+- [x] Formulário online completo (dados do autor responsável e do trabalho)
+- [x] **PDF do trabalho** (≤ 10.000 palavras no corpo — ver regras de contagem abaixo)
+- [x] **Código público** ou anexo: repositório Terralens (Apache-2.0) com `packages/carcore` e `services/api`
+- [x] **Anexo I** — declaração assinada (PDF separado; assinatura digital aceite)
+- [x] URL da demo e commit registados (`docs/publicacoes.md`)
+- [x] Citação **MapBiomas Alerta, CC BY 4.0** (`docs/licencas-fontes.md`)
 
 **Não conta na contagem de 10k:** anexos suplementares, scripts, capa/autores, resumo, referências, numeração de páginas (edital 4.1.4).
 
@@ -85,15 +105,15 @@ MapBiomas Alerta validados*.
 
 | Marco | Data |
 | --- | --- |
-| Inscrições | até **31/01/2027** |
+| Inscrição Terralens | **13/12/2026, 15:54 (Brasília)** |
+| Inscrições (edital) | até 31/01/2027 *(outros concorrentes)* |
 | Resultado | julho/2027 (conforme edital) |
 
-## Antes de submeter
+## Pós-envio (InovaCAR / demo)
 
-1. Republicar demo com T-12 visível (`docs/publicar.md` §2).
-2. Gravar vídeo curto opcional usando `docs/demo-terralens.md` (InovaCAR).
-3. Contar palavras do corpo do PDF (processador de texto ou `wc`).
-4. Revisar que **nenhum** trecho apresenta APA Dunas como fluxo principal (é caso técnico R10, não narrativa MapBiomas).
+1. Republicar demo com painel d3-3 e T-12 conforme `docs/checklist-fechamento-d03.md` e `docs/publicar.md`.
+2. Vídeo InovaCAR opcional: `docs/demo-terralens.md` (≤ 3 min).
+3. Manter `docs/publicacoes.md` alinhado ao commit e DuckDB que o júri visitar.
 
 ## Referências cruzadas
 

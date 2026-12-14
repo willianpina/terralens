@@ -350,6 +350,27 @@ def geometrias_do_geojson(codigos: list[str], caminho: str | Path) -> dict[str, 
     return {cod: indice[cod] for cod in unicos if cod in indice}
 
 
+def municipios_disponiveis(con: Any) -> dict[str, Any]:
+    """Municípios com imóveis na base ingerida (lista fechada da demo)."""
+    rows = con.execute(
+        "SELECT cod_municipio_ibge, max(uf) AS uf, count(*) AS n "
+        "FROM imovel "
+        "WHERE cod_municipio_ibge IS NOT NULL AND trim(cod_municipio_ibge) <> '' "
+        "GROUP BY cod_municipio_ibge "
+        "ORDER BY cod_municipio_ibge"
+    ).fetchall()
+    return {
+        "municipios": [
+            {
+                "cod_municipio_ibge": str(cod),
+                "uf": str(uf) if uf is not None else "não informado",
+                "wfs_imoveis": int(n),
+            }
+            for cod, uf, n in rows
+        ]
+    }
+
+
 def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
     """Resumo de um município: WFS, Temas, sobreposição, APP e contexto 2026."""
     inicio = time.perf_counter()

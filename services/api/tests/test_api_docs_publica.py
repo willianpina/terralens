@@ -56,6 +56,7 @@ def test_openapi_leitura_sem_admin() -> None:
     for path in paths:
         assert not path.startswith("/v1/admin"), path
     assert "/v1/consultas" in paths
+    assert "/v1/municipios" in paths
     assert "/v1/municipios/{ibge}/resumo" in paths
     assert "put" not in {m.lower() for ops in paths.values() for m in ops}
 

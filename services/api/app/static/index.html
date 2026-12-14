@@ -69,6 +69,8 @@
   .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
     border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
   .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+  .sel-mun{height:28px;max-width:min(100%,320px);padding:0 8px;border-radius:6px;
+    border:1px solid var(--ln2);background:var(--p2);color:var(--tx);font-size:11px;font-family:inherit}
   main{padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
   .mensagem{border-radius:6px;padding:8px 12px;font-size:12px}
   .mensagem.erro{background:rgba(251,111,132,.1);border:1px solid rgba(251,111,132,.4);color:#f3b7bf}
@@ -213,7 +215,11 @@
       <div class="sub">Observatório / Recorte municipal</div>
       <h1 id="titulo">Painel municipal</h1>
     </div>
-    <span class="tag" id="tag-versoes-fontes">Versões do dado: —</span>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <label class="sub" for="sel-municipio" style="margin:0">Município</label>
+      <select class="sel-mun" id="sel-municipio" aria-label="Município do observatório"></select>
+      <span class="tag" id="tag-versoes-fontes">Versões do dado: —</span>
+    </div>
   </div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
@@ -425,8 +431,11 @@ function preencherCartoesAmbientais(d) {
 }
 
 const MESES = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+const CHAVE_MUNICIPIO = "terralens_municipio_ibge";
 let serieUltima = [];
 let ultimoMapaPainel = null;
+let ibgeAtual = "";
+let catalogoMunicipios = [];
 
 function desenharSerie(serie) {
   serieUltima = serie || [];
@@ -465,9 +474,23 @@ function desenharSerie(serie) {
     " imóveis com última mudança em 2026 · não é série de transições históricas";
 }
 
-async function carregar() {
+async function carregarCatalogoMunicipios() {
+  const r = await fetch("/v1/municipios");
+  if (!r.ok) throw new Error("municipios " + r.status);
+  const d = await r.json();
+  catalogoMunicipios = d.municipios || [];
+  const sel = $("sel-municipio");
+  sel.innerHTML = catalogoMunicipios.map((m) =>
+    `<option value="${m.cod_municipio_ibge}">IBGE ${m.cod_municipio_ibge} · ${m.uf} · ${fmt.format(m.wfs_imoveis)} perímetros</option>`
+  ).join("");
+}
+
+async function carregar(ibge) {
+  ibgeAtual = ibge || ibgeAtual;
+  if (!ibgeAtual) throw new Error("município não escolhido");
+  $("sel-municipio").value = ibgeAtual;
   try {
-    const r = await fetch("/v1/municipios/5107925/resumo");
+    const r = await fetch("/v1/municipios/" + ibgeAtual + "/resumo");
     if (!r.ok) throw new Error("resumo " + r.status);
     const d = await r.json();
     $("pill-municipio").textContent = "Município " + d.cod_municipio_ibge;
@@ -532,6 +555,9 @@ async function carregar() {
     preencherCartoesAmbientais(d);
     desenharSerie(d.ultima_mudanca_mensal_2026 || []);
     desenharLegendaMapa();
+    const mun = catalogoMunicipios.find((m) => m.cod_municipio_ibge === ibgeAtual);
+    $("mapa-chip-mun").textContent = (mun && mun.uf !== "não informado")
+      ? `IBGE ${ibgeAtual} / ${mun.uf}` : `IBGE ${ibgeAtual}`;
     carregarMapaMunicipal(d.wfs_imoveis || 0);
   } catch (e) {
     const caixa = $("mensagem");
@@ -643,7 +669,7 @@ async function carregarMapaMunicipal(wfsTotal) {
     const r = await fetch("/v1/mapa", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({cod_municipio_ibge: ["5107925"], limite: 1000})
+      body: JSON.stringify({cod_municipio_ibge: [ibgeAtual], limite: 1000})
     });
     if (!r.ok) {
       let detalhe = "geometria indisponível neste ambiente";
@@ -672,7 +698,28 @@ document.addEventListener("terralens:tema", () => {
   }
 });
 
-carregar();
+async function iniciarPainel() {
+  try {
+    await carregarCatalogoMunicipios();
+    let escolhido = "";
+    try { escolhido = localStorage.getItem(CHAVE_MUNICIPIO) || ""; } catch (_) {}
+    if (!escolhido || !catalogoMunicipios.some((m) => m.cod_municipio_ibge === escolhido)) {
+      escolhido = catalogoMunicipios[0]?.cod_municipio_ibge || "5107925";
+    }
+    await carregar(escolhido);
+  } catch (e) {
+    const caixa = $("mensagem");
+    caixa.textContent = "Não consegui listar os municípios da demo. " + e.message;
+    caixa.className = "mensagem erro";
+    caixa.hidden = false;
+  }
+}
+$("sel-municipio").addEventListener("change", () => {
+  const ibge = $("sel-municipio").value;
+  try { localStorage.setItem(CHAVE_MUNICIPIO, ibge); } catch (_) {}
+  carregar(ibge);
+});
+iniciarPainel();
 </script>
 <script src="/terralens/assets/modo-demo.js"></script>
 </body>

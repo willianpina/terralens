@@ -104,6 +104,17 @@ def test_get_imoveis_mesmo_resultado_que_post(cliente: TestClient) -> None:
     assert r2.json()["n_resultados"] == 94
 
 
+def test_lista_municipios_ingeridos(cliente: TestClient) -> None:
+    r = cliente.get("/v1/municipios")
+    assert r.status_code == 200, r.text
+    municipios = r.json()["municipios"]
+    assert len(municipios) >= 1
+    ibges = {m["cod_municipio_ibge"] for m in municipios}
+    assert "5107925" in ibges
+    sorriso = next(m for m in municipios if m["cod_municipio_ibge"] == "5107925")
+    assert sorriso["wfs_imoveis"] == 2897
+
+
 def test_resumo_municipio_http(cliente: TestClient) -> None:
     r = cliente.get("/v1/municipios/5107925/resumo")
     assert r.status_code == 200, r.text

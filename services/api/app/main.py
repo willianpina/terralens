@@ -28,6 +28,7 @@ from carcore.consulta.executar import (
     consultar,
     geometrias_do_geojson,
     geometrias_dos_imoveis,
+    municipios_disponiveis,
     resumo_municipio,
 )
 from carcore.consulta.filtros import Filtro
@@ -605,6 +606,11 @@ def create_app(
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, filtro)
         return _resposta(com_medidor(resultado), pedido.formato)
+
+    @app.get("/v1/municipios")
+    def listar_municipios(request: Request) -> dict[str, Any]:
+        with request.app.state.trava_motor:
+            return municipios_disponiveis(request.app.state.con)
 
     @app.get("/v1/municipios/{ibge}/resumo")
     def resumo(request: Request, ibge: str) -> dict[str, Any]:

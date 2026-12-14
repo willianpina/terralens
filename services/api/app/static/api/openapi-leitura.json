@@ -218,6 +218,26 @@
         }
       }
     },
+    "/v1/municipios": {
+      "get": {
+        "summary": "Listar Municipios",
+        "operationId": "listar_municipios_v1_municipios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Listar Municipios V1 Municipios Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/municipios/{ibge}/resumo": {
       "get": {
         "summary": "Resumo",
