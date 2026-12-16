@@ -23,7 +23,7 @@
     --verde:#3ddc97; --ambar:#f5a524; --vermelho:#fb6f84; --azul:#5b9cff; --chip:#16222d;
   }
   *{box-sizing:border-box}
-  html{max-width:100%}
+  html{max-width:100%;overflow-x:clip}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
     max-width:100%;
     -webkit-font-smoothing:antialiased;
@@ -181,11 +181,20 @@
   @media (max-width:420px){.kpis{grid-template-columns:1fr}}
   @media (max-width:320px){
     /* REQ-09 reflow 320 */
-    .coluna,.cartao,.grade,.mapa-shell{min-width:0;max-width:100%}
+    .coluna,.cartao,.grade,.mapa-shell,main,.titulo-linha{min-width:0;max-width:100%}
     .mapa-chips{align-items:flex-start}
     .mapa-chips a{white-space:normal}
     .grade-fontes{grid-template-columns:1fr}
-    .serie-tab th:first-child,.serie-tab td:first-child{width:auto;max-width:42%}}
+    .serie-tab th:first-child,.serie-tab td:first-child{width:auto;max-width:42%}
+    .titulo-linha > div:last-child{width:100%}
+    .tag{white-space:normal;height:auto;min-height:20px;max-width:100%}
+    .mb .linha{flex-wrap:wrap}
+    .mb .linha .n{flex:1 1 calc(50% - 6px);min-width:0}
+    header .dir{width:100%;flex-wrap:wrap}
+    .pill{max-width:100%;white-space:normal;height:auto;min-height:22px}
+    .dist-topo{flex-wrap:wrap;gap:4px 8px}
+    .dist-topo .src{margin-left:0;width:100%}
+    #serie-tabela{max-width:100%;min-width:0}}
 
 </style>
 <link rel="stylesheet" href="assets/tema.css">

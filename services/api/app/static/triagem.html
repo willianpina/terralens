@@ -20,7 +20,7 @@
     --cy:#2dd4e8; --am:#f5a524; --gr:#3ddc97; --rs:#fb6f84; --vi:#a78bfa; --bl:#5b9cff;
   }
   *{box-sizing:border-box}
-  html{max-width:100%;color-scheme:only dark}
+  html{max-width:100%;overflow-x:clip;color-scheme:only dark}
   body{margin:0;color:var(--tx);display:flex;font-family:Inter,sans-serif;font-size:12px;
     max-width:100%;
     -webkit-font-smoothing:antialiased;
@@ -106,9 +106,11 @@
   .corpo{padding:12px}
   .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
   .tabela-wrap{display:flex;flex-direction:column;background:#0a1018;border-top:1px solid var(--ln)}
-  .tabela-scroller{overflow-x:hidden;overflow-y:auto;color-scheme:only dark;background:#0a1018;
+  .tabela-scroller{overflow-x:hidden;overflow-y:auto;max-width:100%;min-width:0;width:100%;
+    color-scheme:only dark;background:#0a1018;
     scrollbar-width:thin;scrollbar-color:#4d6273 #0a1018}
-  .tabela-hscroll{overflow-x:auto;overflow-y:visible;scrollbar-width:none;-ms-overflow-style:none}
+  .tabela-hscroll{overflow-x:auto;overflow-y:visible;max-width:100%;min-width:0;width:100%;
+    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
   .tabela-hscroll::-webkit-scrollbar{display:none;width:0;height:0}
   .tabela-scroller::-webkit-scrollbar{-webkit-appearance:none;appearance:none;
     width:8px;background:#0a1018}
@@ -182,8 +184,12 @@
   }
   @media (max-width:320px){
     /* REQ-09 reflow 320 */
-    .coluna,.cartao,.grade,.aviso{min-width:0;max-width:100%}
-    .tabela-wrap{max-width:100%}
+    .coluna,.cartao,.grade,.aviso,.chips-linha{min-width:0;max-width:100%}
+    .tabela-wrap{max-width:100%;overflow:hidden}
+    .chips-linha .dir{margin-left:0;width:100%;white-space:normal}
+    .ph em{white-space:normal}
+    header .dir{width:100%;flex-wrap:wrap}
+    .pill{max-width:100%;white-space:normal;height:auto;min-height:22px}
   }
 </style>
 <link rel="stylesheet" href="assets/tema.css">
@@ -242,8 +248,8 @@
     <section class="cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>Lote de leitura pública<em id="lote-origem">Seleção editorial de imóveis reais · não é uma lista de inadimplentes</em></div>
       <div class="tabela-wrap">
-        <div class="tabela-scroller" tabindex="0" role="region" aria-label="Lote de triagem por imóvel">
-        <div class="tabela-hscroll">
+        <div class="tabela-scroller">
+        <div class="tabela-hscroll" tabindex="0" role="region" aria-label="Rolagem horizontal da tabela de triagem">
         <table id="lote-tabela">
           <thead>
             <tr>
