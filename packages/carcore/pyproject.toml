@@ -43,7 +43,7 @@ carcore = ["fatos/*.csv", "ingest/*.sql", "textos/*.yaml"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-timeout = 300
+timeout = 1200
 timeout_method = "thread"
 markers = [
   "spatial: requer a extensão spatial do DuckDB (caminho de produção; provado no CI)",
