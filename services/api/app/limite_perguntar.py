@@ -20,14 +20,14 @@ NOME_CONTADOR = "terralens-perguntar-contador.json"
 
 
 def limite_perguntar(modo_publico: bool) -> int:
-    """Lê o teto: env explícito, senão 20 no modo público, senão 0."""
+    """Lê o teto: env explícito, senão 100 no modo público, senão 0."""
     bruto = os.environ.get(ENV_PERGUNTAR_LIMITE)
     if bruto is not None and str(bruto).strip() != "":
         try:
             return max(0, int(bruto))
         except ValueError:
-            return 20 if modo_publico else 0
-    return 20 if modo_publico else 0
+            return 100 if modo_publico else 0
+    return 100 if modo_publico else 0
 
 
 class ContadorPerguntar:

@@ -65,6 +65,43 @@ def ingest_cmd(
         )
 
 
+@app.command("ingest-adicional")
+def ingest_adicional_cmd(
+    duckdb: Path = typer.Argument(
+        ...,
+        help="Caminho do .duckdb já ingerido (será atualizado in-place).",
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+    ),
+    snapshot: Path = typer.Argument(
+        ...,
+        help="Pasta do novo snapshot municipal.",
+        exists=True,
+        file_okay=False,
+        dir_okay=True,
+        readable=True,
+    ),
+    mapbiomas: Path | None = typer.Option(
+        None,
+        "--mapbiomas",
+        help="Snapshot MapBiomas (só carrega se houver JSON do IBGE).",
+        exists=True,
+        file_okay=False,
+        dir_okay=True,
+        readable=True,
+    ),
+) -> None:
+    """Acrescenta um município ao DuckDB existente sem re-ingerir Sorriso."""
+    from carcore.ingest.pipeline import ingerir_municipio_adicional
+
+    caminho = ingerir_municipio_adicional(
+        duckdb, snapshot, mapbiomas_dir=mapbiomas
+    )
+    typer.echo(f"OK ingest-adicional: {caminho}")
+
+
 @app.command("saude")
 def saude_cmd(
     duckdb: Path | None = typer.Option(

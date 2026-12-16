@@ -26,6 +26,7 @@ import json
 import sys
 import time
 from collections import Counter
+from statistics import median
 from pathlib import Path
 
 from app.configuracao import ConfiguracaoTradutor
@@ -38,6 +39,15 @@ from app.tradutor import (
     TradutorIndisponivel,
     comparar_traducao,
 )
+
+
+def _percentis(segundos: list[float]) -> tuple[float, float]:
+    if not segundos:
+        return 0.0, 0.0
+    ordenado = sorted(segundos)
+    p50 = median(ordenado)
+    idx95 = max(0, min(len(ordenado) - 1, int(round(0.95 * (len(ordenado) - 1)))))
+    return p50, ordenado[idx95]
 
 
 def medir(nome: str, tradutor: Tradutor, perguntas: list[dict]) -> Counter:
@@ -70,7 +80,10 @@ def medir(nome: str, tradutor: Tradutor, perguntas: list[dict]) -> Counter:
         f"{contagem['divergente']} divergentes, {contagem['invalido']} inválidos"
     )
     if tempos:
-        print(f"  latência média: {sum(tempos) / len(tempos):.2f} s/pergunta")
+        media = sum(tempos) / len(tempos)
+        p50, p95 = _percentis(tempos)
+        print(f"  latência média: {media:.2f} s/pergunta")
+        print(f"  latência p50: {p50:.2f} s | p95: {p95:.2f} s")
     if tokens_entrada or tokens_saida:
         print(
             f"  tokens: {tokens_entrada} de entrada, {tokens_saida} de saída "
