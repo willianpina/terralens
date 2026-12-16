@@ -30,7 +30,8 @@ vídeo de inscrição antes dessa republicação.
 ## Fase 2 — operação e escala
 
 - **Quota por IP** ou por utilizador autenticado (hoje o teto de
-  `POST /v1/perguntar` é global à instância).
+  `POST /v1/perguntar` é **global à instância**, padrão **100** no modo
+  público via `TERRALENS_PERGUNTAR_LIMITE`; a cota por IP fica aqui).
 - Monitorização externa (uptime, certificado TLS, alertas de erro 5xx).
 - Pipeline de **atualização de snapshot** (nova data `SNAP_ID`) com ingestão
   reprodutível (`docs/publicar.md`), sem edição manual em `data/snapshots/`.
@@ -44,9 +45,9 @@ vídeo de inscrição antes dessa republicação.
 - Score ou ranking de imóveis na triagem (explicitamente **fora** do desenho:
   triagem = fatos públicos, sem score).
 
-## Prémio MapBiomas (31/01/2027)
+## Prémio MapBiomas
 
-Checklist, Anexo I e esqueleto do PDF: [`docs/premio-mapbiomas.md`](premio-mapbiomas.md).
+Inscrição **enviada em 13/12/2026, 15:54 (Brasília)** — detalhes em [`docs/premio-mapbiomas.md`](premio-mapbiomas.md). Resultado do júri: julho/2027 (edital).
 
 ## Referências
 

@@ -43,6 +43,18 @@ python -m carcore.cli ingest data/snapshots/2026-11-18 \
 
 (a partir de `packages/carcore`, com `PYTHONPATH` adequado).
 
+**Segundo município (S23):** após a ingestão de Sorriso, acrescente outro snapshot
+sem apagar o banco:
+
+```bash
+python -m carcore.cli ingest-adicional \
+  data/duckdb/carcore-2026-11-18.duckdb \
+  data/snapshots/<snapshot-municipio-2> \
+  --mapbiomas data/snapshots/2026-12-02
+```
+
+(só carrega MapBiomas se existir `mapbiomas_alerta_municipio_<IBGE>.json` no snapshot MapBiomas).
+
 **Verificação local mínima** (antes de apontar o serviço):
 
 ```bash
@@ -76,7 +88,7 @@ Nunca commitar valores reais.
 | `TERRALENS_DUCKDB_PATH` | Sim | Caminho absoluto do `.duckdb` só-leitura |
 | `TERRALENS_MODO_PUBLICO` | Sim | `1` — Admin e OpenAPI ficam 404 |
 | `TERRALENS_MARITACA_API_KEY` | Sim (se tradutor Maritaca) | Secret; não usar `terralens-segredos.json` no host |
-| `TERRALENS_PERGUNTAR_LIMITE` | Não | Defeito **20** no modo público |
+| `TERRALENS_PERGUNTAR_LIMITE` | Não | Defeito **100** no modo público |
 | `TERRALENS_GEOJSON_PATH` | Não | Recurso local se `spatial` não ler geometria no host |
 
 Ver `.env.example` e `docs/decisao-publicacao-terralens.md`.
