@@ -18,8 +18,10 @@ from carcore.fatos.r8_ibama import (
     classificar_geom_termo_no_municipio,
     vigente,
 )
+from carcore.fatos.agregados_painel_municipio import geojson_wfs_municipio
 from carcore.fatos.r11_ausente import valor_r11
 from carcore.fontes.ibama import ler_embargos
+from carcore.snapshot_arquivos import resolver_arquivo
 from carcore.fontes.wfs_sicar import imoveis_por_municipio
 
 COD_SORRISO = "5107925"
@@ -50,7 +52,10 @@ def _app_ha_por_imovel(snap_dir: Path) -> dict[str, float]:
 
 
 def _sobreposicoes_por_imovel(snap_dir: Path) -> dict[str, list[dict[str, str]]]:
-    path = Path(snap_dir) / "sorriso_sobrep.csv"
+    arq = resolver_arquivo(
+        snap_dir, sufixo="_sobrep.csv", padroes_fallback=("sorriso_sobrep.csv",)
+    )
+    path = Path(snap_dir) / arq
     by: dict[str, list[dict[str, str]]] = defaultdict(list)
     with path.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -99,7 +104,12 @@ def _embargos_com_geom(
     """Vigentes cujo tipo R8 está em `tipos_ok`, com WKT ou lat/lon."""
     mun = Path(snap_dir) / TB_MUN_ARQUIVO
     rows: list[tuple[str, str, str, str | None, float | None, float | None]] = []
-    for r in ler_embargos(snap_dir):
+    arq_ibama = resolver_arquivo(
+        snap_dir,
+        sufixo="_lista_permitida.json",
+        padroes_fallback=("ibama_embargos_sorriso_lista_permitida.json",),
+    )
+    for r in ler_embargos(snap_dir, arquivo=arq_ibama):
         if not vigente(r):
             continue
         tipo = classificar_geom_termo_no_municipio(r, mun_geojson=mun)
@@ -148,7 +158,7 @@ def _cruzar_embargos_imoveis(
         con.execute(
             "CREATE TABLE imovel AS SELECT cod_imovel, ST_MakeValid(geom) AS geom "
             "FROM ST_Read(?)",
-            [str(Path(snap_dir) / "sorriso_imoveis.geojson")],
+            [str(Path(snap_dir) / geojson_wfs_municipio(snap_dir))],
         )
         con.execute(
             "CREATE TABLE alvo AS SELECT * FROM imovel WHERE list_contains(?, cod_imovel)",

@@ -35,7 +35,7 @@ class TradutorFalso:
         return {"cod_municipio_ibge": ["5107925"]}
 
 
-def _app_publico(tmp_path, monkeypatch, *, limite: str = "20"):
+def _app_publico(tmp_path, monkeypatch, *, limite: str = "100"):
     monkeypatch.setenv("TERRALENS_MODO_PUBLICO", "1")
     monkeypatch.setenv("TERRALENS_PERGUNTAR_LIMITE", limite)
     monkeypatch.delenv("TERRALENS_TRADUTOR", raising=False)
@@ -50,10 +50,23 @@ def _app_publico(tmp_path, monkeypatch, *, limite: str = "20"):
 
 
 def test_demo_expoe_modo_publico_e_teto(tmp_path, monkeypatch) -> None:
-    _, cliente, _ = _app_publico(tmp_path, monkeypatch, limite="20")
+    _, cliente, _ = _app_publico(tmp_path, monkeypatch, limite="100")
     corpo = cliente.get("/v1/demo").json()
     assert corpo["modo_publico"] is True
-    assert corpo["perguntar"] == {"limite": 20, "usados": 0, "restantes": 20}
+    assert corpo["perguntar"] == {"limite": 100, "usados": 0, "restantes": 100}
+
+
+def test_demo_teto_padrao_cem_sem_env(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("TERRALENS_MODO_PUBLICO", "1")
+    monkeypatch.delenv("TERRALENS_PERGUNTAR_LIMITE", raising=False)
+    monkeypatch.setattr(main_mod, "consultar", lambda *a, **k: dict(RESULTADO_MINIMO))
+    app = create_app(
+        con=duckdb.connect(":memory:"),
+        tradutor=TradutorFalso(),
+        caminho_config=tmp_path / "terralens-config.json",
+    )
+    corpo = TestClient(app).get("/v1/demo").json()
+    assert corpo["perguntar"]["limite"] == 100
 
 
 def test_admin_api_e_pagina_dao_404_no_modo_publico(tmp_path, monkeypatch) -> None:

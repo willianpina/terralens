@@ -183,7 +183,7 @@ Texto completo da regra, com os casos de teste: [docs/regra-r13.md](docs/regra-r
 | --- | --- |
 | **Modo público** | Com `TERRALENS_MODO_PUBLICO=1`, a área Administrativa e `/v1/admin/*` respondem **404**; `/docs`, `/redoc` e `/openapi.json` dinâmicos ficam desligados. A documentação de **leitura** fica em [`/terralens/api/`](services/api/app/static/api/index.html) (Redoc + `openapi-leitura.json`, sem rotas admin). |
 | **Segredos** | A chave da Maritaca existe **só** na variável `TERRALENS_MARITACA_API_KEY` do servidor. Nunca aparece no navegador nem no repositório. |
-| **Custo controlado** | Teto de **20 perguntas** em linguagem natural na demonstração pública (`TERRALENS_PERGUNTAR_LIMITE`). Consultas estruturadas, painel e triagem não contam. Esgotado, a API responde HTTP 429. |
+| **Custo controlado** | Teto de **100 perguntas** em linguagem natural na demonstração pública (`TERRALENS_PERGUNTAR_LIMITE`). Consultas estruturadas, painel e triagem não contam. Esgotado, a API responde HTTP 429. |
 | **Dados congelados e verificáveis** | Snapshots em `data/snapshots/` com `SHA256SUMS` conferidos por `scripts/verificar_snapshot.sh`. |
 | **LGPD** | Só dados públicos agregados por imóvel. Testes automatizados varrem o esquema e os arquivos versionados à procura de dados pessoais (CPF, termos de embargo brutos). Ver `packages/carcore/tests/test_lgpd_*.py`. |
 | **Sem parecer** | Sem score de conformidade e sem lista de inadimplentes: o lote da demonstração é uma seleção editorial de imóveis reais. |
@@ -292,9 +292,19 @@ curl -sS "$BASE/v1/triagem?formato=csv" -o triagem-sorriso.csv
 ~~~
 
 `POST /v1/perguntar` traduz a pergunta em português pela Maritaca (**`sabia-4`**) e
-**conta para o teto de 20 perguntas** na demonstração pública. Prefira
+**conta para o teto de perguntas** na demonstração pública (`TERRALENS_PERGUNTAR_LIMITE`, padrão 100). Prefira
 `/v1/consultas` para testes repetidos. Custo de referência:
-**≈ R$ 0,0085 por pergunta** (teto de 20 ≈ R$ 0,17 por ciclo de demonstração).
+**≈ R$ 0,0085 por pergunta** (teto de 100 ≈ R$ 0,85 se todas usarem Maritaca).
+
+### Reproduzir sem nenhum serviço pago
+
+Painel, `POST /v1/consultas`, triagem e mapa **não exigem** modelo de linguagem nem chave paga. Para a pergunta em português:
+
+1. Instale [Ollama](https://ollama.com/) e `ollama pull qwen2.5:14b` (ou o modelo em `TERRALENS_OLLAMA_MODELO`).
+2. Defina `TERRALENS_TRADUTOR=ollama` e, se necessário, `TERRALENS_OLLAMA_URL=http://127.0.0.1:11434`.
+3. A **Maritaca** (`sabia-4`) permanece fornecedor **opcional** via `TERRALENS_TRADUTOR=maritaca` + `TERRALENS_MARITACA_API_KEY` — a demo pública continua com o padrão definido pelo mantenedor (`docs/decisao-publicacao-terralens.md`).
+
+Medição das 30 perguntas: `python services/api/avaliacao/medir.py` (Ollama) ou `--maritaca` (chave local).
 
 | Limite | Valor |
 | --- | --- |

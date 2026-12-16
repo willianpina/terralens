@@ -8,8 +8,26 @@ Documento do **PR-3** (REQ-25–26): segundo município na base, seletor no pain
 
 | IBGE | Município | Perímetros WFS (snapshot) | Estado |
 | --- | --- | ---: | --- |
-| `5107925` | Sorriso / MT | 2.897 | ingerido (`data/snapshots/2026-11-18/`) |
-| *TBD* | Sinop ou Lucas do Rio Verde / MT | > 2.897 (gate) | **pendente gate CPU-CASA** |
+| `5107925` | Sorriso / MT | 2.897 (snapshot) · 2.912 (WFS hits 16/12) | ingerido (`data/snapshots/2026-11-18/`) |
+| `5107602` | Rondonópolis / MT | **2.938** (WFS hits 16/12) | **gate OK** — snapshot municipal **pendente** (Temas/IBAMA/sobrep) |
+
+### Gate WFS medido em 2026-12-16 (CPU-CASA)
+
+`GetFeature` `resultType=hits`, `sicar:sicar_imoveis_mt`, `cql_filter=cod_municipio_ibge='…'`, 1 req/s, User-Agent `inovacar/0.1`.
+
+| Município | IBGE | numberMatched |
+| --- | --- | ---: |
+| Sorriso (ref.) | 5107925 | 2912 |
+| Sinop | 5107909 | 2740 |
+| Lucas do Rio Verde | 5105259 | 1601 |
+| Tangará da Serra | 5107958 | 2547 |
+| Nova Mutum | 5106224 | 2163 |
+| Primavera do Leste | 5107040 | 1089 |
+| **Rondonópolis** | **5107602** | **2938** |
+
+**Escolha S23:** Rondonópolis (`5107602`) — único candidato medido com contagem **> 2.897** do snapshot Sorriso.
+
+**Ingestão multi-município:** após `SNAP_ID=2026-11-18 … ingest`, usar `python -m carcore.cli ingest-adicional data/duckdb/carcore-2026-11-18.duckdb data/snapshots/<novo>/` (opcional `--mapbiomas` se existir `mapbiomas_alerta_municipio_<IBGE>.json`). Ver `docs/publicar.md` e `carcore/ingest/pipeline.py` (`ingerir_municipio_adicional`).
 
 ### Gate S23 (obrigatório antes do segundo snapshot)
 
@@ -54,7 +72,13 @@ O script exercita, em paralelo controlado:
 
 | Data | Host | DuckDB | IBGE | RPS alvo | Duração | p50 resumo (ms) | p95 resumo (ms) | p95 consulta (ms) | Notas |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| *a medir* | CPU-CASA | *caminho* | 5107925 | 5/s | 30s | — | — | — | colar saída `k6` |
+| *não medido* | CPU-CASA | — | — | — | — | — | — | — | k6 não instalado em 14/12; Docker disponível — pendente Etapa 3 pós-S23 |
+
+## Redução de carga no SICAR (declaração honesta)
+
+- **Método:** consultas, painel e triagem leem apenas o `.duckdb` local; **não** há chamada ao SICAR em tempo de uso. O SICAR é acessado na **coleta** do snapshot (WFS municipal, ~1 req/s) e no WFS por código quando usado.
+- **Números (Sorriso, 16/12, tamanho em disco):** `sorriso_imoveis.geojson` **3,8 MiB**; `sorriso_temas.csv` **2,5 MiB**; `sorriso_sobrep.csv` **0,45 MiB** (~**6,8 MiB** no total desses três). Uma `POST /v1/consultas` típica (limite 50) devolve JSON da ordem de **dezenas de KB** (não medido byte a byte nesta sessão).
+- **Conta ilustrativa:** 20 consultas JSON ≈ **sub-MiB** na API vs **~7 MiB** só nesses arquivos do snapshot — **sem** equivaler a percentual oficial no servidor SICAR (não medimos tráfego lá).
 
 Registar também: versão do Python, commit do repositório e se o mapa respondeu 200 ou 503 (esperado sem `spatial` no Windows).
 

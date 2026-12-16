@@ -26,6 +26,14 @@ consultada em 03/12/2026; preços por milhão de tokens, sem descontos
 de cache, noturno ou flex): sabia-4 R$ 5,00 entrada / R$ 20,00 saída;
 sabiazinho-4 R$ 1,00 / R$ 4,00; S5 R$ 0,50 / R$ 2,50.
 
+## Medição 2026-12-16 (fechamento inscrição — CPU-CASA)
+
+- **Maritaca sabia-4:** não reexecutado (chave não disponível nesta sessão). Referência permanece **30/30**, latência média **1,05 s** (03/12/2026 acima).
+- **Ollama (`qwen2.5:14b` padrão):** **não medido** — serviço Ollama não estava em execução local em 16/12. Hardware disponível: 32 GiB RAM, i5-11400F, GTX 1050 Ti 4 GiB.
+- **Script:** `medir.py` passou a reportar **p50/p95** de latência além da média (sem alterar classificação exato/divergente/inválido).
+
+**Proposta (Etapa 4.6):** manter **Maritaca sabia-4** como fornecedor da demo pública até correr Ollama com **≥ 25/30** exatos e p95 aceitável; o caminho aberto (`TERRALENS_TRADUTOR=ollama`) segue documentado no README para quem reproduz o código.
+
 ## Leitura das divergências
 
 Das 7 divergências, 6 são o mesmo padrão: o modelo acrescenta

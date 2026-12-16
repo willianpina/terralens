@@ -88,7 +88,7 @@ def test_readme_integracao_curl_limites_url_demo() -> None:
     assert "curl" in texto.lower()
     assert "sabia-4" in texto
     assert "0,0085" in texto or "0.0085" in texto
-    assert "TERRALENS_PERGUNTAR_LIMITE" in texto or "teto de 20" in texto.lower()
+    assert "TERRALENS_PERGUNTAR_LIMITE" in texto or "teto de 100" in texto.lower()
     assert "Apache" in texto
 
 

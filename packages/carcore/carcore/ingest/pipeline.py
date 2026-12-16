@@ -347,7 +347,12 @@ def _inserir_imoveis(
 
 
 def _inserir_temas(con: Any, snap_dir: Path, snapshot_id: str) -> int:
-    bruto = dadosgov_temas.ler_temas_bruto(snap_dir)
+    from carcore.snapshot_arquivos import resolver_arquivo
+
+    arq = resolver_arquivo(
+        snap_dir, sufixo="_temas.csv", padroes_fallback=("sorriso_temas.csv",)
+    )
+    bruto = dadosgov_temas.ler_temas_bruto(snap_dir, arquivo=arq)
     dedup = deduplicar_temas(bruto)
     for row in dedup:
         n = normalizar_linha_temas(row, snapshot_id)
@@ -388,7 +393,14 @@ def _inserir_temas(con: Any, snap_dir: Path, snapshot_id: str) -> int:
 
 
 def _inserir_embargos(con: Any, snap_dir: Path, snapshot_id: str) -> int:
-    regs = ibama.ler_embargos(snap_dir)
+    from carcore.snapshot_arquivos import resolver_arquivo
+
+    arq = resolver_arquivo(
+        snap_dir,
+        sufixo="_lista_permitida.json",
+        padroes_fallback=("ibama_embargos_sorriso_lista_permitida.json",),
+    )
+    regs = ibama.ler_embargos(snap_dir, arquivo=arq)
     for r in regs:
         con.execute(
             """
@@ -428,7 +440,12 @@ _SOBREP_OBRIGATORIAS = (
 
 
 def _inserir_sobrep(con: Any, snap_dir: Path, snapshot_id: str) -> int:
-    rows = dadosgov_sobreposicao.ler_sobreposicao(snap_dir)
+    from carcore.snapshot_arquivos import resolver_arquivo
+
+    arq = resolver_arquivo(
+        snap_dir, sufixo="_sobrep.csv", padroes_fallback=("sorriso_sobrep.csv",)
+    )
+    rows = dadosgov_sobreposicao.ler_sobreposicao(snap_dir, arquivo=arq)
     if not rows:
         return 0
     faltando = [c for c in _SOBREP_OBRIGATORIAS if c not in rows[0]]
@@ -944,4 +961,177 @@ def ingerir_snapshot(
                 "mapbiomas_alertas": int(mapbiomas_stats.get("alertas", 0)),
             }
         )
+    return db_path
+
+
+def ingerir_municipio_adicional(
+    db_path: Path,
+    snap_dir: Path,
+    *,
+    mapbiomas_dir: Path | None = None,
+) -> Path:
+    """Acrescenta um snapshot municipal a um DuckDB já ingerido (não apaga Sorriso)."""
+    assert_duckdb_version()
+    snap_dir = Path(snap_dir)
+    db_path = Path(db_path)
+    if not db_path.is_file():
+        raise FileNotFoundError(f"DuckDB ausente: {db_path}")
+    snapshot_id = snap_dir.name
+    meta_path = snap_dir / "snapshot.json"
+    if not meta_path.is_file():
+        raise FileNotFoundError(f"snapshot.json ausente em {snap_dir}")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    mun = meta.get("municipio") or {}
+    cod_municipio_ibge = str(mun.get("cod_municipio_ibge") or "").strip()
+    if not cod_municipio_ibge:
+        raise ValueError("snapshot.json sem municipio.cod_municipio_ibge")
+
+    con = connect(db_path)
+    _registrar_manifest(con, snap_dir, snapshot_id)
+    _inserir_imoveis(con, snap_dir, snapshot_id, cod_municipio_ibge)
+    _inserir_temas(con, snap_dir, snapshot_id)
+    _inserir_embargos(con, snap_dir, snapshot_id)
+    _inserir_sobrep(con, snap_dir, snapshot_id)
+    _inserir_app_recompor(con, snap_dir, snapshot_id)
+
+    if mapbiomas_dir is not None:
+        mb = Path(mapbiomas_dir)
+        if (mb / f"mapbiomas_alerta_municipio_{cod_municipio_ibge}.json").is_file():
+            carregar_mapbiomas(con, mb)
+
+    for r in materializar_r3(
+        snap_dir,
+        cod_municipio_ibge=cod_municipio_ibge,
+        snapshot_id=snapshot_id,
+    ):
+        con.execute(
+            """
+            INSERT OR REPLACE INTO imovel_r3 VALUES (
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+            """,
+            [
+                r["cod_imovel"],
+                r["divergencia_fontes"],
+                r["sem_dados_temas"],
+                r.get("status"),
+                r.get("rotulo_wfs"),
+                r.get("rotulo_temas"),
+                r.get("rotulo_temas_normalizado"),
+                r.get("rotulo_escolhido"),
+                r.get("fonte_frase"),
+                r.get("empate_datas"),
+                r.get("data_wfs"),
+                r.get("data_temas"),
+                r["regra"],
+                r["snapshot_ids"],
+                r["snapshot_id"],
+            ],
+        )
+
+    codigos_municipio = [
+        str(r[0])
+        for r in con.execute(
+            "SELECT cod_imovel FROM imovel WHERE cod_municipio_ibge = ?",
+            [cod_municipio_ibge],
+        ).fetchall()
+    ]
+    triagem_csv = snap_dir / "triagem-publica.csv"
+    codigos_triagem: list[str] = []
+    if triagem_csv.is_file():
+        with triagem_csv.open(encoding="utf-8-sig", newline="") as f:
+            codigos_triagem = [
+                row["registro_car"]
+                for row in csv.DictReader(f, delimiter=";")
+            ]
+
+    lote_fatos = 120
+    for inicio in range(0, len(codigos_municipio), lote_fatos):
+        pedaco = codigos_municipio[inicio : inicio + lote_fatos]
+        for fato in materializar_imovel_fato(
+            snap_dir,
+            pedaco,
+            snapshot_id=snapshot_id,
+            cod_municipio_ibge=cod_municipio_ibge,
+        ):
+            con.execute(
+                """
+                INSERT OR REPLACE INTO imovel_fato
+                (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
+                 snapshot_ids, regra)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    fato["cod_imovel"],
+                    fato["tipo_fato"],
+                    fato["valor"],
+                    fato.get("unidade"),
+                    fato.get("fonte"),
+                    fato.get("data_fonte"),
+                    fato["snapshot_ids"],
+                    fato["regra"],
+                ],
+            )
+
+    if mapbiomas_dir is not None and codigos_triagem:
+        mb_snap = Path(mapbiomas_dir).name
+        for cod in codigos_triagem:
+            fato_r13 = materializar_fato_t12(
+                con,
+                cod,
+                snapshot_id=snapshot_id,
+                mapbiomas_snapshot_id=mb_snap,
+            )
+            fatos_r13 = [fato_r13] if fato_r13 is not None else []
+            fato_indicio = materializar_fato_indicio_outra_versao(
+                con,
+                cod,
+                snapshot_id=snapshot_id,
+                mapbiomas_snapshot_id=mb_snap,
+            )
+            if fato_indicio is not None:
+                fatos_r13.append(fato_indicio)
+            for fato_mb in fatos_r13:
+                con.execute(
+                    """
+                    INSERT OR REPLACE INTO imovel_fato
+                    (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
+                     snapshot_ids, regra)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    [
+                        fato_mb["cod_imovel"],
+                        fato_mb["tipo_fato"],
+                        fato_mb["valor"],
+                        fato_mb.get("unidade"),
+                        fato_mb.get("fonte"),
+                        fato_mb.get("data_fonte"),
+                        fato_mb["snapshot_ids"],
+                        fato_mb["regra"],
+                    ],
+                )
+
+    if codigos_municipio:
+        agregados = calcular_agregados_painel(
+            snap_dir, cod_municipio_ibge=cod_municipio_ibge
+        )
+        con.execute(
+            """
+            INSERT OR REPLACE INTO municipio_painel_agregado
+            (cod_municipio_ibge, snapshot_id, payload)
+            VALUES (?, ?, ?)
+            """,
+            [
+                cod_municipio_ibge,
+                snapshot_id,
+                json.dumps(agregados, ensure_ascii=False),
+            ],
+        )
+
+    n_imoveis = con.execute("SELECT count(*) FROM imovel").fetchone()[0]
+    con.execute(
+        "INSERT OR REPLACE INTO ingest_stats VALUES ('imoveis', ?)",
+        [int(n_imoveis)],
+    )
+    con.close()
     return db_path

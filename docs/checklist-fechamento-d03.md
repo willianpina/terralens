@@ -8,8 +8,10 @@ Referência de requisitos: `_bmad-output/epic-fechamento-d03-mapbiomas/epic-fech
 
 ## 1. Validar na CPU-CASA (código já em `main` + merge #22)
 
+- [x] Branch local `fechamento-inscricao` a partir de `46c7762` (16/12/2026).
 - [ ] `git pull` em `main` (e branch de trabalho alinhada ao merge do #22).
-- [ ] `bash scripts/make.sh lint` e `bash scripts/make.sh test` (inclui testes `spatial` e oráculo `referencias-video.json` onde aplicável).
+- [x] `bash scripts/make.sh lint` (16/12).
+- [ ] `bash scripts/make.sh test` — falha timeout 300 s no Windows; corrigido para 1200 s nesta branch — **rerodar**.
 - [ ] `services/api`: pytest a partir de `services/api` com venv do projeto.
 - [ ] Playwright + axe: `cd services/api/e2e && npm ci && npx playwright test axe-a11y.spec.ts` — **zero** violações serious/critical (REQ-11).
 - [ ] Smoke cartões d3-3: `bash scripts/smoke_pos_ingest_d03.sh` após DuckDB local consistente (ver passo 3 antes de confiar nos números na VM).
@@ -31,8 +33,8 @@ Stories de código desta rodada (prioridade): **S19–S22** (agregados/oráculo)
 
 ## 3. S23 — segundo município MT (REQ-25)
 
-- [ ] Gate WFS na CPU-CASA: `numberMatched` **> 2.897** (Sorriso) — ver `docs/escala.md` § Gate S23.
-- [ ] `bash scripts/montar_snapshot.sh <data>`; commitar snapshot imutável + `SHA256SUMS` + `manifest.json` (PR seguinte ao #22).
+- [x] Gate WFS (16/12): Rondonópolis `5107602` = **2938** (> 2897) — `docs/escala.md`.
+- [ ] `bash scripts/montar_snapshot.sh <data>`; commitar snapshot imutável + `SHA256SUMS` + `manifest.json` (bloqueado: falta coleta dados.gov Temas/IBAMA/sobrep Rondonópolis).
 - [ ] Ingestão **completa** na CPU-CASA (`SNAP_ID` novo ou combo documentado; `MAPBIOMAS_ID=2026-12-02` quando couber).
 - [ ] Atualizar tabela “Municípios na demo” em `docs/escala.md` (IBGE, nome, contagem WFS).
 

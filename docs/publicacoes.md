@@ -100,9 +100,27 @@ echo | openssl s_client -connect 147-15-35-197.sslip.io:443 -servername 147-15-3
 A data `notAfter` deve coincidir com a validade registada na tabela acima
 (enquanto o certificado não for renovado).
 
+## Evidências épico (INV-4)
+
+Ver [`docs/evidencias-inv4.md`](docs/evidencias-inv4.md) — mutações mínimas S20/S24/S23 (registo 2026-12-16).
+
+## MODELO — preencher no próximo deploy (não é publicação feita)
+
+| Campo | Valor |
+| --- | --- |
+| **URL da demo** | https://147-15-35-197.sslip.io/terralens |
+| **Commit deployado** | *preencher* |
+| **Validade TLS** | *openssl notAfter* |
+| **Procedimento DuckDB** | CPU-CASA: ingest Sorriso + `ingest-adicional` Rondonópolis; cópia do `.duckdb` para VM (`docs/publicar.md`) |
+| **SHA256 DuckDB** | *preencher* |
+| **Backup anterior** | *caminho + SHA256* |
+| **Mudanças** | PRs #21/#22, S23 Rondonópolis, k6 (`docs/escala.md`), teto perguntar 100 |
+| **Smoke** | `bash scripts/smoke_pos_ingest_d03.sh`; seletor com 2 IBGE; axe/reflow |
+
 ## Referências
 
 - `docs/checklist-fechamento-d03.md` — ordem CPU-CASA → S23 → k6 → VM → registro
+- `docs/validacao-fechamento-2026-12.md` — lint/teste local 16/12
 - `docs/demo-terralens.md` — roteiro de vídeo ≤ 3 min (InovaCAR)
 - `docs/licencas-fontes.md` — MapBiomas CC BY 4.0 e demais fontes
 - `docs/pos-inscricao.md` — escopo pós-inscrição (Gov.br, etc.)
