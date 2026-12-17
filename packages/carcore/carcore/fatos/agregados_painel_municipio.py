@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from carcore.db import connect
-from carcore.fatos.r4_area import LIMIAR_INTERSECAO_HA, sql_area_ha_utm
+from carcore.fatos.r4_area import (
+    LIMIAR_INTERSECAO_HA,
+    sql_area_ha_utm,
+    sql_geom_valida_4674,
+)
 from carcore.fatos.r5_prodes import PRODES_AMZ, PRODES_CERRADO
 from carcore.fatos.r6_deter import DETER_AMZ, DETER_CERRADO
 from carcore.fatos.r7_corte import ANO_PRODES_FIM, ANO_PRODES_INICIO
@@ -19,6 +23,7 @@ from carcore.fatos.r8_ibama import (
     vigente,
 )
 from carcore.fontes.ibama import ler_embargos
+from carcore.snapshot_arquivos import resolver_arquivo
 
 _FONTE_IBAMA = "IBAMA — termos de embargo (lista permitida)"
 _FONTE_PRODES = "INPE — PRODES"
@@ -43,10 +48,11 @@ def _carregar_limite_municipio(
     *,
     cod_municipio_ibge: str,
 ) -> None:
+    g = sql_geom_valida_4674("geom")
     con.execute(
-        """
+        f"""
         CREATE OR REPLACE TABLE limite_municipio AS
-        SELECT ST_MakeValid(geom) AS geom
+        SELECT {g} AS geom
         FROM ST_Read(?)
         WHERE CAST(geocodigo AS VARCHAR) = ?
         """,
@@ -61,10 +67,11 @@ def _carregar_uniao_imoveis(
     cod_municipio_ibge: str,
     imoveis_geojson: str,
 ) -> None:
+    g = sql_geom_valida_4674("geom")
     con.execute(
-        """
+        f"""
         CREATE OR REPLACE TABLE imovel AS
-        SELECT cod_imovel, ST_MakeValid(geom) AS geom
+        SELECT cod_imovel, {g} AS geom
         FROM ST_Read(?)
         WHERE CAST(cod_municipio_ibge AS VARCHAR) = ?
         """,
@@ -97,13 +104,14 @@ def _area_prodes_ano_no_limite(
         (PRODES_AMZ, "PRODES_AMZ"),
         (PRODES_CERRADO, "PRODES_CERRADO"),
     ):
+        g = sql_geom_valida_4674("geom")
         con.execute(
             f"""
             CREATE OR REPLACE TABLE prodes_{produto} AS
             SELECT
               CAST(uuid AS VARCHAR) AS uuid,
               CAST(year AS INTEGER) AS ano,
-              ST_MakeValid(geom) AS geom
+              {g} AS geom
             FROM ST_Read(?)
             WHERE CAST(year AS INTEGER) = ?
             """,
@@ -157,13 +165,14 @@ def _agregado_deter(
         if corte_ate_iso:
             filtro_ate = " AND CAST(view_date AS DATE) <= ?"
             params.append(corte_ate_iso)
+        g = sql_geom_valida_4674("geom")
         con.execute(
             f"""
             CREATE OR REPLACE TABLE deter_{produto} AS
             SELECT
               CAST(gid AS VARCHAR) AS gid,
               CAST(view_date AS DATE) AS view_date,
-              ST_MakeValid(geom) AS geom
+              {g} AS geom
             FROM ST_Read(?)
             WHERE upper(CAST(classname AS VARCHAR)) LIKE 'DESMATAMENTO%'
               AND CAST(view_date AS DATE) >= ?{filtro_ate}
@@ -212,7 +221,12 @@ def calcular_agregados_painel(
     mun_geo = snap_dir / TB_MUN_ARQUIVO
     data_snap = snap_dir.name
 
-    regs = ler_embargos(snap_dir)
+    arq_ibama = resolver_arquivo(
+        snap_dir,
+        sufixo="_lista_permitida.json",
+        padroes_fallback=("ibama_embargos_sorriso_lista_permitida.json",),
+    )
+    regs = ler_embargos(snap_dir, arquivo=arq_ibama)
     resumo_r8 = resumir_termos(
         regs, mun_geojson=mun_geo, geocodigo=str(cod_municipio_ibge)
     )

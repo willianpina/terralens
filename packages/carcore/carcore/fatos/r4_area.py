@@ -62,6 +62,15 @@ def sql_epsg_utm_do_centroide(geom_expr: str) -> str:
     )
 
 
+def sql_geom_para_4674(expr: str = "geom") -> str:
+    """Etiqueta EPSG:4674 no GeoJSON do CAR (Sorriso já vem 4674; WFS MT às vezes 4326)."""
+    return f"ST_SetCRS({expr}, 'EPSG:4674')"
+
+
+def sql_geom_valida_4674(expr: str = "geom") -> str:
+    return f"ST_MakeValid({sql_geom_para_4674(expr)})"
+
+
 def sql_area_ha_utm(geom_expr: str, *, ref_geom_expr: str | None = None) -> str:
     """ST_Area/10000 no UTM do centróide de `ref_geom_expr` (padrão: a própria geom)."""
     ref = ref_geom_expr or geom_expr

@@ -10,6 +10,7 @@ from typing import Any
 
 from carcore.fontes.dadosgov_temas import deduplicar_temas, ler_temas_bruto
 from carcore.fontes.wfs_sicar import features_imoveis, imoveis_por_municipio
+from carcore.snapshot_arquivos import resolver_arquivo
 from carcore.textos.carregar import carregar_condicoes, condicao_id_de_rotulo
 from carcore.util import normalizar_rotulo, parse_ts_brt, parse_ts_utc
 
@@ -33,7 +34,10 @@ def carregar_equivalencias(path: Path | None = None) -> set[tuple[str, str]]:
 
 
 def _temas_por_codigo(snap_dir: Path) -> dict[str, dict[str, Any]]:
-    dedup = deduplicar_temas(ler_temas_bruto(snap_dir))
+    arq = resolver_arquivo(
+        snap_dir, sufixo="_temas.csv", padroes_fallback=("sorriso_temas.csv",)
+    )
+    dedup = deduplicar_temas(ler_temas_bruto(snap_dir, arquivo=arq))
     out: dict[str, dict[str, Any]] = {}
     for row in dedup:
         cod = (row.get("registro_car") or "").strip()
