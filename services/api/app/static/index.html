@@ -206,7 +206,6 @@
   <a href="/terralens/" aria-current="page" aria-label="Painel municipal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span class="tip"><b>Painel municipal</b><small>Resumo do município: perímetros, condições, série de 2026 e alertas.</small></span></a>
   <a href="/terralens/triagem.html" aria-label="Triagem em lote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span class="tip"><b>Triagem em lote</b><small>Fatos públicos imóvel a imóvel: lote, rastreabilidade e exportação. Sem score.</small></span></a>
   <a href="/terralens/admin.html" class="demo-local" hidden aria-label="Administração"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tip"><b>Administração</b><small>Fornecedor que traduz a pergunta (Maritaca ou Ollama) e modelo. A chave vive só no servidor.</small></span></a>
-  <a href="/terralens/api/" aria-label="Documentação da API"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="tip"><b>Documentação da API</b><small>Endpoints de leitura, filtros e esquemas (demo pública).</small></span></a>
   <a href="/terralens/acessibilidade.html" class="fim" aria-label="Acessibilidade"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16"/><path d="m7.5 20 2.5-7h4l2 7"/><path d="M9 13h6"/></svg><span class="tip"><b>Acessibilidade</b><small>Declaração WCAG 2.2 AA, atalhos, rotas da demo e limites do modo público.</small></span></a>
 </aside>
 <div class="coluna">
@@ -323,6 +322,23 @@
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const $ = (id) => document.getElementById(id);
+
+function rotuloMunicipioCurto(m) {
+  if (!m) return "Município";
+  const nome = m.nome_municipio && m.nome_municipio !== "não informado"
+    ? m.nome_municipio
+    : null;
+  const uf = m.uf && m.uf !== "não informado" ? m.uf : "";
+  if (nome && uf) return nome + " · " + uf;
+  if (nome) return nome;
+  if (uf) return "Município · " + uf;
+  return "IBGE " + (m.cod_municipio_ibge || "—");
+}
+
+function opcaoMunicipio(m) {
+  const rotulo = rotuloMunicipioCurto(m);
+  return rotulo + " · " + fmt.format(m.wfs_imoveis) + " perímetros";
+}
 
 function barras(el, itens, maximo) {
   el.innerHTML = itens.map(([nome, n, pct, classe]) => `
@@ -490,7 +506,7 @@ async function carregarCatalogoMunicipios() {
   catalogoMunicipios = d.municipios || [];
   const sel = $("sel-municipio");
   sel.innerHTML = catalogoMunicipios.map((m) =>
-    `<option value="${m.cod_municipio_ibge}">IBGE ${m.cod_municipio_ibge} · ${m.uf} · ${fmt.format(m.wfs_imoveis)} perímetros</option>`
+    `<option value="${m.cod_municipio_ibge}">${opcaoMunicipio(m)}</option>`
   ).join("");
 }
 
@@ -502,8 +518,12 @@ async function carregar(ibge) {
     const r = await fetch("/v1/municipios/" + ibgeAtual + "/resumo");
     if (!r.ok) throw new Error("resumo " + r.status);
     const d = await r.json();
-    $("pill-municipio").textContent = "Município " + d.cod_municipio_ibge;
-    $("titulo").textContent = "Painel municipal · " + d.cod_municipio_ibge;
+    const munCatalogo = catalogoMunicipios.find((m) => m.cod_municipio_ibge === ibgeAtual);
+    const rotuloPainel = d.nome_municipio && d.nome_municipio !== "não informado"
+      ? rotuloMunicipioCurto({ nome_municipio: d.nome_municipio, uf: d.uf, cod_municipio_ibge: d.cod_municipio_ibge })
+      : rotuloMunicipioCurto(munCatalogo || { cod_municipio_ibge: d.cod_municipio_ibge, uf: d.uf });
+    $("pill-municipio").textContent = rotuloPainel;
+    $("titulo").textContent = "Painel municipal · " + rotuloPainel;
     $("k-wfs").textContent = fmt.format(d.wfs_imoveis);
     $("k-temas").textContent = fmt.format(d.temas_codigos);
     $("k-app").textContent = fmt.format(d.tem_app_a_recompor);
@@ -565,8 +585,9 @@ async function carregar(ibge) {
     desenharSerie(d.ultima_mudanca_mensal_2026 || []);
     desenharLegendaMapa();
     const mun = catalogoMunicipios.find((m) => m.cod_municipio_ibge === ibgeAtual);
-    $("mapa-chip-mun").textContent = (mun && mun.uf !== "não informado")
-      ? `IBGE ${ibgeAtual} / ${mun.uf}` : `IBGE ${ibgeAtual}`;
+    $("mapa-chip-mun").textContent = d.nome_municipio && d.nome_municipio !== "não informado"
+      ? rotuloMunicipioCurto({ nome_municipio: d.nome_municipio, uf: d.uf })
+      : rotuloMunicipioCurto(mun || { cod_municipio_ibge: ibgeAtual });
     carregarMapaMunicipal(d.wfs_imoveis || 0);
   } catch (e) {
     const caixa = $("mensagem");
