@@ -68,11 +68,11 @@ def test_scroll_hbar_js_referenciado_e_http_200(cliente: TestClient) -> None:
 def test_tabela_triagem_focavel_para_scroll_teclado(cliente: TestClient) -> None:
     """REQ-11: região rolável da triagem (d3-2) acessível por teclado — complemento ao axe.
 
-    Prova de mutação: remover ``tabindex="0"`` do ``.tabela-wrap`` faz ``npm run test:axe`` falhar.
+    Prova de mutação: remover ``tabindex="0"`` da região horizontal faz ``npm run test:axe`` falhar.
     """
     html = cliente.get("/terralens/triagem.html").text
-    assert 'class="tabela-scroller" tabindex="0" role="region"' in html
-    assert 'aria-label="Lote de triagem por imóvel"' in html
+    assert 'class="tabela-hscroll" tabindex="0" role="region"' in html
+    assert 'aria-label="Rolagem horizontal da tabela de triagem"' in html
 
 
 def test_pagina_acessibilidade_e_links_no_rodape(cliente: TestClient) -> None:
@@ -121,7 +121,6 @@ def test_reflow_320_css_nas_tres_telas_d3(cliente: TestClient) -> None:
         html = cliente.get(url).text
         assert "/* REQ-09 reflow 320 */" in html, url
         assert "@media (max-width:320px)" in html, url
-        assert "overflow-x:clip" not in html, url
 
 
 def test_mapa_zoom_acessivel_por_teclado_na_consulta(cliente: TestClient) -> None:

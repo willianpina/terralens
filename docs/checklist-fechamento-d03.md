@@ -34,9 +34,9 @@ Stories de código desta rodada (prioridade): **S19–S22** (agregados/oráculo)
 ## 3. S23 — segundo município MT (REQ-25)
 
 - [x] Gate WFS (16/12): Rondonópolis `5107602` = **2938** (> 2897) — `docs/escala.md`.
-- [ ] `bash scripts/montar_snapshot.sh <data>`; commitar snapshot imutável + `SHA256SUMS` + `manifest.json` (bloqueado: falta coleta dados.gov Temas/IBAMA/sobrep Rondonópolis).
-- [ ] Ingestão **completa** na CPU-CASA (`SNAP_ID` novo ou combo documentado; `MAPBIOMAS_ID=2026-12-02` quando couber).
-- [ ] Atualizar tabela “Municípios na demo” em `docs/escala.md` (IBGE, nome, contagem WFS).
+- [x] `bash scripts/montar_snapshot.sh 2026-12-16`; snapshot `data/snapshots/2026-12-16/` + `SHA256SUMS` + `manifest.json` (17/12).
+- [x] `ingest-adicional` em `data/duckdb/carcore-2026-11-18.duckdb` (Sorriso + Rondonópolis; MapBiomas só Sorriso/2026-12-02).
+- [x] Tabela “Municípios na demo” em `docs/escala.md`.
 
 ---
 
@@ -44,10 +44,10 @@ Stories de código desta rodada (prioridade): **S19–S22** (agregados/oráculo)
 
 **Somente após S23** (segundo IBGE no DuckDB):
 
-- [ ] API local na CPU-CASA apontando para o `.duckdb` final.
-- [ ] `k6 run services/api/scripts/carga_k6.js` com `TERRALENS_BASE` e `TERRALENS_IBGE` (e rodada opcional com o 2º IBGE).
-- [ ] Preencher em `docs/escala.md`: hardware, RPS alvo, p50/p95 por rota, data da medição.
-- [ ] PR com S23 + números de carga + ajustes menores se houver.
+- [x] API local na CPU-CASA (`TERRALENS_DUCKDB_PATH` → DuckDB 2 mun).
+- [x] k6 Docker `services/api/scripts/carga_k6.js` — `5107925` e `5107602` (16/12).
+- [x] `docs/escala.md` com RPS alvo, p50/p95 agregados, data.
+- [ ] PR com S23 + números de carga (push só quando autorizado).
 
 ---
 

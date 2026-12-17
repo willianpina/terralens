@@ -2,14 +2,14 @@
 
 Documento do **PR-3** (REQ-25–26): segundo município na base, seletor no painel e prova de carga **reprodutível na CPU-CASA**, sem depender de CI remota.
 
-**Estado:** o seletor e `GET /v1/municipios` podem ir à produção com um só IBGE (merge #22). A tabela de resultados k6 e o segundo município fecham **depois do S23** — ver ordem em `docs/checklist-fechamento-d03.md`.
+**Estado:** S23 fechado na CPU-CASA (17/12): snapshot `2026-12-16`, DuckDB com **5107925 + 5107602**, k6 medido abaixo.
 
 ## Municípios na demo
 
 | IBGE | Município | Perímetros WFS (snapshot) | Estado |
 | --- | --- | ---: | --- |
 | `5107925` | Sorriso / MT | 2.897 (snapshot) · 2.912 (WFS hits 16/12) | ingerido (`data/snapshots/2026-11-18/`) |
-| `5107602` | Rondonópolis / MT | **2.938** (WFS hits 16/12) | **gate OK** — snapshot municipal **pendente** (Temas/IBAMA/sobrep) |
+| `5107602` | Rondonópolis / MT | **2.939** (WFS coleta 16/12) | ingerido (`data/snapshots/2026-12-16/`) · MapBiomas municipal **nao_consultado** (sem credencial `MAPBIOMAS_ALERTA_EMAIL`) |
 
 ### Gate WFS medido em 2026-12-16 (CPU-CASA)
 
@@ -70,9 +70,10 @@ O script exercita, em paralelo controlado:
 
 ### Resultados (preencher após rodar na CPU-CASA)
 
-| Data | Host | DuckDB | IBGE | RPS alvo | Duração | p50 resumo (ms) | p95 resumo (ms) | p95 consulta (ms) | Notas |
+| Data | Host | DuckDB | IBGE | RPS alvo | Duração | p50 HTTP (ms) | p95 HTTP (ms) | Erro HTTP | Notas |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| *não medido* | CPU-CASA | — | — | — | — | — | — | — | k6 não instalado em 14/12; Docker disponível — pendente Etapa 3 pós-S23 |
+| 2026-12-16 | CPU-CASA | `carcore-2026-11-18.duckdb` (2 mun) | 5107925 | 5 iter/s | 30 s | ~2120 | ~3240 | 0,00% | grafana/k6 Docker; ~9,1 req/s efetivos; 76 iter dropped (VU máx. 24) |
+| 2026-12-16 | CPU-CASA | idem | 5107602 | 5 iter/s | 30 s | ~2110 | ~3570 | 0,00% | idem; latência agregada (resumo+consulta+triagem no mesmo iter) |
 
 ## Redução de carga no SICAR (declaração honesta)
 
