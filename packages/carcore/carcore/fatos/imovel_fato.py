@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from carcore.db import connect
-from carcore.fatos.r4_area import LIMIAR_INTERSECAO_HA, sql_area_ha_utm
+from carcore.fatos.r4_area import (
+    LIMIAR_INTERSECAO_HA,
+    sql_area_ha_utm,
+    sql_geom_valida_4674,
+)
 from carcore.fatos.r5_prodes import contar_poligonos_por_imovel
 from carcore.fatos.r6_deter import contar_alertas_por_imovel
 from carcore.fatos.r7_corte import meta_corte
@@ -100,8 +104,10 @@ def _embargos_com_geom(
     snap_dir: Path,
     *,
     tipos_ok: frozenset[str],
+    cod_municipio_ibge: str | None = None,
 ) -> list[tuple[str, str, str, str | None, float | None, float | None]]:
     """Vigentes cujo tipo R8 está em `tipos_ok`, com WKT ou lat/lon."""
+    ibge = _cod_municipio_snapshot(snap_dir, cod_municipio_ibge)
     mun = Path(snap_dir) / TB_MUN_ARQUIVO
     rows: list[tuple[str, str, str, str | None, float | None, float | None]] = []
     arq_ibama = resolver_arquivo(
@@ -112,7 +118,9 @@ def _embargos_com_geom(
     for r in ler_embargos(snap_dir, arquivo=arq_ibama):
         if not vigente(r):
             continue
-        tipo = classificar_geom_termo_no_municipio(r, mun_geojson=mun)
+        tipo = classificar_geom_termo_no_municipio(
+            r, mun_geojson=mun, geocodigo=ibge
+        )
         if tipo not in tipos_ok:
             continue
         geom = r.get("GEOM_AREA_EMBARGADA")
@@ -155,9 +163,9 @@ def _cruzar_embargos_imoveis(
     rotulo = rotulo or {}
     con = connect()
     try:
+        g = sql_geom_valida_4674("geom")
         con.execute(
-            "CREATE TABLE imovel AS SELECT cod_imovel, ST_MakeValid(geom) AS geom "
-            "FROM ST_Read(?)",
+            f"CREATE TABLE imovel AS SELECT cod_imovel, {g} AS geom FROM ST_Read(?)",
             [str(Path(snap_dir) / geojson_wfs_municipio(snap_dir))],
         )
         con.execute(
@@ -219,20 +227,32 @@ def _cruzar_embargos_imoveis(
 
 
 def _termos_ibama_por_imovel(
-    snap_dir: Path, codigos: list[str]
+    snap_dir: Path,
+    codigos: list[str],
+    *,
+    cod_municipio_ibge: str | None = None,
 ) -> dict[str, str]:
     """Relação geométrica: só polígono/ponto (R8 — aproximado não entra)."""
     rows = _embargos_com_geom(
-        snap_dir, tipos_ok=frozenset({"poligono", "ponto"})
+        snap_dir,
+        tipos_ok=frozenset({"poligono", "ponto"}),
+        cod_municipio_ibge=cod_municipio_ibge,
     )
     return _cruzar_embargos_imoveis(snap_dir, codigos, rows)
 
 
 def termos_ibama_localizacao_aproximada(
-    snap_dir: Path, codigos: list[str]
+    snap_dir: Path,
+    codigos: list[str],
+    *,
+    cod_municipio_ibge: str | None = None,
 ) -> dict[str, str]:
     """Ficha: termos aproximados que caem no imóvel, fora da relação geométrica."""
-    rows = _embargos_com_geom(snap_dir, tipos_ok=frozenset({"aproximado"}))
+    rows = _embargos_com_geom(
+        snap_dir,
+        tipos_ok=frozenset({"aproximado"}),
+        cod_municipio_ibge=cod_municipio_ibge,
+    )
     return _cruzar_embargos_imoveis(
         snap_dir,
         codigos,
@@ -284,18 +304,19 @@ def linha_triagem(
         sobreps = _sobreposicoes_por_imovel(snap_dir).get(cod_imovel, [])
     if app_ha is None:
         app_ha = _app_ha_por_imovel(snap_dir).get(cod_imovel, 0.0)
+    wfs_geo = geojson_wfs_municipio(snap_dir)
     if prodes_n is None:
-        prodes_n = contar_poligonos_por_imovel(snap_dir, [cod_imovel]).get(
-            cod_imovel, 0
-        )
+        prodes_n = contar_poligonos_por_imovel(
+            snap_dir, [cod_imovel], imoveis_geojson=wfs_geo
+        ).get(cod_imovel, 0)
     if deter_n is None:
-        deter_n = contar_alertas_por_imovel(snap_dir, [cod_imovel]).get(
-            cod_imovel, 0
-        )
+        deter_n = contar_alertas_por_imovel(
+            snap_dir, [cod_imovel], imoveis_geojson=wfs_geo
+        ).get(cod_imovel, 0)
     if termos_ibama is None:
-        termos_ibama = _termos_ibama_por_imovel(snap_dir, [cod_imovel]).get(
-            cod_imovel, ""
-        )
+        termos_ibama = _termos_ibama_por_imovel(
+            snap_dir, [cod_imovel], cod_municipio_ibge=ibge
+        ).get(cod_imovel, "")
 
     embargo_ha = embargo_sicar_area_ha(sobreps)
     return {
@@ -336,10 +357,19 @@ def fatos_triagem(
     }
     sobrep = _sobreposicoes_por_imovel(snap_dir)
     app = _app_ha_por_imovel(snap_dir)
-    prodes = contar_poligonos_por_imovel(snap_dir, list(codigos))
-    deter = contar_alertas_por_imovel(snap_dir, list(codigos))
-    ibama = _termos_ibama_por_imovel(snap_dir, list(codigos))
-    aprox = termos_ibama_localizacao_aproximada(snap_dir, list(codigos))
+    wfs_geo = geojson_wfs_municipio(snap_dir)
+    prodes = contar_poligonos_por_imovel(
+        snap_dir, list(codigos), imoveis_geojson=wfs_geo
+    )
+    deter = contar_alertas_por_imovel(
+        snap_dir, list(codigos), imoveis_geojson=wfs_geo
+    )
+    ibama = _termos_ibama_por_imovel(
+        snap_dir, list(codigos), cod_municipio_ibge=ibge
+    )
+    aprox = termos_ibama_localizacao_aproximada(
+        snap_dir, list(codigos), cod_municipio_ibge=ibge
+    )
 
     out: list[dict[str, str]] = []
     for cod in codigos:

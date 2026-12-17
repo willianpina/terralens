@@ -12,6 +12,7 @@ import duckdb
 from carcore.codigo import CAR_RE
 from carcore.db import assert_duckdb_version, connect
 from carcore.fatos.agregados_painel_municipio import calcular_agregados_painel
+from carcore.fatos.r4_area import sql_geom_para_4674, sql_geom_valida_4674
 from carcore.fatos.imovel_fato import materializar_imovel_fato
 from carcore.fatos.r3_equivalencia import _calcular_um, materializar_r3
 from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
@@ -283,69 +284,6 @@ def _inserir_app_recompor(con: Any, snap_dir: Path, snapshot_id: str) -> int:
     return n
 
 
-def _inserir_imoveis(
-    con: Any,
-    snap_dir: Path,
-    snapshot_id: str,
-    cod_municipio_ibge: str,
-) -> int:
-    """Carga em lote via ST_Read (GeoJSON) + ST_MakeValid; SRID 4674 no manifest."""
-    geojson = (snap_dir / "sorriso_imoveis.geojson").as_posix()
-    con.execute(
-        """
-        CREATE TEMP TABLE _imovel_raw AS
-        SELECT
-          cod_imovel,
-          uf,
-          CAST(cod_municipio_ibge AS VARCHAR) AS cod_municipio_ibge,
-          status_imovel,
-          condicao,
-          area AS area_ha,
-          m_fiscal,
-          tipo_imovel,
-          TRY_CAST(dat_criacao AS TIMESTAMPTZ) AS dat_criacao,
-          TRY_CAST(data_atualizacao AS TIMESTAMPTZ) AS data_atualizacao,
-          geom,
-          ST_IsValid(geom) AS geom_ok
-        FROM ST_Read(?)
-        WHERE CAST(cod_municipio_ibge AS VARCHAR) = ?
-        """,
-        [geojson, str(cod_municipio_ibge)],
-    )
-    make_valid = con.execute(
-        "SELECT count(*) FROM _imovel_raw WHERE geom_ok IS FALSE"
-    ).fetchone()[0]
-    con.execute(
-        """
-        INSERT OR REPLACE INTO imovel
-        SELECT
-          cod_imovel,
-          uf,
-          cod_municipio_ibge,
-          status_imovel,
-          condicao,
-          area_ha,
-          m_fiscal,
-          tipo_imovel,
-          dat_criacao,
-          data_atualizacao,
-          CASE
-            WHEN geom IS NULL THEN NULL
-            WHEN geom_ok THEN geom
-            ELSE ST_MakeValid(geom)
-          END,
-          ?
-        FROM _imovel_raw
-        """,
-        [snapshot_id],
-    )
-    con.execute(
-        "INSERT OR REPLACE INTO ingest_stats VALUES ('geoms_make_valid', ?)",
-        [int(make_valid)],
-    )
-    return int(make_valid)
-
-
 def _inserir_temas(con: Any, snap_dir: Path, snapshot_id: str) -> int:
     from carcore.snapshot_arquivos import resolver_arquivo
 
@@ -454,13 +392,14 @@ def _inserir_sobrep(con: Any, snap_dir: Path, snapshot_id: str) -> int:
             f"CSV Sobreposição sem colunas obrigatórias: {faltando}. "
             f"Presentes: {sorted(rows[0].keys())}"
         )
+    base_id = int(con.execute("SELECT coalesce(max(id), 0) FROM sobreposicao").fetchone()[0])
     for i, r in enumerate(rows):
         con.execute(
             """
             INSERT INTO sobreposicao VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             [
-                i + 1,
+                base_id + i + 1,
                 r["registro_car"],
                 r["origem"],
                 r["descricao"],
@@ -508,11 +447,9 @@ def _inserir_geojson_imoveis(
 ) -> int:
     """Insere feições de um GeoJSON na tabela ``imovel``."""
     path = geojson.as_posix()
-    if filtrar_municipio:
-        con.execute(
-            """
-            CREATE OR REPLACE TEMP TABLE _imovel_raw AS
-            SELECT
+    g_norm = sql_geom_para_4674("geom")
+    g_out = sql_geom_valida_4674("geom")
+    colunas = f"""
               cod_imovel,
               uf,
               CAST(cod_municipio_ibge AS VARCHAR) AS cod_municipio_ibge,
@@ -523,8 +460,14 @@ def _inserir_geojson_imoveis(
               tipo_imovel,
               TRY_CAST(dat_criacao AS TIMESTAMPTZ) AS dat_criacao,
               TRY_CAST(data_atualizacao AS TIMESTAMPTZ) AS data_atualizacao,
-              geom,
-              ST_IsValid(geom) AS geom_ok
+              {g_norm} AS geom,
+              ST_IsValid({g_norm}) AS geom_ok
+    """
+    if filtrar_municipio:
+        con.execute(
+            f"""
+            CREATE OR REPLACE TEMP TABLE _imovel_raw AS
+            SELECT {colunas}
             FROM ST_Read(?)
             WHERE CAST(cod_municipio_ibge AS VARCHAR) = ?
             """,
@@ -532,21 +475,9 @@ def _inserir_geojson_imoveis(
         )
     else:
         con.execute(
-            """
+            f"""
             CREATE OR REPLACE TEMP TABLE _imovel_raw AS
-            SELECT
-              cod_imovel,
-              uf,
-              CAST(cod_municipio_ibge AS VARCHAR) AS cod_municipio_ibge,
-              status_imovel,
-              condicao,
-              area AS area_ha,
-              m_fiscal,
-              tipo_imovel,
-              TRY_CAST(dat_criacao AS TIMESTAMPTZ) AS dat_criacao,
-              TRY_CAST(data_atualizacao AS TIMESTAMPTZ) AS data_atualizacao,
-              geom,
-              ST_IsValid(geom) AS geom_ok
+            SELECT {colunas}
             FROM ST_Read(?)
             """,
             [path],
@@ -555,7 +486,7 @@ def _inserir_geojson_imoveis(
         "SELECT count(*) FROM _imovel_raw WHERE geom_ok IS FALSE"
     ).fetchone()[0]
     con.execute(
-        """
+        f"""
         INSERT OR REPLACE INTO imovel
         SELECT
           cod_imovel,
@@ -568,11 +499,7 @@ def _inserir_geojson_imoveis(
           tipo_imovel,
           dat_criacao,
           data_atualizacao,
-          CASE
-            WHEN geom IS NULL THEN NULL
-            WHEN geom_ok THEN geom
-            ELSE ST_MakeValid(geom)
-          END,
+          CASE WHEN geom IS NULL THEN NULL ELSE {g_out} END,
           ?
         FROM _imovel_raw
         """,

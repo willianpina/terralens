@@ -7,7 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from carcore.db import connect
-from carcore.fatos.r4_area import LIMIAR_INTERSECAO_HA, sql_area_ha_utm
+from carcore.fatos.r4_area import (
+    LIMIAR_INTERSECAO_HA,
+    sql_area_ha_utm,
+    sql_geom_valida_4674,
+)
 from carcore.fatos.r7_corte import ANO_PRODES_FIM, ANO_PRODES_INICIO
 
 PRODES_AMZ = "tb_yearly_deforestation.geojson"
@@ -101,9 +105,9 @@ def contar_poligonos_por_imovel(
     snap_dir = Path(snap_dir)
     con = connect()
     try:
+        g = sql_geom_valida_4674("geom")
         con.execute(
-            "CREATE TABLE imovel AS SELECT cod_imovel, ST_MakeValid(geom) AS geom "
-            "FROM ST_Read(?)",
+            f"CREATE TABLE imovel AS SELECT cod_imovel, {g} AS geom FROM ST_Read(?)",
             [str(snap_dir / imoveis_geojson)],
         )
         con.execute(
@@ -162,9 +166,9 @@ def contar_por_area_ano(
     snap_dir = Path(snap_dir)
     con = connect()
     try:
+        g = sql_geom_valida_4674("geom")
         con.execute(
-            "CREATE TABLE imovel AS SELECT cod_imovel, ST_MakeValid(geom) AS geom "
-            "FROM ST_Read(?)",
+            f"CREATE TABLE imovel AS SELECT cod_imovel, {g} AS geom FROM ST_Read(?)",
             [str(snap_dir / imoveis_geojson)],
         )
         con.execute(

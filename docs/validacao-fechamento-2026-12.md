@@ -35,9 +35,22 @@ Correções UI (asserts dos specs inalterados):
 - **Triagem:** `.tabela-hscroll` com `tabindex="0"`, `role="region"` e rótulo de rolagem horizontal; contenção `max-width`/`min-width` da tabela; ajustes REQ-09 em 320 px (chips, pills, `ph em`).
 - **Painel (`index.html`):** contenção reflow em 320 px (tags, pills, blocos MapBiomas/IBAMA, série); `overflow-x: clip` em `html` para não expandir a raiz.
 
-## Escopo fora desta branch
+## §4 — S23 Rondonópolis + k6 (branch `s23-rondonopolis-k6`, 2026-12-16/17)
 
-- Snapshot municipal **Rondonópolis** (S23): **não montado** — PR seguinte (coleta Temas/IBAMA/sobrep dados.gov pendente).
+| Item | Resultado |
+| --- | --- |
+| `verificar_snapshot.sh 2026-12-16` | **12 arquivos OK** — 2939 imóveis WFS; temas 6515; sobrep 2348; IBAMA 102 termos |
+| MapBiomas `5107602` | **nao_consultado** (`MAPBIOMAS_ALERTA_EMAIL` ausente) |
+| `ingest-adicional` → DuckDB 2 mun | **5836** imóveis (`5107925` 2897 + `5107602` 2939) |
+| DuckDB | `data/duckdb/carcore-2026-11-18.duckdb` — **31 469 568** bytes; SHA256 `8cda6dcc5e1a3e831a47dfec8fb3eb456989aa5845cf77a31c9cf8fecc5d3e6d` |
+| `GET /v1/municipios` (API local) | 5107602 e 5107925 |
+| `smoke_pos_ingest_d03.sh` | **OK** (cartões Sorriso) |
+| k6 Docker (`carga_k6.js`, 30 s, 5 iter/s) | **0%** erro HTTP; p50 ~2,1 s / p95 ~3,2–3,6 s (agregado) — ver `docs/escala.md` |
+| `make.sh lint` | **OK** |
+| pytest API | **142/142** após alinhar `test_tela.py` à UI pós-a11y |
+| Playwright axe + reflow | **17/17** |
+
+## Escopo fora desta branch (fechamento-inscrição histórico)
 
 ## Correções aplicadas na branch
 

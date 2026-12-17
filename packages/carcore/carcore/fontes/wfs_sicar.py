@@ -74,8 +74,22 @@ def reset_resiliencia_para_teste() -> None:
         _slots.release()
 
 
-def ler_geojson_snapshot(snap_dir: Path, nome: str = "sorriso_imoveis.geojson") -> dict[str, Any]:
-    path = snap_dir / nome
+def _geojson_imoveis_nome(snap_dir: Path) -> str:
+    meta_path = snap_dir / "snapshot.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        for rel in meta.get("arquivos") or []:
+            if str(rel).endswith("_imoveis.geojson") or str(rel) == "imoveis.geojson":
+                return str(rel)
+    for nome in ("sorriso_imoveis.geojson", "imoveis.geojson"):
+        if (snap_dir / nome).is_file():
+            return nome
+    raise FileNotFoundError(f"GeoJSON de imóveis ausente em {snap_dir}")
+
+
+def ler_geojson_snapshot(snap_dir: Path, nome: str | None = None) -> dict[str, Any]:
+    rel = nome if nome is not None else _geojson_imoveis_nome(snap_dir)
+    path = snap_dir / rel
     return json.loads(path.read_text(encoding="utf-8"))
 
 

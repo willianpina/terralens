@@ -1,0 +1,91 @@
+{
+  "snapshot_id": "2026-12-16",
+  "coletado_em": "2026-12-16",
+  "fuso": "America/Sao_Paulo",
+  "municipio": {
+    "nome": "Rondonopolis",
+    "uf": "MT",
+    "cod_municipio_ibge": "5107602"
+  },
+  "srid_padrao_suposto": 4674,
+  "gerado_em": "2026-12-16T21:13:15.104358-03:00",
+  "arquivos": [
+    {
+      "caminho": "rondonopolis_imoveis.geojson",
+      "sha256": "3cb16299be4d42e3bf82e2a298016eb8c40a6a446d9a700c2b2aff8b54921a9c",
+      "tamanho_bytes": 3896397,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "rondonopolis_temas.csv",
+      "sha256": "da6523fec215e7ed76f42df696790f8a5667d3ab542f4816dd5415738f0a3174",
+      "tamanho_bytes": 2107150,
+      "srid_suposto": null
+    },
+    {
+      "caminho": "rondonopolis_sobrep.csv",
+      "sha256": "db0197ab400bb901a498b0389c82804f194c9ed842db021547b63a499e511921",
+      "tamanho_bytes": 480358,
+      "srid_suposto": null
+    },
+    {
+      "caminho": "ibama_embargos_rondonopolis_lista_permitida.json",
+      "sha256": "17b07276bbfe64b4ae6c5e2ec54d9a31a0cb9e651d9314902854af15a7bf2cd2",
+      "tamanho_bytes": 63188,
+      "srid_suposto": null
+    },
+    {
+      "caminho": "tb_yearly_deforestation.geojson",
+      "sha256": "91765d61f988aaaf1803c7f051f48a8f51e62f521a852c97570c154f6ed838ff",
+      "tamanho_bytes": 2925729,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "tb_prodes-cerrado-nb.geojson",
+      "sha256": "783c344558fb00fb25cb3c868a5138da856b41175e4dd2aec8cd7155a15162c7",
+      "tamanho_bytes": 15076679,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "tb_deter_amz.geojson",
+      "sha256": "378e2eba44cd1278b1cfb67726f21bf9d046c64dc4d703677140764554ad14a1",
+      "tamanho_bytes": 2431105,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "tb_deter-cerrado-nb.geojson",
+      "sha256": "3ca10fb1da746a5374d0085b1c7012ad3a04eb399ba73efffc6d1aebc4b9d856",
+      "tamanho_bytes": 264328,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "tb_mun.geojson",
+      "sha256": "3298432d8e74bccdfc36a2dba42983b65278629e432b394516baa9b36318fcc6",
+      "tamanho_bytes": 56680,
+      "srid_suposto": 4674
+    },
+    {
+      "caminho": "wfs/app_recompor_por_imovel.csv",
+      "sha256": "92d214214de0c11c6e64705b90d09038e957a075df95d995077ad7bdec62d936",
+      "tamanho_bytes": 16,
+      "srid_suposto": null
+    },
+    {
+      "caminho": "metricas.json",
+      "sha256": "1513c16e91922131c1ed2005f9b351b10688f8c423b235e5d686af0da198426a",
+      "tamanho_bytes": 46,
+      "srid_suposto": null
+    },
+    {
+      "caminho": "triagem-publica.csv",
+      "sha256": "e3f680f56d15726536486294231882bda8455d7ec62bbe1707e102fb679ff2ea",
+      "tamanho_bytes": 235,
+      "srid_suposto": null
+    }
+  ],
+  "proibidos_confirmados_ausentes": [
+    "ibama_termo_embargo.csv",
+    "ibama_embargos_rondonopolis_sem_pii.json"
+  ],
+  "nota": "Geometrias sem SRID declarado assumem SIRGAS 2000 / EPSG:4674. Gerado por montar_snapshot.sh a partir de snapshot.json; use verificar_snapshot.sh para conferir."
+}
