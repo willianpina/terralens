@@ -128,9 +128,10 @@
   .mapa-legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--ln2);flex-shrink:0}
   .erro{color:var(--rs)}
   .titulo-linha{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
-  .titulo-linha .tag{margin-left:auto}
-  .tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;
-    font-size:10.5px;font-weight:600;white-space:nowrap;background:rgba(127,145,163,.1);
+  .titulo-linha .tag{margin-left:auto;flex:1 1 280px;max-width:100%}
+  .tag{display:inline-flex;align-items:center;gap:5px;min-height:20px;height:auto;padding:4px 7px;
+    border-radius:4px;font-size:10.5px;font-weight:600;line-height:1.35;
+    white-space:normal;background:rgba(127,145,163,.1);
     color:var(--mu);box-shadow:inset 0 0 0 1px rgba(127,145,163,.22)}
   .src{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);letter-spacing:.02em}
   .kpi .mini{position:absolute;top:13px;right:13px;color:var(--cy);opacity:.6}
@@ -226,7 +227,7 @@
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <label class="sub" for="sel-municipio" style="margin:0">Município</label>
       <select class="sel-mun" id="sel-municipio" aria-label="Município do observatório"></select>
-      <span class="tag" id="tag-versoes-fontes">Versões do dado: —</span>
+      <span class="tag" id="tag-versoes-fontes">Snapshots dos dados: —</span>
     </div>
   </div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
@@ -531,8 +532,7 @@ async function carregar(ibge) {
     $("dist-nota").textContent = "O CSV Temas cobre " + fmt.format(d.temas_codigos) +
       " códigos neste recorte. Os universos são diferentes; os indicadores não foram misturados.";
     if ((d.fontes || []).length && window.TerralensFontes) {
-      $("tag-versoes-fontes").textContent =
-        "Versões do dado: " + TerralensFontes.formatarLinhaVersoesFontes(d.fontes);
+      TerralensFontes.aplicarTagVersoesFontes($("tag-versoes-fontes"), d.fontes);
     }
     const dist = (d.condicao_distribuicao || []).map(x => {
       const [curto, classe] = rotuloCondicao(x.condicao);

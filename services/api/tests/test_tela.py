@@ -693,7 +693,7 @@ def test_painel_e_triagem_exibem_varias_versoes_de_fonte(cliente: TestClient) ->
     triagem = cliente.get("/terralens/triagem.html").text
     for html in (painel, triagem):
         assert "fontes-resumo.js" in html
-        assert "TerralensFontes.formatarLinhaVersoesFontes" in html
+        assert "TerralensFontes.aplicarTagVersoesFontes" in html
         assert 'id="tag-versoes-fontes"' in html
 
 

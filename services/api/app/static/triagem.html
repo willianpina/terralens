@@ -96,6 +96,8 @@
     box-shadow:inset 0 0 0 1px rgba(45,212,232,.28)}
   .chips-linha .dir{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
     color:var(--mu2);letter-spacing:.02em}
+  #tag-versoes-fontes{max-width:min(100%,720px);white-space:normal;height:auto;min-height:20px;
+    line-height:1.35;font-weight:500}
   .cartao{background:var(--p);border:1px solid var(--ln);border-radius:8px;
     backdrop-filter:blur(10px);position:relative;overflow:hidden}
   .cartao::before{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;
@@ -141,16 +143,27 @@
     border:2px solid #0a1018;min-width:48px}
   .tabela-scroller::-webkit-scrollbar-thumb:hover{background:#6a8499}
   .tabela-scroller::-webkit-scrollbar-corner{background:#0a1018}
-  table{border-collapse:collapse;width:100%}
-  th,td{padding:7px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
-  th{color:var(--mu2);font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+  table{border-collapse:collapse}
+  th,td{padding:7px 8px;text-align:left;font-variant-numeric:tabular-nums}
+  th{color:var(--mu2);font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;
+    white-space:normal;line-height:1.35;vertical-align:bottom}
   th:first-child,td:first-child{padding-left:15px}
   th:last-child,td:last-child{padding-right:15px}
   td{border-top:1px solid var(--ln);font-size:11px;vertical-align:top}
-  td.car{font-family:'IBM Plex Mono',monospace;font-size:11px}
-  /* Condição e sobreposições vêm do cadastro em maiúsculas; alinha “não informado”. */
-  #lote-tabela tbody td:nth-child(2),
-  #lote-tabela tbody td:nth-child(3){text-transform:uppercase}
+  td.car{font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap}
+  #lote-tabela{table-layout:fixed;width:max-content;min-width:100%}
+  #lote-tabela col.col-car{width:13.5rem}
+  #lote-tabela col.col-cond{width:8.75rem}
+  #lote-tabela col.col-sob{width:10.5rem}
+  #lote-tabela col.col-emb{width:11rem}
+  #lote-tabela col.col-prodes,#lote-tabela col.col-deter{width:5.5rem}
+  #lote-tabela col.col-app{width:6.25rem}
+  #lote-tabela col.col-mb{width:9rem}
+  #lote-tabela td.col-texto,#lote-tabela th.col-texto{
+    white-space:normal;word-break:break-word;line-height:1.45;hyphens:auto}
+  #lote-tabela td.col-compacta,#lote-tabela th.col-compacta{
+    white-space:nowrap;font-size:10px;line-height:1.35}
+  #lote-tabela tbody td.col-sobrep{text-transform:uppercase;font-size:10px}
   td .sub2{display:block;color:var(--mu2);font-size:10px;margin-top:2px;white-space:normal;
     text-transform:none}
   tbody tr{cursor:pointer}
@@ -227,7 +240,6 @@
   <div class="trilha">Terralens / <b>Triagem em lote</b></div>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
-    <span class="pill" id="tag-versoes-fontes">Versões do dado: —</span>
   </div>
 </header>
 <main id="conteudo">
@@ -245,6 +257,7 @@
   <div class="chips-linha">
     <span class="chip cy" id="chip-lote">Lote a carregar…</span>
     <span class="chip">Sem score de conformidade</span>
+    <span class="chip" id="tag-versoes-fontes">Snapshots dos dados: —</span>
     <span class="dir">Fatos com origem explícita; não equivalem a uma certidão</span>
   </div>
 
@@ -268,16 +281,26 @@
         <div class="tabela-scroller">
         <div class="tabela-hscroll" tabindex="0" role="region" aria-label="Rolagem horizontal da tabela de triagem">
         <table id="lote-tabela">
+          <colgroup>
+            <col class="col-car">
+            <col class="col-cond">
+            <col class="col-sob">
+            <col class="col-emb">
+            <col class="col-prodes">
+            <col class="col-deter">
+            <col class="col-app">
+            <col class="col-mb">
+          </colgroup>
           <thead>
             <tr>
-              <th data-leigo="Registro CAR" data-tecnico="registro_car">Registro CAR</th>
-              <th data-leigo="Condição no cadastro" data-tecnico="condicao_wfs">Condição no cadastro</th>
-              <th data-leigo="Coincidências de perímetro" data-tecnico="sobreposicoes_csv">Coincidências de perímetro</th>
-              <th data-leigo="Embargo (cadastro + IBAMA)" data-tecnico="embargo_sicar / termos_ibama">Embargo (cadastro + IBAMA)</th>
-              <th data-leigo="Desmatamento PRODES (2020–2025)" data-tecnico="prodes_2020_2025_poligonos_intersectantes">Desmatamento PRODES (2020–2025)</th>
-              <th data-leigo="Alertas DETER (2024–2026)" data-tecnico="deter_2024_2026_desmatamento_intersectante">Alertas DETER (2024–2026)</th>
-              <th data-leigo="Área de preservação a recompor" data-tecnico="app_a_recompor_ha">Área de preservação a recompor</th>
-              <th data-leigo="Alertas MapBiomas (validados)" data-tecnico="alertas_mapbiomas_validados">Alertas MapBiomas (validados)</th>
+              <th class="col-car" data-leigo="Registro CAR" data-tecnico="registro_car">Registro CAR</th>
+              <th class="col-texto col-cond" data-leigo="Condição no cadastro" data-tecnico="condicao_wfs">Condição</th>
+              <th class="col-texto col-sobrep col-sob" data-leigo="Coincidências de perímetro" data-tecnico="sobreposicoes_csv">Coincidências</th>
+              <th class="col-texto col-emb" data-leigo="Embargo (cadastro + IBAMA)" data-tecnico="embargo_sicar / termos_ibama">Embargo</th>
+              <th class="col-compacta col-prodes" data-leigo="Desmatamento PRODES (2020–2025)" data-tecnico="prodes_2020_2025_poligonos_intersectantes">PRODES</th>
+              <th class="col-compacta col-deter" data-leigo="Alertas DETER (2024–2026)" data-tecnico="deter_2024_2026_desmatamento_intersectante">DETER</th>
+              <th class="col-compacta col-app" data-leigo="Área de preservação a recompor" data-tecnico="app_a_recompor_ha">APP recompor</th>
+              <th class="col-texto col-mb" data-leigo="Alertas MapBiomas (validados)" data-tecnico="alertas_mapbiomas_validados">MapBiomas</th>
             </tr>
           </thead>
           <tbody id="lote-body"></tbody>
@@ -355,8 +378,31 @@ function numero(valor) {
   return isNaN(n) ? null : n;
 }
 
-function exibirAusenciaLote(texto, colunaCadastro) {
-  if (texto !== "não informado") return texto;
+function legivelColunaLote(coluna, texto) {
+  if (window.TerralensLeigo) {
+    if (coluna === "condicao_wfs") {
+      return TerralensLeigo.legivelCondicaoCadastro(texto);
+    }
+    if (coluna === "sobreposicoes_csv" && texto && texto !== "não informado") {
+      return String(texto)
+        .split(" | ")
+        .map(function (parte) {
+          var pedaco = parte.split(":");
+          if (pedaco.length < 2) {
+            return TerralensLeigo.legivelSobreposicao(parte.trim());
+          }
+          var nome = pedaco[0].trim();
+          return TerralensLeigo.legivelSobreposicao(nome) + ": " + pedaco.slice(1).join(":").trim();
+        })
+        .join(" | ");
+    }
+  }
+  return texto;
+}
+
+function exibirAusenciaLote(texto, colunaCadastro, coluna) {
+  var exibido = coluna ? legivelColunaLote(coluna, texto) : texto;
+  if (exibido !== "não informado") return exibido;
   return colunaCadastro ? "não informado" : "Não informado";
 }
 
@@ -411,8 +457,7 @@ function celulaMapBiomas(linha) {
 
 function desenharLote(d) {
   if ((d.fontes || []).length && window.TerralensFontes) {
-    $("tag-versoes-fontes").textContent =
-      "Versões do dado: " + TerralensFontes.formatarLinhaVersoesFontes(d.fontes);
+    TerralensFontes.aplicarTagVersoesFontes($("tag-versoes-fontes"), d.fontes);
   }
   imoveis = d.imoveis || [];
   const linhas = d.linhas || [];
@@ -434,19 +479,26 @@ function desenharLote(d) {
     tr.tabIndex = 0;
     tr.dataset.cod = linha.registro_car;
     const celulas = [
-      ["car", linha.registro_car],
-      ["", linha.condicao_wfs],
-      ["", linha.sobreposicoes_csv],
-      ["", celulaEmbargo(linha)],
-      ["", celulaContagem(linha.prodes_2020_2025_poligonos_intersectantes, "polígono intersectante", "polígonos intersectantes")],
-      ["", celulaContagem(linha.deter_2024_2026_desmatamento_intersectante, "alerta intersectante", "alertas intersectantes")],
-      ["", celulaApp(linha.app_a_recompor_ha)],
-      ["", celulaMapBiomas(linha)]
+      { col: "car", cls: "car", texto: linha.registro_car },
+      { col: "condicao_wfs", cls: "col-texto col-cond", texto: linha.condicao_wfs },
+      { col: "sobreposicoes_csv", cls: "col-texto col-sobrep col-sob", texto: linha.sobreposicoes_csv },
+      { col: "embargo", cls: "col-texto col-emb", texto: celulaEmbargo(linha) },
+      { col: "prodes", cls: "col-compacta", texto: celulaContagem(linha.prodes_2020_2025_poligonos_intersectantes, "polígono", "polígonos") },
+      { col: "deter", cls: "col-compacta", texto: celulaContagem(linha.deter_2024_2026_desmatamento_intersectante, "alerta", "alertas") },
+      { col: "app", cls: "col-compacta", texto: celulaApp(linha.app_a_recompor_ha) },
+      { col: "mb", cls: "col-texto col-mb", texto: celulaMapBiomas(linha) }
     ];
-    celulas.forEach(([classe, texto], i) => {
+    celulas.forEach((cel, i) => {
       const td = document.createElement("td");
-      if (classe) td.className = classe;
-      td.textContent = exibirAusenciaLote(texto, i === 1 || i === 2);
+      td.className = cel.cls;
+      const texto = exibirAusenciaLote(
+        cel.texto,
+        i >= 1 && i <= 2,
+        cel.col === "car" || cel.col === "embargo" || cel.col === "prodes" || cel.col === "deter" || cel.col === "app" || cel.col === "mb" ? "" : cel.col
+      );
+      td.textContent = texto;
+      if (cel.col === "embargo" && texto.length > 48) td.title = texto;
+      if (cel.col === "mb" && texto.length > 40) td.title = texto;
       tr.appendChild(td);
     });
     tr.addEventListener("click", () => selecionar(linha.registro_car));
@@ -466,7 +518,10 @@ function valorExibicao(fato) {
 }
 
 function textoValorRastreabilidade(fato) {
-  const bruto = valorExibicao(fato);
+  let bruto = valorExibicao(fato);
+  if (window.TerralensLeigo) {
+    bruto = TerralensLeigo.legivelValorFato(fato.tipo_fato, bruto);
+  }
   if (bruto === "não informado") return "Não informado";
   return bruto + (fato.unidade ? " " + fato.unidade : "");
 }

@@ -81,6 +81,14 @@
     cod_municipio_ibge: "Município"
   };
 
+  /* Códigos oficiais status_imovel (Portaria MAPA 121/2021). */
+  var STATUS_CADASTRO = {
+    AT: "Ativo",
+    PE: "Pendente",
+    SU: "Suspenso",
+    CA: "Cancelado"
+  };
+
   var ROTULOS_FATO = {
     condicao_wfs: "Condição no cadastro",
     situacao_wfs: "Situação no cadastro",
@@ -105,6 +113,39 @@
 
   function legivelSobreposicao(nome) {
     return SOBREPOSICAO[nome] || nome;
+  }
+
+  function legivelSituacaoCadastro(codigo) {
+    var c = String(codigo || "").trim().toUpperCase();
+    if (!c) return "não informado";
+    if (STATUS_CADASTRO[c]) return STATUS_CADASTRO[c];
+    return String(codigo).trim();
+  }
+
+  function legivelCondicaoCadastro(texto) {
+    var t = String(texto || "").trim();
+    if (!t || t === "não informado") return "não informado";
+    var cod = t.toUpperCase();
+    if (STATUS_CADASTRO[cod]) return STATUS_CADASTRO[cod];
+    var n = t.toLowerCase();
+    if (n.indexOf("cancelado") >= 0) {
+      return n.indexOf("judicial") >= 0
+        ? "Cancelado · judicial"
+        : "Cancelado · administrativa";
+    }
+    if (n.indexOf("aguardando análise") >= 0) return "Aguardando análise";
+    if (n.indexOf("aguardando regularização") >= 0) return "Aguarda regularização";
+    if (n.indexOf("aguardando atendimento") >= 0) return "Aguarda notificação";
+    if (n.indexOf("em conformidade") >= 0) return "Em conformidade";
+    if (n.indexOf("em regularização") >= 0) return "Em regularização";
+    if (n.indexOf("em análise") >= 0) return "Em análise";
+    return t;
+  }
+
+  function legivelValorFato(tipo, valor) {
+    if (tipo === "situacao_wfs") return legivelSituacaoCadastro(valor);
+    if (tipo === "condicao_wfs") return legivelCondicaoCadastro(valor);
+    return textoValor(valor);
   }
 
   function legivelValorFiltro(campo, valor) {
@@ -148,6 +189,9 @@
 
   global.TerralensLeigo = {
     legivelSobreposicao: legivelSobreposicao,
+    legivelSituacaoCadastro: legivelSituacaoCadastro,
+    legivelCondicaoCadastro: legivelCondicaoCadastro,
+    legivelValorFato: legivelValorFato,
     legivelValorFiltro: legivelValorFiltro,
     rotuloFiltro: rotuloFiltro,
     rotuloColuna: rotuloColuna,
