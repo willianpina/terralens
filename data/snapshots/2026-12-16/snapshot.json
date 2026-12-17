@@ -1,0 +1,28 @@
+{
+  "snapshot_id": "2026-12-16",
+  "municipio": {
+    "nome": "Rondonopolis",
+    "uf": "MT",
+    "cod_municipio_ibge": "5107602"
+  },
+  "srid_padrao_suposto": 4674,
+  "arquivos": [
+    "rondonopolis_imoveis.geojson",
+    "rondonopolis_temas.csv",
+    "rondonopolis_sobrep.csv",
+    "ibama_embargos_rondonopolis_lista_permitida.json",
+    "tb_yearly_deforestation.geojson",
+    "tb_prodes-cerrado-nb.geojson",
+    "tb_deter_amz.geojson",
+    "tb_deter-cerrado-nb.geojson",
+    "tb_mun.geojson",
+    "wfs/app_recompor_por_imovel.csv",
+    "metricas.json",
+    "triagem-publica.csv"
+  ],
+  "proibidos": [
+    "ibama_termo_embargo.csv",
+    "ibama_embargos_rondonopolis_sem_pii.json"
+  ],
+  "nota": "Coletado por scripts/coletar_snapshot_municipio.py; camadas INPE = réplica do snapshot Sorriso (mesmas fontes INPE regionais)."
+}
