@@ -342,6 +342,35 @@ def test_aviso_cobertura_mapbiomas_derivado_dos_dados(con_exec) -> None:
     assert "Sorriso-MT" not in fonte
 
 
+def test_resumo_mapbiomas_usa_snapshot_por_municipio(con_exec) -> None:
+    """Vários snapshots MapBiomas: o resumo segue a cobertura do IBGE consultado."""
+    con_exec.execute(
+        """
+        INSERT INTO mapbiomas_cobertura
+        (cod_municipio_ibge, territory_id, cod_imovel, resposta_api, snapshot_id, data_acesso)
+        VALUES ('5107602', 17423, NULL, 'snapshot', '2026-12-16', '2026-12-16')
+        """
+    )
+    con_exec.execute(
+        "INSERT INTO alerta_mapbiomas_municipio VALUES (900001, '5107602', '2026-12-16')"
+    )
+    try:
+        sorriso = resumo_municipio(con_exec, "5107925")
+        rondon = resumo_municipio(con_exec, "5107602")
+        assert sorriso["mapbiomas"]["alertas_municipio_total"] == 80
+        assert "02/12/2026" in sorriso["mapbiomas"]["citacao"]
+        assert rondon["mapbiomas"]["alertas_municipio_total"] == 1
+        assert "16/12/2026" in rondon["mapbiomas"]["citacao"]
+    finally:
+        con_exec.execute(
+            "DELETE FROM alerta_mapbiomas_municipio "
+            "WHERE cod_municipio_ibge = '5107602'"
+        )
+        con_exec.execute(
+            "DELETE FROM mapbiomas_cobertura WHERE cod_municipio_ibge = '5107602'"
+        )
+
+
 def test_resumo_mapbiomas_fonte_municipio(con_exec) -> None:
     """Correção 2, item 2: resumo publica 80 (fonte) e 69 (município ∩ WFS).
 

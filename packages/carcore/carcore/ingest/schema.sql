@@ -20,6 +20,12 @@ CREATE TABLE IF NOT EXISTS fonte_snapshot (
   snapshot_id VARCHAR NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS municipio (
+  cod_municipio_ibge VARCHAR PRIMARY KEY,
+  nome VARCHAR NOT NULL,
+  uf VARCHAR
+);
+
 CREATE TABLE IF NOT EXISTS imovel (
   cod_imovel VARCHAR PRIMARY KEY,
   uf VARCHAR,

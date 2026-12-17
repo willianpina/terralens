@@ -47,12 +47,37 @@ def _tabela_existe(con: Any, nome: str) -> bool:
     return bool(row and row[0])
 
 
-def _data_extracao(con: Any) -> tuple[str, str]:
-    """(dd/mm/aaaa, AAAA-MM-DD) a partir da cobertura/manifest registado."""
+def _cod_municipio_imovel(con: Any, cod_imovel: str) -> str | None:
+    if not _tabela_existe(con, "imovel"):
+        return None
     row = con.execute(
-        "SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura "
-        "WHERE data_acesso IS NOT NULL LIMIT 1"
+        "SELECT cod_municipio_ibge FROM imovel WHERE cod_imovel = ?",
+        [cod_imovel],
     ).fetchone()
+    if row is None or row[0] is None:
+        return None
+    return str(row[0])
+
+
+def _data_extracao(
+    con: Any, cod_municipio_ibge: str | None = None
+) -> tuple[str, str]:
+    """(dd/mm/aaaa, snapshot_id MapBiomas) da cobertura do município ou global."""
+    if cod_municipio_ibge:
+        row = con.execute(
+            """
+            SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura
+            WHERE cod_municipio_ibge = ? AND data_acesso IS NOT NULL
+            ORDER BY snapshot_id DESC
+            LIMIT 1
+            """,
+            [str(cod_municipio_ibge)],
+        ).fetchone()
+    else:
+        row = con.execute(
+            "SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura "
+            "WHERE data_acesso IS NOT NULL ORDER BY snapshot_id DESC LIMIT 1"
+        ).fetchone()
     if not row:
         return "não informado", "não informado"
     bruto = str(row[0])
@@ -178,7 +203,8 @@ def materializar_fato_indicio_outra_versao(
     texto = indicio_outra_versao_car(con, cod_imovel)
     if not texto:
         return None
-    data_br, _snap = _data_extracao(con)
+    ibge = _cod_municipio_imovel(con, cod_imovel)
+    data_br, _snap = _data_extracao(con, ibge)
     ids = json.dumps([snapshot_id, mapbiomas_snapshot_id], ensure_ascii=False)
     return {
         "cod_imovel": cod_imovel,
@@ -222,9 +248,38 @@ def materializar_fato_t12(
     }
 
 
+def codigos_materializar_r13(
+    con: Any,
+    cod_municipio_ibge: str,
+    codigos_triagem: list[str],
+) -> list[str]:
+    """Lote editorial ∪ imóveis com vínculo MapBiomas no município (T-12)."""
+    codigos = {str(c).strip() for c in codigos_triagem if str(c).strip()}
+    if _tabela_existe(con, "alerta_mapbiomas_imovel") and _tabela_existe(
+        con, "imovel"
+    ):
+        for (cod,) in con.execute(
+            """
+            SELECT DISTINCT ami.cod_imovel
+            FROM alerta_mapbiomas_imovel ami
+            JOIN imovel i ON i.cod_imovel = ami.cod_imovel
+            WHERE i.cod_municipio_ibge = ?
+            """,
+            [str(cod_municipio_ibge)],
+        ).fetchall():
+            codigos.add(str(cod))
+    return sorted(codigos)
+
+
+def snapshot_mapbiomas_municipio(con: Any, cod_municipio_ibge: str) -> str | None:
+    _, snap = _data_extracao(con, cod_municipio_ibge)
+    return None if snap == "não informado" else snap
+
+
 def alertas_do_imovel(con: Any, cod_imovel: str) -> dict[str, Any]:
     """Estado R13 de um imóvel: com_alertas, sem_alertas ou nao_consultado."""
-    data_br, snapshot_id = _data_extracao(con)
+    ibge = _cod_municipio_imovel(con, cod_imovel)
+    data_br, snapshot_id = _data_extracao(con, ibge)
     citacao = f"{CITACAO_FONTE}, acessado em {data_br}"
     corte = corte_r13()
     quantidade = contar_alertas_validados(con, cod_imovel)
