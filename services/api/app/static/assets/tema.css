@@ -415,3 +415,40 @@ header > .btn-tema:focus-visible {
     min-height: 32px;
   }
 }
+
+/* Rail (estilo Palantir): tooltips medidas na viewport — classes .tip-ancora-* (tema.js). */
+@media (min-width: 721px) {
+  .rail > a .tip,
+  .rail > span .tip {
+    max-height: min(16rem, calc(100vh - 1rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .rail .tip.tip-ancora-centro {
+    top: 50%;
+    bottom: auto;
+    margin-top: -28px;
+  }
+
+  .rail .tip.tip-ancora-base {
+    top: auto;
+    bottom: 0;
+    margin-top: 0;
+  }
+
+  .rail .tip.tip-ancora-topo {
+    top: 0;
+    bottom: auto;
+    margin-top: 0;
+  }
+
+  /* Fallback sem JS: ícone do rodapé já nasce ancorado pela base. */
+  .rail > a.fim .tip:not([class*="tip-ancora-"]),
+  .rail > span.fim .tip:not([class*="tip-ancora-"]) {
+    top: auto;
+    bottom: 0;
+    margin-top: 0;
+  }
+}

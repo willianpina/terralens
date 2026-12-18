@@ -161,4 +161,65 @@ window.TerralensTema = {
   definir: definirTema,
 };
 
-document.addEventListener("DOMContentLoaded", injetarBotaoTema);
+var RAIL_TIP_DESKTOP = window.matchMedia("(min-width: 721px)");
+
+function reiniciarTipRail(tip) {
+  tip.classList.remove("tip-ancora-centro", "tip-ancora-base", "tip-ancora-topo");
+  tip.style.visibility = "";
+}
+
+function posicionarTipRail(ancora) {
+  if (!RAIL_TIP_DESKTOP.matches) return;
+  var tip = ancora.querySelector(":scope > .tip");
+  if (!tip) return;
+  reiniciarTipRail(tip);
+  tip.classList.add(
+    ancora.classList.contains("fim") ? "tip-ancora-base" : "tip-ancora-centro"
+  );
+  tip.style.visibility = "visible";
+  var margem = 8;
+  var rect = tip.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight - margem) {
+    tip.classList.remove("tip-ancora-centro", "tip-ancora-topo");
+    tip.classList.add("tip-ancora-base");
+    rect = tip.getBoundingClientRect();
+  }
+  if (rect.top < margem) {
+    tip.classList.remove("tip-ancora-centro", "tip-ancora-base");
+    tip.classList.add("tip-ancora-topo");
+  }
+  tip.style.visibility = "";
+}
+
+function ancoraTipRail(ev) {
+  var rail = ev.currentTarget;
+  var ancora = ev.target.closest(".rail > a, .rail > span");
+  if (!ancora || !rail.contains(ancora)) return;
+  if (ancora.querySelector(":scope > .tip")) posicionarTipRail(ancora);
+}
+
+function limparTipRail(ev) {
+  var rail = ev.currentTarget;
+  var ancora = ev.target.closest(".rail > a, .rail > span");
+  if (!ancora || !rail.contains(ancora)) return;
+  var tip = ancora.querySelector(":scope > .tip");
+  if (tip) reiniciarTipRail(tip);
+}
+
+function configurarTipsRail() {
+  var rail = document.querySelector(".rail");
+  if (!rail) return;
+  rail.addEventListener("mouseover", ancoraTipRail);
+  rail.addEventListener("focusin", ancoraTipRail);
+  rail.addEventListener("mouseout", limparTipRail);
+  rail.addEventListener("focusout", function (ev) {
+    var ancora = ev.target.closest(".rail > a, .rail > span");
+    if (ancora && ancora.contains(ev.relatedTarget)) return;
+    limparTipRail(ev);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  injetarBotaoTema();
+  configurarTipsRail();
+});
