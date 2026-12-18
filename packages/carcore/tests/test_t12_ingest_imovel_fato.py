@@ -61,7 +61,7 @@ def test_ingest_mapbiomas_grava_fato_t12_em_imovel_fato(tmp_path: Path) -> None:
             "SELECT count(*) FROM imovel_fato "
             "WHERE tipo_fato = 'alertas_mapbiomas_validados'"
         ).fetchone()[0]
-        assert n == 7
+        assert n == 68
         valor = con.execute(
             "SELECT valor FROM imovel_fato "
             "WHERE cod_imovel = ? AND tipo_fato = 'alertas_mapbiomas_validados'",

@@ -97,27 +97,66 @@ def _painel_agregado(con: Any, cod_ibge: str) -> dict[str, Any] | None:
     return json.loads(str(row[0]))
 
 
-def _cobertura_mapbiomas(con: Any) -> dict[str, Any]:
+def _cobertura_mapbiomas(
+    con: Any, cod_municipio_ibge: str | None = None
+) -> dict[str, Any]:
     if not _tabela_existe(con, "mapbiomas_cobertura"):
         return {}
     municipios = [
         str(r[0])
         for r in con.execute(
             "SELECT DISTINCT cod_municipio_ibge FROM mapbiomas_cobertura "
-            "WHERE cod_municipio_ibge IS NOT NULL"
+            "WHERE cod_municipio_ibge IS NOT NULL "
+            "ORDER BY cod_municipio_ibge"
         ).fetchall()
     ]
+    if cod_municipio_ibge:
+        row = con.execute(
+            """
+            SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura
+            WHERE cod_municipio_ibge = ? AND data_acesso IS NOT NULL
+            ORDER BY snapshot_id DESC
+            LIMIT 1
+            """,
+            [str(cod_municipio_ibge)],
+        ).fetchone()
+        if not row:
+            return {
+                "municipios": municipios,
+                "data_acesso": None,
+                "snapshot_id": None,
+                "imoveis_referencia": 0,
+            }
+        snap_mb = str(row[1])
+        n_ref = con.execute(
+            "SELECT count(*) FROM mapbiomas_cobertura "
+            "WHERE cod_imovel IS NOT NULL AND snapshot_id = ?",
+            [snap_mb],
+        ).fetchone()[0]
+        return {
+            "municipios": municipios,
+            "data_acesso": row[0],
+            "snapshot_id": snap_mb,
+            "imoveis_referencia": int(n_ref),
+        }
     row = con.execute(
         "SELECT data_acesso, snapshot_id FROM mapbiomas_cobertura "
-        "WHERE data_acesso IS NOT NULL LIMIT 1"
+        "WHERE data_acesso IS NOT NULL ORDER BY snapshot_id DESC LIMIT 1"
     ).fetchone()
-    n_ref = con.execute(
-        "SELECT count(*) FROM mapbiomas_cobertura WHERE cod_imovel IS NOT NULL"
-    ).fetchone()[0]
+    snap_mb = str(row[1]) if row and row[1] else None
+    n_ref = (
+        con.execute(
+            "SELECT count(*) FROM mapbiomas_cobertura "
+            "WHERE cod_imovel IS NOT NULL AND snapshot_id = ?",
+            [snap_mb],
+        ).fetchone()[0]
+        if snap_mb
+        else 0
+    )
     return {
         "municipios": municipios,
         "data_acesso": row[0] if row else None,
-        "snapshot_id": row[1] if row else None,
+        "snapshot_id": snap_mb,
         "imoveis_referencia": int(n_ref),
     }
 
@@ -350,8 +389,56 @@ def geometrias_do_geojson(codigos: list[str], caminho: str | Path) -> dict[str, 
     return {cod: indice[cod] for cod in unicos if cod in indice}
 
 
+def _metadados_municipio(con: Any, cod_ibge: str) -> dict[str, str]:
+    nome = "não informado"
+    uf = "não informado"
+    if _tabela_existe(con, "municipio"):
+        row = con.execute(
+            "SELECT nome, uf FROM municipio WHERE cod_municipio_ibge = ?",
+            [cod_ibge],
+        ).fetchone()
+        if row:
+            nome = str(row[0] or nome)
+            if row[1] is not None and str(row[1]).strip():
+                uf = str(row[1])
+    if uf == "não informado":
+        linha = con.execute(
+            "SELECT max(uf) FROM imovel WHERE cod_municipio_ibge = ?",
+            [cod_ibge],
+        ).fetchone()
+        if linha and linha[0] is not None and str(linha[0]).strip():
+            uf = str(linha[0])
+    return {"nome_municipio": nome, "uf": uf}
+
+
 def municipios_disponiveis(con: Any) -> dict[str, Any]:
     """Municípios com imóveis na base ingerida (lista fechada da demo)."""
+    if _tabela_existe(con, "municipio"):
+        rows = con.execute(
+            """
+            SELECT i.cod_municipio_ibge,
+              coalesce(max(m.nome), 'não informado') AS nome,
+              coalesce(max(m.uf), max(i.uf), 'não informado') AS uf,
+              count(*) AS n
+            FROM imovel i
+            LEFT JOIN municipio m ON m.cod_municipio_ibge = i.cod_municipio_ibge
+            WHERE i.cod_municipio_ibge IS NOT NULL
+              AND trim(i.cod_municipio_ibge) <> ''
+            GROUP BY i.cod_municipio_ibge
+            ORDER BY i.cod_municipio_ibge
+            """
+        ).fetchall()
+        return {
+            "municipios": [
+                {
+                    "cod_municipio_ibge": str(cod),
+                    "nome_municipio": str(nome),
+                    "uf": str(uf) if uf is not None else "não informado",
+                    "wfs_imoveis": int(n),
+                }
+                for cod, nome, uf, n in rows
+            ]
+        }
     rows = con.execute(
         "SELECT cod_municipio_ibge, max(uf) AS uf, count(*) AS n "
         "FROM imovel "
@@ -363,6 +450,7 @@ def municipios_disponiveis(con: Any) -> dict[str, Any]:
         "municipios": [
             {
                 "cod_municipio_ibge": str(cod),
+                "nome_municipio": "não informado",
                 "uf": str(uf) if uf is not None else "não informado",
                 "wfs_imoveis": int(n),
             }
@@ -472,8 +560,11 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         for mes in range(1, 13)
     ]
 
+    meta_mun = _metadados_municipio(con, cod_ibge)
     resultado: dict[str, Any] = {
         "cod_municipio_ibge": cod_ibge,
+        "nome_municipio": meta_mun["nome_municipio"],
+        "uf": meta_mun["uf"],
         "wfs_imoveis": int(wfs),
         "temas_codigos": int(temas),
         "sobreposicao_origem": sobrep,
@@ -486,8 +577,10 @@ def resumo_municipio(con: Any, cod_ibge: str) -> dict[str, Any]:
         "ms": int((time.perf_counter() - inicio) * 1000),
     }
 
-    cobertura = _cobertura_mapbiomas(con)
-    if cod_ibge in set(cobertura.get("municipios", [])):
+    cobertura = _cobertura_mapbiomas(con, cod_ibge)
+    if cod_ibge in set(cobertura.get("municipios", [])) and cobertura.get(
+        "snapshot_id"
+    ):
         # Totais públicos do resumo: só a FONTE DO MUNICÍPIO. Alertas que
         # só existem no ficheiro de referência (ex.: 1039437) nunca entram
         # aqui; a união 81 é o acervo da R13 por imóvel, não total público.

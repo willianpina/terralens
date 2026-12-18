@@ -17,8 +17,10 @@ from carcore.fatos.imovel_fato import materializar_imovel_fato
 from carcore.fatos.r3_equivalencia import _calcular_um, materializar_r3
 from carcore.fatos.r7_corte import DATA_CORTE_DETER_PADRAO
 from carcore.fatos.r13_mapbiomas import (
+    codigos_materializar_r13,
     materializar_fato_indicio_outra_versao,
     materializar_fato_t12,
+    snapshot_mapbiomas_municipio,
 )
 from carcore.fontes import dadosgov_sobreposicao, dadosgov_temas, ibama, inpe, wfs_sicar
 from carcore.fontes.dadosgov_temas import deduplicar_temas, normalizar_linha_temas
@@ -45,6 +47,86 @@ def _to_float(valor: Any) -> float | None:
 def _carregar_schema(con: Any) -> None:
     sql = SCHEMA_SQL.read_text(encoding="utf-8")
     con.execute(sql)
+
+
+def _gravar_fatos_r13(
+    con: Any,
+    *,
+    cod_municipio_ibge: str,
+    codigos_triagem: list[str],
+    snapshot_id: str,
+    mapbiomas_dir: Path | None,
+) -> None:
+    """T-12 / indício R13: lote editorial + imóveis com alertas no município."""
+    if mapbiomas_dir is None:
+        return
+    mb_snap = snapshot_mapbiomas_municipio(con, cod_municipio_ibge) or Path(
+        mapbiomas_dir
+    ).name
+    for cod in codigos_materializar_r13(con, cod_municipio_ibge, codigos_triagem):
+        fato_r13 = materializar_fato_t12(
+            con,
+            cod,
+            snapshot_id=snapshot_id,
+            mapbiomas_snapshot_id=mb_snap,
+        )
+        fatos_r13 = [fato_r13] if fato_r13 is not None else []
+        fato_indicio = materializar_fato_indicio_outra_versao(
+            con,
+            cod,
+            snapshot_id=snapshot_id,
+            mapbiomas_snapshot_id=mb_snap,
+        )
+        if fato_indicio is not None:
+            fatos_r13.append(fato_indicio)
+        for fato_mb in fatos_r13:
+            con.execute(
+                """
+                INSERT OR REPLACE INTO imovel_fato
+                (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
+                 snapshot_ids, regra)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    fato_mb["cod_imovel"],
+                    fato_mb["tipo_fato"],
+                    fato_mb["valor"],
+                    fato_mb.get("unidade"),
+                    fato_mb.get("fonte"),
+                    fato_mb.get("data_fonte"),
+                    fato_mb["snapshot_ids"],
+                    fato_mb["regra"],
+                ],
+            )
+
+
+def _registrar_municipio(con: Any, snap_dir: Path) -> None:
+    meta_path = snap_dir / "snapshot.json"
+    if not meta_path.is_file():
+        return
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    mun = meta.get("municipio") or {}
+    cod = str(mun.get("cod_municipio_ibge") or "").strip()
+    nome = str(mun.get("nome") or "").strip()
+    if not cod or not nome:
+        return
+    uf = str(mun.get("uf") or "").strip() or None
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS municipio (
+          cod_municipio_ibge VARCHAR PRIMARY KEY,
+          nome VARCHAR NOT NULL,
+          uf VARCHAR
+        )
+        """
+    )
+    con.execute(
+        """
+        INSERT OR REPLACE INTO municipio (cod_municipio_ibge, nome, uf)
+        VALUES (?, ?, ?)
+        """,
+        [cod, nome, uf],
+    )
 
 
 def _registrar_manifest(con: Any, snap_dir: Path, snapshot_id: str) -> None:
@@ -691,6 +773,7 @@ def ingerir_snapshot(
     con = connect(db_path)
     _carregar_schema(con)
     _registrar_manifest(con, snap_dir, snapshot_id)
+    _registrar_municipio(con, snap_dir)
 
     _inserir_imoveis(con, snap_dir, snapshot_id, cod_municipio_ibge)
     n_imoveis = con.execute("SELECT count(*) FROM imovel").fetchone()[0]
@@ -798,43 +881,13 @@ def ingerir_snapshot(
                     fato["regra"],
                 ],
             )
-    if mapbiomas_dir is not None:
-        mb_snap = Path(mapbiomas_dir).name
-        for cod in codigos_triagem:
-            fato_r13 = materializar_fato_t12(
-                con,
-                cod,
-                snapshot_id=snapshot_id,
-                mapbiomas_snapshot_id=mb_snap,
-            )
-            fatos_r13 = [fato_r13] if fato_r13 is not None else []
-            fato_indicio = materializar_fato_indicio_outra_versao(
-                con,
-                cod,
-                snapshot_id=snapshot_id,
-                mapbiomas_snapshot_id=mb_snap,
-            )
-            if fato_indicio is not None:
-                fatos_r13.append(fato_indicio)
-            for fato_mb in fatos_r13:
-                con.execute(
-                    """
-                    INSERT OR REPLACE INTO imovel_fato
-                    (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
-                     snapshot_ids, regra)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    [
-                        fato_mb["cod_imovel"],
-                        fato_mb["tipo_fato"],
-                        fato_mb["valor"],
-                        fato_mb.get("unidade"),
-                        fato_mb.get("fonte"),
-                        fato_mb.get("data_fonte"),
-                        fato_mb["snapshot_ids"],
-                        fato_mb["regra"],
-                    ],
-                )
+    _gravar_fatos_r13(
+        con,
+        cod_municipio_ibge=cod_municipio_ibge,
+        codigos_triagem=codigos_triagem,
+        snapshot_id=snapshot_id,
+        mapbiomas_dir=Path(mapbiomas_dir) if mapbiomas_dir is not None else None,
+    )
     if codigos_municipio:
         con.execute(
             "INSERT OR REPLACE INTO ingest_stats VALUES ('imovel_fato', ?)",
@@ -915,6 +968,7 @@ def ingerir_municipio_adicional(
 
     con = connect(db_path)
     _registrar_manifest(con, snap_dir, snapshot_id)
+    _registrar_municipio(con, snap_dir)
     _inserir_imoveis(con, snap_dir, snapshot_id, cod_municipio_ibge)
     _inserir_temas(con, snap_dir, snapshot_id)
     _inserir_embargos(con, snap_dir, snapshot_id)
@@ -1000,43 +1054,18 @@ def ingerir_municipio_adicional(
                 ],
             )
 
-    if mapbiomas_dir is not None and codigos_triagem:
-        mb_snap = Path(mapbiomas_dir).name
-        for cod in codigos_triagem:
-            fato_r13 = materializar_fato_t12(
-                con,
-                cod,
-                snapshot_id=snapshot_id,
-                mapbiomas_snapshot_id=mb_snap,
-            )
-            fatos_r13 = [fato_r13] if fato_r13 is not None else []
-            fato_indicio = materializar_fato_indicio_outra_versao(
-                con,
-                cod,
-                snapshot_id=snapshot_id,
-                mapbiomas_snapshot_id=mb_snap,
-            )
-            if fato_indicio is not None:
-                fatos_r13.append(fato_indicio)
-            for fato_mb in fatos_r13:
-                con.execute(
-                    """
-                    INSERT OR REPLACE INTO imovel_fato
-                    (cod_imovel, tipo_fato, valor, unidade, fonte, data_fonte,
-                     snapshot_ids, regra)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    [
-                        fato_mb["cod_imovel"],
-                        fato_mb["tipo_fato"],
-                        fato_mb["valor"],
-                        fato_mb.get("unidade"),
-                        fato_mb.get("fonte"),
-                        fato_mb.get("data_fonte"),
-                        fato_mb["snapshot_ids"],
-                        fato_mb["regra"],
-                    ],
-                )
+    mapbiomas_extra: Path | None = None
+    if mapbiomas_dir is not None:
+        mapbiomas_extra = Path(mapbiomas_dir)
+    elif (snap_dir / f"mapbiomas_alerta_municipio_{cod_municipio_ibge}.json").is_file():
+        mapbiomas_extra = snap_dir
+    _gravar_fatos_r13(
+        con,
+        cod_municipio_ibge=cod_municipio_ibge,
+        codigos_triagem=codigos_triagem,
+        snapshot_id=snapshot_id,
+        mapbiomas_dir=mapbiomas_extra,
+    )
 
     if codigos_municipio:
         agregados = calcular_agregados_painel(

@@ -146,6 +146,19 @@ def construir_banco():
     carregar_mapbiomas(con, SNAP_MB)
     con.execute(
         """
+        CREATE TABLE IF NOT EXISTS municipio (
+          cod_municipio_ibge VARCHAR PRIMARY KEY,
+          nome VARCHAR NOT NULL,
+          uf VARCHAR
+        )
+        """
+    )
+    con.execute(
+        "INSERT OR REPLACE INTO municipio VALUES (?, ?, ?)",
+        [COD_SORRISO, "Sorriso", "MT"],
+    )
+    con.execute(
+        """
         CREATE TABLE IF NOT EXISTS municipio_painel_agregado (
           cod_municipio_ibge VARCHAR NOT NULL,
           snapshot_id VARCHAR NOT NULL,

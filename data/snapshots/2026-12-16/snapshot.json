@@ -18,11 +18,12 @@
     "tb_mun.geojson",
     "wfs/app_recompor_por_imovel.csv",
     "metricas.json",
-    "triagem-publica.csv"
+    "triagem-publica.csv",
+    "mapbiomas_alerta_municipio_5107602.json"
   ],
   "proibidos": [
     "ibama_termo_embargo.csv",
     "ibama_embargos_rondonopolis_sem_pii.json"
   ],
-  "nota": "Coletado por scripts/coletar_snapshot_municipio.py; camadas INPE = réplica do snapshot Sorriso (mesmas fontes INPE regionais)."
+  "nota": "Coletado por scripts/coletar_snapshot_municipio.py; camadas INPE = réplica do snapshot Sorriso (mesmas fontes INPE regionais). MapBiomas Alerta municipal (5107602, territoryId 17423) coletado em 2026-12-16 via scripts/baixar_mapbiomas_alerta.py --territorio-id 17423."
 }

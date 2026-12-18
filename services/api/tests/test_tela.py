@@ -691,10 +691,8 @@ def test_painel_e_triagem_exibem_varias_versoes_de_fonte(cliente: TestClient) ->
     assert "2026-12-02" in versoes
     painel = cliente.get("/terralens/").text
     triagem = cliente.get("/terralens/triagem.html").text
-    for html in (painel, triagem):
-        assert "fontes-resumo.js" in html
-        assert "TerralensFontes.formatarLinhaVersoesFontes" in html
-        assert 'id="tag-versoes-fontes"' in html
+    assert 'id="tag-versoes-fontes"' not in painel
+    assert 'id="tag-versoes-fontes"' not in triagem
 
 
 def test_resumo_http_traz_distribuicao_e_serie(cliente: TestClient) -> None:

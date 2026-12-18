@@ -113,12 +113,15 @@ def test_lista_municipios_ingeridos(cliente: TestClient) -> None:
     assert "5107925" in ibges
     sorriso = next(m for m in municipios if m["cod_municipio_ibge"] == "5107925")
     assert sorriso["wfs_imoveis"] == 2897
+    assert sorriso.get("nome_municipio") == "Sorriso"
 
 
 def test_resumo_municipio_http(cliente: TestClient) -> None:
     r = cliente.get("/v1/municipios/5107925/resumo")
     assert r.status_code == 200, r.text
     corpo = r.json()
+    assert corpo["nome_municipio"] == "Sorriso"
+    assert corpo["uf"] == "MT"
     assert corpo["wfs_imoveis"] == 2897
     assert corpo["temas_codigos"] == 2260
     assert corpo["sobreposicao_origem"]["TERRAS DA UNIÃO"] == 484

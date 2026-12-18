@@ -153,8 +153,17 @@ def test_mutacao_incluir_aproximado_na_relacao_quebra_producao(
 
     real = imovel_fato_mod._embargos_com_geom
 
-    def relacao_com_aproximado(snap_dir: Path, codigos: list[str]) -> dict[str, str]:
-        rows = real(snap_dir, tipos_ok=frozenset({"poligono", "ponto", "aproximado"}))
+    def relacao_com_aproximado(
+        snap_dir: Path,
+        codigos: list[str],
+        *,
+        cod_municipio_ibge: str | None = None,
+    ) -> dict[str, str]:
+        rows = real(
+            snap_dir,
+            tipos_ok=frozenset({"poligono", "ponto", "aproximado"}),
+            cod_municipio_ibge=cod_municipio_ibge,
+        )
         return imovel_fato_mod._cruzar_embargos_imoveis(snap_dir, codigos, rows)
 
     monkeypatch.setattr(

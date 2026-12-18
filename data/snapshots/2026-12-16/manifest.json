@@ -81,11 +81,57 @@
       "sha256": "e3f680f56d15726536486294231882bda8455d7ec62bbe1707e102fb679ff2ea",
       "tamanho_bytes": 235,
       "srid_suposto": null
+    },
+    {
+      "caminho": "mapbiomas_alerta_municipio_5107602.json",
+      "sha256": "f0bfc69952030d8c83ff9ebdd00b3ad3ee64d82ed7d51761e90de55f8d347800",
+      "tamanho_bytes": 121075,
+      "srid_suposto": null,
+      "fonte": "MapBiomas Alerta (API v2)",
+      "url": "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+      "licenca": "CC BY 4.0"
     }
   ],
   "proibidos_confirmados_ausentes": [
     "ibama_termo_embargo.csv",
     "ibama_embargos_rondonopolis_sem_pii.json"
   ],
-  "nota": "Geometrias sem SRID declarado assumem SIRGAS 2000 / EPSG:4674. Gerado por montar_snapshot.sh a partir de snapshot.json; use verificar_snapshot.sh para conferir."
+  "nota": "Geometrias sem SRID declarado assumem SIRGAS 2000 / EPSG:4674. Gerado por montar_snapshot.sh a partir de snapshot.json; use verificar_snapshot.sh para conferir.",
+  "mapbiomas_alerta": {
+    "fonte": "MapBiomas Alerta (API v2)",
+    "url": "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+    "licenca": "CC BY 4.0",
+    "citacao": "MapBiomas Alerta – Sistema de Validação e Refinamento de Alertas de Desmatamento com Imagens de Alta Resolução: acessado em 2026-12-16 através do link: https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
+    "data_acesso": "2026-12-16",
+    "territoryIds": [
+      17423
+    ],
+    "territorio_confirmacao": {
+      "category": "municipality",
+      "categoryName": "Município",
+      "code": 17423,
+      "name": "MT - Rondonópolis"
+    },
+    "startDate": "2019-01-01",
+    "data_corte_r7": "2024-01-01",
+    "lastAlertPublication": {
+      "publishedAt": "2026-12-15T00:00:00Z",
+      "total": 428
+    },
+    "totalCount": 27,
+    "alertas_total_publicados": 27,
+    "alertas_desde_corte_r7": 5,
+    "arquivo": "mapbiomas_alerta_municipio_5107602.json",
+    "nota": "Só alertas municipais; imóveis de referência (triagem de Sorriso) não foram incluídos neste snapshot."
+  },
+  "territoryIds": [
+    17423
+  ],
+  "territorio_confirmacao": {
+    "category": "municipality",
+    "categoryName": "Município",
+    "code": 17423,
+    "name": "MT - Rondonópolis"
+  },
+  "data_acesso": "2026-12-16"
 }
