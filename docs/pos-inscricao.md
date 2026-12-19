@@ -7,9 +7,15 @@ da URL actual nem entram no vídeo de inscrição (`docs/demo-terralens.md`).
 ## Já entregue no repositório (merge deste épico)
 
 - Painel municipal (**d3-3**), consulta (**d3-1**), triagem (**d3-2**) com
-  snapshots reais (Sorriso-MT) e governança de perguntas fora do escopo CAR.
+  snapshots reais (**Sorriso-MT** + **Rondonópolis-MT**), seletor de município
+  (`GET /v1/municipios`) e governança de perguntas fora do escopo CAR.
 - Modo público sem login; motor R13/T-12, coluna **`alertas_mapbiomas_validados`**
   e indício de área **>1%**; `GET /v1/imoveis/{cod}/alertas-mapbiomas`.
+- Cobertura MapBiomas municipal em **dois** IBGE (Sorriso 02/12/2026; Rondonópolis 16/12/2026).
+- Tema escuro/claro nas telas públicas (PR #19); UI painel/triagem (PRs **#25**, **#26**).
+- Tradutor aberto **Ollama + `qwen2.5:14b`** medido em 18/12/2026 (`docs/avaliacao-nl.md`);
+  README e matriz de custos consolidados (PR **#27**, commit `159b6a4`).
+- S23 fechado: snapshot `2026-12-16`, k6 e `docs/escala.md` (PR **#24**).
 - Acessibilidade WCAG 2.2 AA no código (`docs/acessibilidade.md`, Playwright axe/reflow).
 
 **Na VM demo** ([`docs/publicacoes.md`](publicacoes.md), commit `6baae19` até
@@ -30,8 +36,10 @@ vídeo de inscrição antes dessa republicação.
 ## Fase 2 — operação e escala
 
 - **Quota por IP** ou por utilizador autenticado (hoje o teto de
-  `POST /v1/perguntar` é **global à instância**, padrão **100** no modo
-  público via `TERRALENS_PERGUNTAR_LIMITE`; a cota por IP fica aqui).
+  `POST /v1/perguntar` é **global à instância**; em produção a demo fixa
+  **20 por instância** (contador persistente até esgotar; não é reset diário)
+  via `TERRALENS_PERGUNTAR_LIMITE=20` e `GET /v1/demo`; a cota por
+  IP fica aqui).
 - Monitorização externa (uptime, certificado TLS, alertas de erro 5xx).
 - Pipeline de **atualização de snapshot** (nova data `SNAP_ID`) com ingestão
   reprodutível (`docs/publicar.md`), sem edição manual em `data/snapshots/`.

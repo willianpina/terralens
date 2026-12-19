@@ -88,7 +88,7 @@ Nunca commitar valores reais.
 | `TERRALENS_DUCKDB_PATH` | Sim | Caminho absoluto do `.duckdb` só-leitura |
 | `TERRALENS_MODO_PUBLICO` | Sim | `1` — Admin e OpenAPI ficam 404 |
 | `TERRALENS_MARITACA_API_KEY` | Sim (se tradutor Maritaca) | Secret; não usar `terralens-segredos.json` no host |
-| `TERRALENS_PERGUNTAR_LIMITE` | Não | Defeito **100** no modo público |
+| `TERRALENS_PERGUNTAR_LIMITE` | Não | Sem variável, o código usa **100** no modo público; na **demonstração em produção** defina **`TERRALENS_PERGUNTAR_LIMITE=20`** no `EnvironmentFile` do host (espelhado em `GET /v1/demo` → `"limite": 20`) |
 | `TERRALENS_GEOJSON_PATH` | Não | Recurso local se `spatial` não ler geometria no host |
 
 Ver `.env.example` e `docs/decisao-publicacao-terralens.md`.

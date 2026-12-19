@@ -15,15 +15,22 @@ motor (`/v1/fontes`, rodapé das telas, coluna MapBiomas na triagem).
 | Campo | Valor |
 | --- | --- |
 | **Licença dos dados** | **Creative Commons Attribution 4.0 International (CC BY 4.0)** |
-| **Snapshot congelado** | `data/snapshots/2026-12-02/` |
-| **Acesso registado** | 2026-12-02 via API GraphQL pública |
+| **Cobertura municipal na demo** | Sorriso/MT (`5107925`) — snapshot `2026-12-02`; Rondonópolis/MT (`5107602`) — `mapbiomas_alerta_municipio_5107602.json` no snapshot `2026-12-16` |
+| **Acesso registado** | Sorriso: 2026-12-02 · Rondonópolis: 2026-12-16 (API GraphQL pública) |
 
-**Citação obrigatória** (espelhada em `manifest.json` e em
+**Citações obrigatórias** (espelhadas em `manifest.json`, README §10 e
 `carcore/fatos/r13_mapbiomas.py`):
 
-> MapBiomas Alerta – Sistema de Validação e Refinamento de Alertas de
+> **Sorriso/MT:** MapBiomas Alerta – Sistema de Validação e Refinamento de Alertas de
 > Desmatamento com Imagens de Alta Resolução: acessado em 2026-12-02 através
 > do link: https://plataforma.alerta.mapbiomas.org/api/v2/graphql
+
+> **Rondonópolis/MT:** MapBiomas Alerta – Sistema de Validação e Refinamento de Alertas de
+> Desmatamento com Imagens de Alta Resolução: acessado em 2026-12-16 através
+> do link: https://plataforma.alerta.mapbiomas.org/api/v2/graphql
+
+Totais municipais verificados: Sorriso **80** alertas / **69** cruzados / **63**
+imóveis; Rondonópolis **27** / **21** / **26** (README §3).
 
 Na interface, os totais municipais e a coluna
 `alertas_mapbiomas_validados` incluem variantes curtas com **CC BY 4.0**
@@ -51,12 +58,14 @@ imóvel — regras distintas (`docs/regra-r13.md`, R12).
 
 ## Serviços na demo (não são “fontes CAR”)
 
-| Serviço | Uso | Dados enviados |
+| Serviço | Papel na documentação D03 | Dados enviados |
 | --- | --- | --- |
-| Maritaca AI (`sabia-4`) | Traduzir pergunta → `Filtro` | Só o texto da pergunta (não persistido) |
-| Ollama (opcional, local) | Idem em ambiente de desenvolvimento | Local |
+| **Ollama + `qwen2.5:14b`** | **Tradutor aberto de referência** (R$ 0 de API; medição 18/12/2026) | Local; só o texto da pergunta |
+| Maritaca AI (`sabia-4`) | **Provedor opcional** / área Administrativa (`TERRALENS_TRADUTOR=maritaca`) | Só o texto da pergunta (não persistido) |
 
-Custos e limites: `docs/decisao-publicacao-terralens.md`, README.
+A URL pública do jurado usa o tradutor definido pelo mantenedor em
+`docs/decisao-publicacao-terralens.md` (não é pré-requisito Maritaca para
+reproduzir o código). Custos e limites: README §8, `docs/avaliacao-nl.md`.
 
 ## Como verificar na aplicação
 

@@ -33,9 +33,9 @@ Stories de código desta rodada (prioridade): **S19–S22** (agregados/oráculo)
 
 ## 3. S23 — segundo município MT (REQ-25)
 
-- [x] Gate WFS (16/12): Rondonópolis `5107602` = **2938** (> 2897) — `docs/escala.md`.
+- [x] Gate WFS (16/12): Rondonópolis `5107602` = **2938** `numberMatched` (> 2897 Sorriso snapshot) — ingestão do snapshot com **2939** perímetros — `docs/escala.md`.
 - [x] `bash scripts/montar_snapshot.sh 2026-12-16`; snapshot `data/snapshots/2026-12-16/` + `SHA256SUMS` + `manifest.json` (17/12).
-- [x] `ingest-adicional` em `data/duckdb/carcore-2026-11-18.duckdb` (Sorriso + Rondonópolis; MapBiomas só Sorriso/2026-12-02).
+- [x] `ingest-adicional` em `data/duckdb/carcore-2026-11-18.duckdb` (Sorriso + Rondonópolis; MapBiomas **Sorriso** snapshot `2026-12-02` + **Rondonópolis** `mapbiomas_alerta_municipio_5107602.json` em `2026-12-16`).
 - [x] Tabela “Municípios na demo” em `docs/escala.md`.
 
 ---
@@ -47,7 +47,7 @@ Stories de código desta rodada (prioridade): **S19–S22** (agregados/oráculo)
 - [x] API local na CPU-CASA (`TERRALENS_DUCKDB_PATH` → DuckDB 2 mun).
 - [x] k6 Docker `services/api/scripts/carga_k6.js` — `5107925` e `5107602` (16/12).
 - [x] `docs/escala.md` com RPS alvo, p50/p95 agregados, data.
-- [ ] PR com S23 + números de carga (push só quando autorizado).
+- [x] PR **#24** (`s23-rondonopolis-k6`) mergeado — S23 + números k6 em `docs/escala.md`.
 
 ---
 

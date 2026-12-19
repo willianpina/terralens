@@ -376,7 +376,7 @@ Fonte: [docs/avaliacao-nl.md](docs/avaliacao-nl.md). Instrumento: 30 perguntas d
 - **Divergências da Maritaca (03/12/2026):** das 7 divergências, 6 são o mesmo padrão da UF redundante. Em equivalência de resultados, `sabiazinho-4` faria 29/30 e `S5` 30/30.
 - **S5-nano:** 22 das 26 divergências são só a UF redundante; equivalência calculada com o mesmo critério (ignorando a UF redundante e `cursor` nulo).
 - **Latência:** a comparação não é direta. A Maritaca foi medida como serviço externo; os modelos abertos rodaram só em CPU na CPU-CASA.
-- **Critério registrado (16/12/2026):** manter `sabia-4` como fornecedor da demo pública até rodar o Ollama com **≥ 25/30** exatos e p95 aceitável. Em 18/12/2026, o Qwen2.5 14B fez 22/30 na comparação estrita e 29/30 sem a UF redundante.
+- **Referência Desafio 3 (18/12/2026):** tradutor aberto **Ollama + `qwen2.5:14b`** (22/30 estrito, 29/30 sem UF redundante, 0 JSON inválido). Maritaca `sabia-4` (30/30) permanece **opcional**; S5-nano **medido e descartado**. Detalhes em [docs/avaliacao-nl.md](docs/avaliacao-nl.md) e [docs/escopo-pitch-d3.md](docs/escopo-pitch-d3.md).
 
 ### 8.3 Matriz de custos operacionais
 
@@ -415,6 +415,7 @@ Fonte: [docs/avaliacao-nl.md](docs/avaliacao-nl.md). Instrumento: 30 perguntas d
 | [docs/publicar.md](docs/publicar.md) | Deploy, re-ingestão e checklist de fumaça |
 | [docs/publicacoes.md](docs/publicacoes.md) | Registro datado das publicações da demonstração |
 | [docs/demo-terralens.md](docs/demo-terralens.md) | Roteiro de demonstração de até 3 minutos |
+| [docs/escopo-pitch-d3.md](docs/escopo-pitch-d3.md) | Escopo Pitch e aplicação InovaCAR — Desafio 03 |
 | [docs/premio-mapbiomas.md](docs/premio-mapbiomas.md) | Checklist do 9º Prêmio MapBiomas |
 | [docs/pos-inscricao.md](docs/pos-inscricao.md) | Roadmap pós-inscrição |
 | [CARCORE_ORIGEM.md](CARCORE_ORIGEM.md) | Origem do núcleo `packages/carcore` |

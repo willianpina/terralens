@@ -81,12 +81,27 @@ Resultado ao vivo: a coluna `alertas_mapbiomas_validados` (T-12) deixou de apare
 | **Deploy** | Incluído no merge `e4e507b`; **exige re-ingestão** DuckDB (`MAPBIOMAS_ID=2026-12-02 bash scripts/make.sh ingest`) antes do smoke dos cartões d3-3; republicar API conforme `docs/publicar.md` |
 | **Smoke sugerido após deploy** | `GET /v1/municipios/5107925/resumo` → `ibama.termos` 84, `deter_2026.alertas` 12; painel com três cartões ambientais; mapa com legenda de condição |
 
-## PR-3 escala D03 — seletor + carga (em preparação)
+## Entregas 2026-12-17 — S23 Rondonópolis + k6 (CPU-CASA)
+
+| Campo | Valor |
+| --- | --- |
+| **Escopo** | Snapshot `data/snapshots/2026-12-16/` (Rondonópolis `5107602`, **2939** perímetros WFS); `ingest-adicional` no DuckDB Sorriso+Rondonópolis; cobertura MapBiomas municipal Rondonópolis (`mapbiomas_alerta_municipio_5107602.json`); k6 Sorriso e Rondonópolis — números em `docs/escala.md` |
+| **Código** | Merge PR **#24** (`s23-rondonopolis-k6`) |
+| **Deploy demo** | Mantenedor: copiar `.duckdb` e `git pull` conforme `docs/checklist-fechamento-d03.md` §5 |
+
+## Entregas 2026-12-18 — UI, sincronização e medição NL
+
+| Campo | Valor |
+| --- | --- |
+| **Escopo** | PR **#25** — tooltips do rail na viewport; PR **#26** — sync 17/12 (cobertura MapBiomas Rondonópolis na API/triagem, ajustes painel/triagem); medição **Ollama `qwen2.5:14b`** (22/30 estrito, 29/30 sem UF redundante, p50 15,1 s / p95 23,7 s) — `docs/avaliacao-nl.md`; PR **#27** — README + prints produção (commit `159b6a4`) |
+| **Teto produção** | `TERRALENS_PERGUNTAR_LIMITE=20` documentado em `docs/publicar.md`; confirmar `GET /v1/demo` após deploy |
+
+## PR-3 escala D03 — seletor + carga (fechado no repo)
 
 | Campo | Valor |
 | --- | --- |
 | **Escopo** | S24: `GET /v1/municipios`, seletor no painel, `k6` em `services/api/scripts/carga_k6.js`, `docs/escala.md` |
-| **S23 pendente** | Segundo snapshot MT (> Sorriso) — gate WFS só na CPU-CASA; ver `docs/escala.md` |
+| **S23** | Concluído 17/12 — ver secção acima e `docs/escala.md` |
 | **CI** | Branch `feat/*` — push **não** dispara workflow; validar com `make.sh` local |
 
 ## Como verificar TLS
@@ -114,7 +129,7 @@ Ver [`docs/evidencias-inv4.md`](docs/evidencias-inv4.md) — mutações mínimas
 | **Procedimento DuckDB** | CPU-CASA: ingest Sorriso + `ingest-adicional` Rondonópolis; cópia do `.duckdb` para VM (`docs/publicar.md`) |
 | **SHA256 DuckDB** | *preencher* |
 | **Backup anterior** | *caminho + SHA256* |
-| **Mudanças** | PRs #21/#22, S23 Rondonópolis, k6 (`docs/escala.md`), teto perguntar 100 |
+| **Mudanças** | PRs #21/#22/#24, S23 Rondonópolis, k6 (`docs/escala.md`), `TERRALENS_PERGUNTAR_LIMITE=20` na produção |
 | **Smoke** | `bash scripts/smoke_pos_ingest_d03.sh`; seletor com 2 IBGE; axe/reflow |
 
 ## Referências

@@ -9,7 +9,7 @@ Documento do **PR-3** (REQ-25–26): segundo município na base, seletor no pain
 | IBGE | Município | Perímetros WFS (snapshot) | Estado |
 | --- | --- | ---: | --- |
 | `5107925` | Sorriso / MT | 2.897 (snapshot) · 2.912 (WFS hits 16/12) | ingerido (`data/snapshots/2026-11-18/`) |
-| `5107602` | Rondonópolis / MT | **2.939** (WFS coleta 16/12) | ingerido (`data/snapshots/2026-12-16/`) · MapBiomas municipal **nao_consultado** (sem credencial `MAPBIOMAS_ALERTA_EMAIL`) |
+| `5107602` | Rondonópolis / MT | **2.939** perímetros no snapshot (WFS coleta 16/12; gate `hits` mediu **2.938** — ver tabela abaixo) | ingerido (`data/snapshots/2026-12-16/`) · MapBiomas municipal **27** alertas · **21** cruzados · **26** imóveis (acesso 16/12/2026; `mapbiomas_alerta_municipio_5107602.json`; conferir README §3) |
 
 ### Gate WFS medido em 2026-12-16 (CPU-CASA)
 
