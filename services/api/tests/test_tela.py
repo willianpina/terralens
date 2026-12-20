@@ -297,6 +297,23 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert " alertas válidos;" not in r.text
 
 
+def test_consulta_municipio_sem_uf_repetida_na_tabela_e_nos_chips(
+    cliente: TestClient,
+) -> None:
+    # A coluna Estado já mostra a UF: Município (tabela) e chips de filtro
+    # mostram só o nome; o title da célula mantém o código IBGE.
+    r = cliente.get("/terralens/consulta.html")
+    assert r.status_code == 200
+    inicio = r.text.index("function rotuloMunicipioTabela(ibge) {")
+    fim = r.text.index("function legivelMunicipioFiltro(valor) {")
+    corpo = r.text[inicio:fim]
+    assert "return m.nome_municipio;" in corpo
+    assert "m.uf" not in corpo
+    assert '" · "' not in corpo
+    assert "return rotuloMunicipioTabela(valor);" in r.text[fim:]
+    assert 'td.title = "IBGE " + bruto;' in r.text
+
+
 def test_telas_d3_tem_breakpoints_de_celular(cliente: TestClient) -> None:
     """Telas públicas no telemóvel: as três páginas partilham o layout ≤720px."""
     for url in ("/terralens/", "/terralens/consulta.html", "/terralens/triagem.html"):

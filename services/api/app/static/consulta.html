@@ -538,8 +538,7 @@ function rotuloMunicipioTabela(ibge) {
   if (!cod) return "não informado";
   const m = catalogoMunicipios.find((x) => x.cod_municipio_ibge === cod);
   if (m && m.nome_municipio && m.nome_municipio !== "não informado") {
-    const uf = m.uf && m.uf !== "não informado" ? " · " + m.uf : "";
-    return m.nome_municipio + uf;
+    return m.nome_municipio;
   }
   return cod;
 }
