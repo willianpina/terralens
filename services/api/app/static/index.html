@@ -69,7 +69,7 @@
   .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;
     border:1px solid var(--ln2);border-radius:11px;font-size:10.5px;color:var(--mu);white-space:nowrap}
   .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
-  .sel-mun{height:28px;max-width:min(100%,320px);padding:0 8px;border-radius:6px;
+  .sel-mun{height:28px;min-width:min(100%,220px);max-width:min(100%,420px);padding:0 8px;border-radius:6px;
     border:1px solid var(--ln2);background:var(--p2);color:var(--tx);font-size:11px;font-family:inherit}
   main{padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
   .mensagem{border-radius:6px;padding:8px 12px;font-size:12px}
@@ -110,7 +110,17 @@
   .mb .n .v{font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace;
     font-variant-numeric:tabular-nums}
   .mb .n .r{color:var(--mu2);font-size:10px}
-  .citacao{color:var(--mu);font-size:11px;margin-top:8px;line-height:1.55}
+  .painel-aviso-global{margin:0;font-size:10px;line-height:1.45;color:var(--mu2)}
+  .fonte-meta{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}
+  .fonte-meta summary{cursor:pointer;list-style:none;display:flex;justify-content:flex-end;
+    align-items:center;gap:6px;color:var(--mu2);font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+  .fonte-meta summary::-webkit-details-marker{display:none}
+  .fonte-chip{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.02em;
+    color:var(--mu);padding:2px 8px;border-radius:4px;border:1px solid var(--ln2);
+    text-transform:none;font-weight:500;white-space:nowrap}
+  .fonte-meta[open] summary .fonte-chip{color:var(--cy);border-color:rgba(45,212,232,.32)}
+  .fonte-corpo{margin-top:8px;font-size:10px;line-height:1.55;color:var(--mu);font-family:'IBM Plex Mono',monospace}
+  .mb-nota{margin-top:8px;font-size:10px;line-height:1.45;color:var(--am)}
   .mapa-shell{position:relative;background:#080e15;border:1px solid var(--ln);
     border-radius:5px;min-height:280px;overflow:hidden}
   .mapa-shell svg{display:block;width:100%;height:280px}
@@ -128,6 +138,8 @@
   .mapa-legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--ln2);flex-shrink:0}
   .erro{color:var(--rs)}
   .titulo-linha{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
+  .titulo-mun{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .titulo-mun .sub{white-space:nowrap}
   .src{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);letter-spacing:.02em}
   .kpi .mini{position:absolute;top:13px;right:13px;color:var(--cy);opacity:.6}
   .cartao h2{gap:8px}
@@ -182,7 +194,7 @@
     .mapa-chips a{white-space:normal}
     .grade-fontes{grid-template-columns:1fr}
     .serie-tab th:first-child,.serie-tab td:first-child{width:auto;max-width:42%}
-    .titulo-linha > div:last-child{width:100%}
+    .titulo-mun{width:100%;margin-left:0}
     .mb .linha{flex-wrap:wrap}
     .mb .linha .n{flex:1 1 calc(50% - 6px);min-width:0}
     header .dir{width:100%;flex-wrap:wrap}
@@ -209,7 +221,6 @@
   <div class="trilha">Terralens / <b>Painel municipal</b></div>
   <div class="dir">
     <span class="pill"><span class="dot"></span>Dados públicos reais</span>
-    <span class="pill" id="pill-municipio">Município —</span>
   </div>
 </header>
 <main id="conteudo">
@@ -218,8 +229,8 @@
       <div class="sub">Observatório / Recorte municipal</div>
       <h1 id="titulo">Painel municipal</h1>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <label class="sub" for="sel-municipio" style="margin:0">Município</label>
+    <div class="titulo-mun">
+      <label class="sub" for="sel-municipio">Município</label>
       <select class="sel-mun" id="sel-municipio" aria-label="Município do observatório"></select>
     </div>
   </div>
@@ -231,6 +242,10 @@
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área de preservação permanente a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com área de preservação a recompor</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Alertas de desmatamento</div><div class="val" id="k-mb">—</div><div class="nota">Total no município (neste recorte)</div></div>
   </section>
+
+  <p class="painel-aviso-global" id="painel-aviso-global">
+    Indício a partir de bases públicas; não é parecer nem decisão do órgão.
+  </p>
 
   <section class="grade">
     <div class="cartao">
@@ -252,8 +267,11 @@
         <div class="n"><div class="v" id="mb-cruz">—</div><div class="r">coincidem com imóveis no cadastro</div></div>
         <div class="n"><div class="v" id="mb-imov">—</div><div class="r">imóveis com alerta</div></div>
       </div>
-      <div class="citacao" id="mb-citacao"></div>
-      <div class="citacao" id="mb-aviso"></div>
+      <p class="mb-nota" id="mb-aviso" hidden></p>
+      <details class="fonte-meta" id="mb-fonte-meta" hidden>
+        <summary aria-label="Atribuição e linhagem MapBiomas Alerta">Fonte <span class="fonte-chip" id="mb-fonte-chip">MapBiomas</span></summary>
+        <div class="fonte-corpo" id="mb-citacao"></div>
+      </details>
     </div>
   </section>
 
@@ -265,8 +283,10 @@
         <div class="n"><div class="v" id="ibama-vigentes">—</div><div class="r">vigentes</div></div>
         <div class="n"><div class="v" id="ibama-poligono">—</div><div class="r">vigentes com polígono</div></div>
       </div>
-      <div class="citacao" id="ibama-fonte"></div>
-      <div class="citacao" id="ibama-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+      <details class="fonte-meta" id="ibama-fonte-meta" hidden>
+        <summary aria-label="Linhagem IBAMA embargos">Fonte <span class="fonte-chip" id="ibama-fonte-chip">—</span></summary>
+        <div class="fonte-corpo" id="ibama-fonte"></div>
+      </details>
     </div>
     <div class="cartao mb">
       <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg>INPE · DETER</h2>
@@ -274,16 +294,20 @@
         <div class="n"><div class="v" id="deter-alertas">—</div><div class="r">alertas no limite</div></div>
         <div class="n"><div class="v" id="deter-area">—</div><div class="r">área na união (ha)</div></div>
       </div>
-      <div class="citacao" id="deter-fonte"></div>
-      <div class="citacao" id="deter-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+      <details class="fonte-meta" id="deter-fonte-meta" hidden>
+        <summary aria-label="Linhagem INPE DETER">Fonte <span class="fonte-chip" id="deter-fonte-chip">—</span></summary>
+        <div class="fonte-corpo" id="deter-fonte"></div>
+      </details>
     </div>
     <div class="cartao mb">
       <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 18V8m6 10V4m6 14v-6"/></svg>INPE · PRODES</h2>
       <div class="linha">
         <div class="n"><div class="v" id="prodes-area">—</div><div class="r">área no limite em 2025 (ha)</div></div>
       </div>
-      <div class="citacao" id="prodes-fonte"></div>
-      <div class="citacao" id="prodes-aviso">Indício a partir de bases públicas; não é parecer nem decisão do órgão.</div>
+      <details class="fonte-meta" id="prodes-fonte-meta" hidden>
+        <summary aria-label="Linhagem INPE PRODES">Fonte <span class="fonte-chip" id="prodes-fonte-chip">—</span></summary>
+        <div class="fonte-corpo" id="prodes-fonte"></div>
+      </details>
     </div>
   </section>
 
@@ -412,39 +436,59 @@ function citacaoBlocoFonte(bloco) {
   return partes.filter(Boolean).join(" · ");
 }
 
+function dataReferenciaCurta(iso) {
+  if (!iso || typeof iso !== "string") return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
+  return m ? m[3] + "/" + m[2] + "/" + m[1].slice(2) : iso;
+}
+
+function chipBlocoFonte(bloco) {
+  if (!bloco) return "";
+  const chip = [];
+  if (bloco.regra) chip.push(String(bloco.regra).replace(/^regra\s+/i, "").toUpperCase());
+  if (bloco.data_referencia) chip.push(dataReferenciaCurta(bloco.data_referencia));
+  else if (bloco.corte_view_date) chip.push("corte " + String(bloco.corte_view_date).slice(0, 4));
+  else if (bloco.janela) chip.push("janela");
+  return chip.join(" · ") || "snapshot";
+}
+
+function aplicarMetaFonte(prefix, bloco) {
+  const meta = $(prefix + "-fonte-meta");
+  const chip = $(prefix + "-fonte-chip");
+  const corpo = $(prefix + "-fonte");
+  if (!meta || !corpo) return;
+  const texto = citacaoBlocoFonte(bloco);
+  corpo.textContent = texto;
+  if (chip) chip.textContent = chipBlocoFonte(bloco) || "—";
+  meta.hidden = !texto;
+  meta.open = false;
+}
+
 function preencherCartoesAmbientais(d) {
-  const avisoPadrao =
-    "Indício a partir de bases públicas; não é parecer nem decisão do órgão.";
   if (d.ibama) {
     $("ibama-termos").textContent = fmt.format(d.ibama.termos);
     $("ibama-vigentes").textContent = fmt.format(d.ibama.vigentes);
     $("ibama-poligono").textContent = fmt.format(d.ibama.vigentes_com_poligono);
-    $("ibama-fonte").textContent = citacaoBlocoFonte(d.ibama);
-    $("ibama-aviso").textContent = d.ibama.aviso || avisoPadrao;
+    aplicarMetaFonte("ibama", d.ibama);
   } else {
     $("ibama-termos").textContent = $("ibama-vigentes").textContent =
       $("ibama-poligono").textContent = "não informado";
-    $("ibama-fonte").textContent = "";
-    $("ibama-aviso").textContent = avisoPadrao;
+    aplicarMetaFonte("ibama", null);
   }
   if (d.deter_2026) {
     $("deter-alertas").textContent = fmt.format(d.deter_2026.alertas);
     $("deter-area").textContent = fmtHa.format(d.deter_2026.area_ha_uniao);
-    $("deter-fonte").textContent = citacaoBlocoFonte(d.deter_2026);
-    $("deter-aviso").textContent = d.deter_2026.aviso || avisoPadrao;
+    aplicarMetaFonte("deter", d.deter_2026);
   } else {
     $("deter-alertas").textContent = $("deter-area").textContent = "não informado";
-    $("deter-fonte").textContent = "";
-    $("deter-aviso").textContent = avisoPadrao;
+    aplicarMetaFonte("deter", null);
   }
   if (d.prodes_2025) {
     $("prodes-area").textContent = fmtHa.format(d.prodes_2025.area_ha_no_limite);
-    $("prodes-fonte").textContent = citacaoBlocoFonte(d.prodes_2025);
-    $("prodes-aviso").textContent = d.prodes_2025.aviso || avisoPadrao;
+    aplicarMetaFonte("prodes", d.prodes_2025);
   } else {
     $("prodes-area").textContent = "não informado";
-    $("prodes-fonte").textContent = "";
-    $("prodes-aviso").textContent = avisoPadrao;
+    aplicarMetaFonte("prodes", null);
   }
 }
 
@@ -511,12 +555,6 @@ async function carregar(ibge) {
     const r = await fetch("/v1/municipios/" + ibgeAtual + "/resumo");
     if (!r.ok) throw new Error("resumo " + r.status);
     const d = await r.json();
-    const munCatalogo = catalogoMunicipios.find((m) => m.cod_municipio_ibge === ibgeAtual);
-    const rotuloPainel = d.nome_municipio && d.nome_municipio !== "não informado"
-      ? rotuloMunicipioCurto({ nome_municipio: d.nome_municipio, uf: d.uf, cod_municipio_ibge: d.cod_municipio_ibge })
-      : rotuloMunicipioCurto(munCatalogo || { cod_municipio_ibge: d.cod_municipio_ibge, uf: d.uf });
-    $("pill-municipio").textContent = rotuloPainel;
-    $("titulo").textContent = "Painel municipal · " + rotuloPainel;
     $("k-wfs").textContent = fmt.format(d.wfs_imoveis);
     $("k-temas").textContent = fmt.format(d.temas_codigos);
     $("k-app").textContent = fmt.format(d.tem_app_a_recompor);
@@ -548,6 +586,16 @@ async function carregar(ibge) {
       $("mb-imov").textContent = fmt.format(d.mapbiomas.imoveis_com_alerta);
       const citMb = d.mapbiomas.citacao || "";
       $("mb-citacao").textContent = citMb;
+      const mbMeta = $("mb-fonte-meta");
+      const mbChip = $("mb-fonte-chip");
+      if (mbChip) {
+        const dataMb = (citMb.match(/(\d{2}\/\d{2}\/\d{4})/) || [])[1] || "";
+        mbChip.textContent = dataMb ? "CC BY 4.0 · " + dataMb : "CC BY 4.0";
+      }
+      if (mbMeta) {
+        mbMeta.hidden = !citMb;
+        mbMeta.open = false;
+      }
       const avisoMb = (d.avisos || []).find((a) => /mapbiomas/i.test(a));
       let notaMb = "";
       if (avisoMb) {
@@ -555,8 +603,6 @@ async function carregar(ibge) {
         else if (citMb && avisoMb.startsWith(citMb)) {
           notaMb = avisoMb.slice(citMb.length).replace(/^[.\s·-]+/, "").trim();
         } else if (avisoMb !== citMb) notaMb = avisoMb;
-      } else if (citMb) {
-        notaMb = "Cobertura confirmada para este município neste snapshot.";
       }
       $("mb-aviso").textContent = notaMb;
       $("mb-aviso").hidden = !notaMb;
@@ -566,6 +612,7 @@ async function carregar(ibge) {
       $("mb-cruz").textContent = "não informado";
       $("mb-imov").textContent = "não informado";
       $("mb-citacao").textContent = "";
+      if ($("mb-fonte-meta")) $("mb-fonte-meta").hidden = true;
       $("mb-aviso").textContent =
         "MapBiomas Alerta não consultado neste município neste snapshot — não significa ausência de alerta.";
       $("mb-aviso").hidden = false;
