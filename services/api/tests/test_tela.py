@@ -290,6 +290,11 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert 'id="k-alertas-mb">não informado<' in r.text
     assert "imoveis_com_alerta_mapbiomas" in r.text
     assert "total_alertas_mapbiomas_validados" in r.text
+    # Nota do 4º KPI: deixa explícito que o total é a soma por imóvel (ocorrências),
+    # não a contagem de alertas únicos do município; singular quando for 1.
+    assert "ocorrências por imóvel" in r.text
+    assert "ocorrência por imóvel" in r.text
+    assert " alertas válidos;" not in r.text
 
 
 def test_telas_d3_tem_breakpoints_de_celular(cliente: TestClient) -> None:

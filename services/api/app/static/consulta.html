@@ -1495,7 +1495,8 @@ async function mostrarResultado(d, seq) {
     notaMb.textContent = totMb == null
       ? "No mesmo filtro da tabela; detalhe no CSV/JSON"
       : "No mesmo filtro da tabela · " + fmt.format(totMb)
-        + " alertas válidos; detalhe no CSV/JSON";
+        + (Number(totMb) === 1 ? " ocorrência por imóvel" : " ocorrências por imóvel")
+        + "; detalhe no CSV/JSON";
   }
   linhasAtuais = d.linhas || [];
   // Como no modelo aprovado: ordenado pela área declarada, maior primeiro.
