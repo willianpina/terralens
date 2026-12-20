@@ -85,7 +85,7 @@ Capturas reais da demonstração pública em produção (tema escuro, o padrão 
 
 ![Painel municipal de Sorriso/MT no Terralens, tema escuro, com perímetros do CAR, condição, coincidências, MapBiomas Alerta, IBAMA, DETER, PRODES, mapa e série mensal de 2026](docs/imagens/painel-municipal.png)
 
-*Painel municipal de Sorriso/MT: 2.897 perímetros, condição no cadastro, coincidências com outras bases, bloco do MapBiomas Alerta (80 alertas no município, 69 cruzados com imóveis, 63 imóveis com alerta), IBAMA, DETER, PRODES, mapa e série mensal de mudanças de condição. O seletor no topo alterna para Rondonópolis/MT.*
+*Painel municipal de Sorriso/MT: 2.897 perímetros, KPIs do topo (incluindo Com pendências · 2026), distribuição da condição dos perímetros com indicação da maior fatia, coincidências com outras bases, bloco do MapBiomas Alerta (80 alertas no município, 69 cruzados com imóveis, 63 imóveis com alerta) e chips de Fonte para IBAMA, DETER e PRODES. O seletor no topo alterna para Rondonópolis/MT.*
 
 ### Triagem em lote com a coluna MapBiomas
 
@@ -97,7 +97,7 @@ Capturas reais da demonstração pública em produção (tema escuro, o padrão 
 
 ![Consulta inteligente do Terralens, tema escuro, com filtros estruturados, mapa do resultado, perfil dos imóveis e tabela com exportação em CSV e JSON](docs/imagens/consulta-filtros.png)
 
-*Consulta inteligente: pergunta em português ou filtros estruturados (aqui, Sorriso/MT, "Analisado, com pendências", mudança de condição entre 01/01/2026 e 31/12/2026: 94 imóveis), mapa do recorte, perfil dos imóveis, explicação de como a resposta foi obtida e download em CSV ou JSON.*
+*Consulta inteligente: pergunta em português ou filtros estruturados (aqui, Sorriso/MT: 2.897 imóveis no recorte e 63 imóveis com alerta MapBiomas válido — 106 alertas válidos no 4º KPI, pela Regra R13), nomes legíveis de municípios, mapa do recorte, perfil dos imóveis, bloco recolhível "Como a resposta foi obtida" e download em CSV ou JSON na tabela.*
 
 ---
 
