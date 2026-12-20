@@ -11,6 +11,21 @@ from carcore.util import normalizar_rotulo
 # Temas quando existe; senão o módulo fiscal declarado no WFS.
 EXPR_MODULOS_FISCAIS = "coalesce(t.modulos_fiscais, i.m_fiscal)"
 
+TIPO_FATO_ALERTAS_MAPBIOMAS_VALIDADOS = "alertas_mapbiomas_validados"
+_JOIN_TEMAS = "LEFT JOIN imovel_temas t ON t.registro_car = i.cod_imovel"
+_JOIN_IMOVEL_FATO_MB = (
+    " LEFT JOIN imovel_fato f_mb ON f_mb.cod_imovel = i.cod_imovel "
+    f"AND f_mb.tipo_fato = '{TIPO_FATO_ALERTAS_MAPBIOMAS_VALIDADOS}'"
+)
+# Valor numérico do fato R13 (alertCode distintos por imóvel); ausente ou texto → NULL.
+_EXPR_VALOR_ALERTAS_MB_VALIDADOS = (
+    "CASE WHEN f_mb.valor IS NOT NULL AND trim(f_mb.valor) <> '' "
+    "AND lower(trim(f_mb.valor)) NOT IN ('não informado', 'nao_consultado') "
+    "AND try_cast(replace(f_mb.valor, ',', '.') AS DOUBLE) IS NOT NULL "
+    "AND try_cast(replace(f_mb.valor, ',', '.') AS DOUBLE) > 0 "
+    "THEN try_cast(replace(f_mb.valor, ',', '.') AS DOUBLE) END"
+)
+
 # Nome público -> expressão SQL (lista fechada; nunca vem do utilizador).
 COLUNAS_SQL: dict[str, str] = {
     "cod_imovel": "i.cod_imovel",
@@ -232,3 +247,21 @@ def montar_consulta(filtro: Filtro) -> tuple[str, list, list[str]]:
     """Devolve (texto_sql, parametros, consulta_explicada por linhas)."""
     fragmentos = montar_fragmentos(filtro)
     return fragmentos.texto_sql, fragmentos.parametros, list(fragmentos.explicada)
+
+
+def from_where_com_fato_mapbiomas_validados(from_where: str) -> str:
+    """Mesmo ``FROM``/``WHERE`` da consulta, com join em ``imovel_fato`` (R13)."""
+    if _JOIN_TEMAS not in from_where:
+        raise ValueError("from_where inesperado para agregado MapBiomas")
+    return from_where.replace(_JOIN_TEMAS, _JOIN_TEMAS + _JOIN_IMOVEL_FATO_MB, 1)
+
+
+def sql_agregado_mapbiomas_validados(from_where: str) -> str:
+    """Contagens no recorte: imóveis com fato > 0 e soma dos valores (R13)."""
+    fw = from_where_com_fato_mapbiomas_validados(from_where)
+    expr = _EXPR_VALOR_ALERTAS_MB_VALIDADOS
+    return (
+        "SELECT count(DISTINCT CASE WHEN "
+        f"{expr} IS NOT NULL THEN i.cod_imovel END), "
+        f"coalesce(sum({expr}), 0) {fw}"
+    )

@@ -424,3 +424,73 @@ def test_resumo_distribuicao_e_serie_mensal(con_exec) -> None:
     assert [s["com_pendencias"] for s in serie] == [0, 0, 0, 69, 0, 6, 3, 3, 4, 2, 7, 0]
     assert sum(s["total"] for s in serie) == 612
     assert sum(s["com_pendencias"] for s in serie) == 94
+
+
+def test_mapbiomas_validados_agregado_indisponivel_sem_imovel_fato(con_exec) -> None:
+    """Banco de teste sem ``imovel_fato``: KPI não pode fingir zero."""
+    r = consultar(con_exec, Filtro(**_RECORTE_94))
+    assert r["imoveis_com_alerta_mapbiomas"] is None
+    assert r["total_alertas_mapbiomas_validados"] is None
+
+
+def test_mapbiomas_validados_agregado_indisponivel_tabela_vazia(con_exec) -> None:
+    con_exec.execute(
+        """
+        CREATE TABLE IF NOT EXISTS imovel_fato (
+          cod_imovel VARCHAR, tipo_fato VARCHAR, valor VARCHAR,
+          unidade VARCHAR, fonte VARCHAR, data_fonte VARCHAR,
+          snapshot_ids VARCHAR, regra VARCHAR,
+          PRIMARY KEY (cod_imovel, tipo_fato, regra)
+        )
+        """
+    )
+    try:
+        r = consultar(con_exec, Filtro(**_RECORTE_94))
+        assert r["imoveis_com_alerta_mapbiomas"] is None
+        assert r["total_alertas_mapbiomas_validados"] is None
+    finally:
+        con_exec.execute("DROP TABLE IF EXISTS imovel_fato")
+
+
+def test_mapbiomas_validados_agregado_no_mesmo_recorte(con_exec) -> None:
+    con_exec.execute(
+        """
+        CREATE TABLE IF NOT EXISTS imovel_fato (
+          cod_imovel VARCHAR, tipo_fato VARCHAR, valor VARCHAR,
+          unidade VARCHAR, fonte VARCHAR, data_fonte VARCHAR,
+          snapshot_ids VARCHAR, regra VARCHAR,
+          PRIMARY KEY (cod_imovel, tipo_fato, regra)
+        )
+        """
+    )
+    amostra = consultar(con_exec, Filtro(limite=3, **_RECORTE_94))
+    cod_a, cod_b = (linha["cod_imovel"] for linha in amostra["linhas"][:2])
+    cod_fora = BAFA
+    inserts = [
+        (cod_a, "alertas_mapbiomas_validados", "3", "alerta", "mb", "01/12/2026", "[]", "R13"),
+        (cod_b, "alertas_mapbiomas_validados", "1", "alerta", "mb", "01/12/2026", "[]", "R13"),
+        (
+            cod_b,
+            "alertas_mapbiomas_validados",
+            "não informado",
+            None,
+            "mb",
+            "01/12/2026",
+            "[]",
+            "R13-area",
+        ),
+        (cod_fora, "alertas_mapbiomas_validados", "9", "alerta", "mb", "01/12/2026", "[]", "R13"),
+    ]
+    try:
+        for row in inserts:
+            con_exec.execute(
+                "INSERT OR REPLACE INTO imovel_fato VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                list(row),
+            )
+        r = consultar(con_exec, Filtro(**_RECORTE_94))
+        assert r["imoveis_com_alerta_mapbiomas"] == 2
+        assert r["total_alertas_mapbiomas_validados"] == 4
+        assert r["n_resultados"] == 94
+    finally:
+        con_exec.execute("DELETE FROM imovel_fato")
+        con_exec.execute("DROP TABLE IF EXISTS imovel_fato")

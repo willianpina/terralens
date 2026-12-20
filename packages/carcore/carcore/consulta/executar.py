@@ -10,7 +10,12 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from carcore.consulta.filtros import GRUPO_PARA_TEMAS, Filtro
-from carcore.consulta.sql import EXPR_MODULOS_FISCAIS, montar_fragmentos
+from carcore.consulta.sql import (
+    EXPR_MODULOS_FISCAIS,
+    TIPO_FATO_ALERTAS_MAPBIOMAS_VALIDADOS,
+    montar_fragmentos,
+    sql_agregado_mapbiomas_validados,
+)
 from carcore.util import AVISO_NAO_PARECER, campo_ausente
 
 AVISO_DATA_CONDICAO = (
@@ -226,6 +231,16 @@ def _avisos(con: Any, filtro: Filtro) -> list[str]:
     return avisos
 
 
+def _fato_mapbiomas_validados_disponivel(con: Any) -> bool:
+    if not _tabela_existe(con, "imovel_fato"):
+        return False
+    row = con.execute(
+        "SELECT 1 FROM imovel_fato WHERE tipo_fato = ? LIMIT 1",
+        [TIPO_FATO_ALERTAS_MAPBIOMAS_VALIDADOS],
+    ).fetchone()
+    return row is not None
+
+
 def _valor(campo_valor: Any) -> Any:
     valor = campo_ausente(campo_valor)
     if valor is None or isinstance(valor, str):
@@ -259,6 +274,16 @@ def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
         sql_contagem, list(frag_total.parametros_filtro)
     ).fetchone()
 
+    imoveis_com_alerta_mapbiomas: int | None = None
+    total_alertas_mapbiomas_validados: int | None = None
+    if _fato_mapbiomas_validados_disponivel(con):
+        n_imv_mb, soma_mb = con.execute(
+            sql_agregado_mapbiomas_validados(frag_total.from_where),
+            list(frag_total.parametros_filtro),
+        ).fetchone()
+        imoveis_com_alerta_mapbiomas = int(n_imv_mb or 0)
+        total_alertas_mapbiomas_validados = int(soma_mb or 0)
+
     cur = con.execute(frag_pagina.texto_sql, frag_pagina.parametros)
     colunas = [d[0] for d in cur.description]
     linhas = [
@@ -282,6 +307,8 @@ def consultar(con: Any, filtro: Filtro) -> dict[str, Any]:
             "acima_de_15": int(acima_15 or 0),
             "nao_informado": int(nao_info or 0),
         },
+        "imoveis_com_alerta_mapbiomas": imoveis_com_alerta_mapbiomas,
+        "total_alertas_mapbiomas_validados": total_alertas_mapbiomas_validados,
         "linhas": linhas,
         "proximo_cursor": proximo,
         "fontes": _fontes(con),

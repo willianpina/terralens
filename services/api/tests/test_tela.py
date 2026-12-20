@@ -221,7 +221,8 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
         'id="k-imoveis"',
         'id="k-area"',
         'id="k-perfil"',
-        'id="medidor"',
+        'id="k-alertas-mb"',
+        'id="k-alertas-mb-nota"',
         'id="resultados"',
         'id="mapa"',
         'id="btn-csv"',
@@ -277,6 +278,10 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "demaisStroke" in r.text
     assert "limite: 1000" in r.text
     assert r.text.index('id="mapa"') < r.text.index('id="resultados"')
+    assert "Com alerta MapBiomas (válidos)" in r.text
+    assert 'id="k-alertas-mb">não informado<' in r.text
+    assert "imoveis_com_alerta_mapbiomas" in r.text
+    assert "total_alertas_mapbiomas_validados" in r.text
 
 
 def test_telas_d3_tem_breakpoints_de_celular(cliente: TestClient) -> None:
@@ -326,6 +331,8 @@ def test_pergunta_com_tradutor_falso_devolve_os_resultados_da_tela() -> None:
             assert corpo["filtro_normalizado"]["condicao_grupo"] == "analisado_com_pendencias"
             assert corpo["consulta_explicada"]
             assert len(corpo["linhas"]) == 94
+            assert corpo["imoveis_com_alerta_mapbiomas"] is None
+            assert corpo["total_alertas_mapbiomas_validados"] is None
     finally:
         con.close()
 

@@ -93,6 +93,13 @@
   .ph em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;
     font-weight:400;color:var(--mu2);font-size:10.5px}
   .corpo{padding:12px}
+  details.cartao-explicacao summary{list-style:none;cursor:pointer}
+  details.cartao-explicacao summary::-webkit-details-marker{display:none}
+  details.cartao-explicacao:not([open]) summary.ph{border-bottom-color:transparent}
+  .explicacao-chip{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;
+    letter-spacing:.04em;color:var(--mu2);padding:2px 7px;border-radius:4px;
+    border:1px solid var(--ln2);text-transform:none;font-weight:500}
+  details.cartao-explicacao[open] .explicacao-chip{color:var(--cy);border-color:rgba(45,212,232,.32)}
   label{display:block;color:var(--mu);font-size:11px;margin-bottom:5px}
   .pergunta-flex{display:flex;gap:11px;align-items:flex-start}
   .pergunta-flex svg{flex:none;color:var(--cy);margin-top:2px}
@@ -136,8 +143,6 @@
   .kpi .val small{font-size:12px;color:var(--mu);font-weight:500;margin-left:3px}
   .kpi .nota{color:var(--mu);font-size:10px}
   .kpi .mini{position:absolute;top:13px;right:13px;opacity:.6}
-  .medidor{color:var(--mu);font-size:11px;margin:0}
-  .medidor b{color:var(--tx);font-weight:600}
   .grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:12px;align-items:stretch}
   .grade .col-dir{display:flex;flex-direction:column;gap:12px;min-width:0}
   .grade-distribuicao{margin-bottom:0}
@@ -395,10 +400,8 @@
     <div class="kpi"><span class="mini" style="color:var(--am)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Imóveis no resultado</div><div class="val" id="k-imoveis">—</div><div class="nota">Devolvidos pela consulta</div></div>
     <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área declarada somada</div><div class="val" id="k-area">—</div><div class="nota" id="k-area-nota">Soma das áreas declaradas</div></div>
     <div class="kpi"><span class="mini" style="color:var(--gr)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Até 4 módulos fiscais</div><div class="val" id="k-perfil">—</div><div class="nota">Perfil completo ao lado</div></div>
-    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Recorte para baixar</div><div class="val">CSV · JSON</div><div class="nota">Com aviso, fonte e versão do dado; botões na tabela</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--cy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Com alerta MapBiomas (válidos)</div><div class="val" id="k-alertas-mb">não informado</div><div class="nota" id="k-alertas-mb-nota">No mesmo filtro da tabela; detalhe no CSV/JSON</div></div>
   </section>
-  <p class="medidor" id="medidor" hidden></p>
-
   <div class="grade grade-distribuicao" id="distribuicao">
     <section class="cartao mapa-cartao">
       <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Distribuição do resultado<em>Roda para zoom · Shift+arrastar para pan · sem tiles</em></div>
@@ -463,13 +466,17 @@
           </div>
         </div>
       </section>
-      <section class="cartao">
-        <div class="ph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Como a resposta foi obtida</div>
+      <details class="cartao cartao-explicacao" id="consulta-explicada-bloco">
+        <summary class="ph">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+          Como a resposta foi obtida
+          <span class="explicacao-chip" id="consulta-explicacao-chip">Fechar para ver</span>
+        </summary>
         <div class="corpo">
           <div class="mono" id="consulta-explicada">Ainda não há consulta.</div>
           <ul class="avisos" id="avisos"></ul>
         </div>
-      </section>
+      </details>
     </div>
   </div>
 
@@ -509,6 +516,67 @@ const $ = (id) => document.getElementById(id);
 let ultimoFiltro = null;
 let linhasAtuais = [];
 let ordenacao = {campo: null, crescente: true};
+let catalogoMunicipios = [];
+
+async function garantirCatalogoMunicipios() {
+  if (catalogoMunicipios.length) return;
+  try {
+    const r = await fetch("/v1/municipios");
+    if (r.ok) {
+      const d = await r.json();
+      catalogoMunicipios = d.municipios || [];
+    }
+  } catch (e) {
+    catalogoMunicipios = [];
+  }
+}
+
+const catalogoMunicipiosPronto = garantirCatalogoMunicipios();
+
+function rotuloMunicipioTabela(ibge) {
+  const cod = String(ibge || "").trim();
+  if (!cod) return "não informado";
+  const m = catalogoMunicipios.find((x) => x.cod_municipio_ibge === cod);
+  if (m && m.nome_municipio && m.nome_municipio !== "não informado") {
+    const uf = m.uf && m.uf !== "não informado" ? " · " + m.uf : "";
+    return m.nome_municipio + uf;
+  }
+  return cod;
+}
+
+function legivelMunicipioFiltro(valor) {
+  if (Array.isArray(valor)) return valor.map(rotuloMunicipioTabela).join(", ");
+  return rotuloMunicipioTabela(valor);
+}
+
+function humanizarLinhasExplicada(linhas) {
+  const base = (typeof TerralensLeigo !== "undefined"
+    ? TerralensLeigo.humanizarConsultaExplicada(linhas)
+    : (linhas || []));
+  return base.map((linha) => {
+    let s = String(linha);
+    s = s.replace(/^município\(s\) IBGE \(pelo WFS\):/i, "Município:");
+    for (const m of catalogoMunicipios) {
+      const cod = m.cod_municipio_ibge;
+      if (cod && s.includes(cod)) s = s.split(cod).join(rotuloMunicipioTabela(cod));
+    }
+    s = s.replace(
+      /grupo de condição ([a-z0-9_]+) \(Temas\):\s*/i,
+      (_, g) => {
+        const leg = (typeof TerralensLeigo !== "undefined"
+          ? TerralensLeigo.grupoCondicao(g) : g.replace(/_/g, " "));
+        return "Situação (grupo): " + leg + " — ";
+      }
+    );
+  if (typeof TerralensLeigo !== "undefined") {
+      s = s.replace(/\(Temas\):\s*([A-ZÀ-Ú\s/]+)/, (_, rest) => {
+        const curto = TerralensLeigo.legivelCondicaoCadastro(rest.trim());
+        return "— " + curto;
+      });
+    }
+    return s;
+  });
+}
 
 // Token de sequência: só o pedido mais recente pode pintar o ecrã.
 // Sem isto, uma resposta lenta (pergunta ao Ollama, mapa) podia
@@ -584,8 +652,10 @@ function desenharChips(filtro) {
       ? TerralensLeigo.rotuloFiltro(campo) : campo);
     rotulo.textContent = rot + ": ";
     chip.appendChild(rotulo);
-    const legivel = (typeof TerralensLeigo !== "undefined"
-      ? TerralensLeigo.legivelValorFiltro(campo, valor) : texto(valor));
+    const legivel = campo === "cod_municipio_ibge"
+      ? legivelMunicipioFiltro(valor)
+      : (typeof TerralensLeigo !== "undefined"
+        ? TerralensLeigo.legivelValorFiltro(campo, valor) : texto(valor));
     chip.appendChild(document.createTextNode(legivel));
     caixa.appendChild(chip);
   }
@@ -651,10 +721,21 @@ function valorCelula(campo, valor) {
     return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : iso;
   }
   if (campo === "area_ha" || campo === "modulos_fiscais") return fmtArea.format(valor);
+  if (campo === "cod_municipio_ibge") return rotuloMunicipioTabela(valor);
+  if (campo === "status_imovel" && typeof TerralensLeigo !== "undefined") {
+    return TerralensLeigo.legivelSituacaoCadastro(valor);
+  }
+  if (campo === "condicao_wfs" && typeof TerralensLeigo !== "undefined") {
+    return TerralensLeigo.legivelCondicaoCadastro(valor);
+  }
+  if (campo === "condicao_temas" && typeof TerralensLeigo !== "undefined") {
+    return TerralensLeigo.legivelCondicaoCadastro(valor);
+  }
   return texto(valor);
 }
 
-function desenharTabela(linhas) {
+async function desenharTabela(linhas) {
+  await catalogoMunicipiosPronto;
   const head = $("resultados-head");
   const body = $("resultados-body");
   head.innerHTML = "";
@@ -693,7 +774,14 @@ function desenharTabela(linhas) {
       if (campo === "cod_imovel") td.className = "car";
       if (campo === "data_alteracao_condicao") td.className = "data";
       if (campo === "area_ha" || campo === "modulos_fiscais") td.className = "num";
-      td.textContent = valorCelula(campo, linha[campo]);
+      const bruto = linha[campo];
+      td.textContent = valorCelula(campo, bruto);
+      if (campo === "cod_municipio_ibge" && bruto != null && String(bruto).trim()) {
+        td.title = "IBGE " + bruto;
+      }
+      if (campo === "status_imovel" && bruto != null && String(bruto).trim()) {
+        td.title = "Código " + String(bruto).trim().toUpperCase();
+      }
       tr.appendChild(td);
     }
     body.appendChild(tr);
@@ -715,7 +803,7 @@ function ordenarPor(campo) {
     if (typeof va === "number" && typeof vb === "number") return sinal * (va - vb);
     return sinal * String(va).localeCompare(String(vb), "pt-BR");
   });
-  desenharTabela(ordenadas);
+  void desenharTabela(ordenadas);
   $("resultados-sub").textContent = "Ordenado por " +
     rotuloColuna(campo) + " · sem dados do titular";
   $("mostrando").textContent = "Mostrando " + fmt.format(ordenadas.length) +
@@ -1372,7 +1460,8 @@ function revelarPainelResultado() {
   }
 }
 
-function mostrarResultado(d, seq) {
+async function mostrarResultado(d, seq) {
+  await catalogoMunicipiosPronto;
   revelarPainelResultado();
   limparMensagem();
   ultimoFiltro = d.filtro_normalizado || {};
@@ -1380,10 +1469,16 @@ function mostrarResultado(d, seq) {
   $("btn-csv").disabled = false;
   $("btn-json").disabled = false;
   desenharChips(ultimoFiltro);
-  const explicada = (typeof TerralensLeigo !== "undefined"
-    ? TerralensLeigo.humanizarConsultaExplicada(d.consulta_explicada)
-    : d.consulta_explicada) || [];
+  const explicada = humanizarLinhasExplicada(d.consulta_explicada);
   $("consulta-explicada").textContent = explicada.join("\n") || "Consulta sem recortes.";
+  const blocoExplic = $("consulta-explicada-bloco");
+  const chipExplic = $("consulta-explicacao-chip");
+  if (blocoExplic) blocoExplic.open = false;
+  if (chipExplic) {
+    chipExplic.textContent = explicada.length
+      ? fmt.format(explicada.length) + " critérios · abrir"
+      : "Sem recortes";
+  }
   $("k-imoveis").textContent = fmt.format(d.n_resultados);
   $("k-area").innerHTML = "";
   $("k-area").appendChild(document.createTextNode(fmtArea.format(d.area_declarada_ha)));
@@ -1392,11 +1487,21 @@ function mostrarResultado(d, seq) {
   $("k-area").appendChild(sufixo);
   if (d.area_declarada_rotulo) $("k-area-nota").textContent = d.area_declarada_rotulo;
   desenharPerfil(d);
+  const nMb = d.imoveis_com_alerta_mapbiomas;
+  $("k-alertas-mb").textContent = nMb == null ? "não informado" : fmt.format(nMb);
+  const notaMb = $("k-alertas-mb-nota");
+  const totMb = d.total_alertas_mapbiomas_validados;
+  if (notaMb) {
+    notaMb.textContent = totMb == null
+      ? "No mesmo filtro da tabela; detalhe no CSV/JSON"
+      : "No mesmo filtro da tabela · " + fmt.format(totMb)
+        + " alertas válidos; detalhe no CSV/JSON";
+  }
   linhasAtuais = d.linhas || [];
   // Como no modelo aprovado: ordenado pela área declarada, maior primeiro.
   ordenacao = {campo: "area_ha", crescente: false};
   const ordenadas = [...linhasAtuais].sort((a, b) => (b.area_ha || 0) - (a.area_ha || 0));
-  desenharTabela(ordenadas);
+  void desenharTabela(ordenadas);
   $("resultados-titulo").textContent = "Resultado em tabela · " + fmt.format(d.n_resultados) + " imóveis";
   $("resultados-sub").textContent = "Ordenado pela área declarada · sem dados do titular";
   $("mostrando").textContent = "Mostrando " + fmt.format(linhasAtuais.length) +
@@ -1409,28 +1514,8 @@ function mostrarResultado(d, seq) {
     avisos.appendChild(li);
   }
   if ((d.avisos || []).length) $("aviso").textContent = d.avisos[0];
-  desenharMedidor(d);
   desenharContexto(d, seq);
   pedirMapa(ultimoFiltro, seq);
-}
-
-function fmtBytes(n) {
-  if (n < 1000) return fmt.format(n) + " B";
-  if (n < 1000 * 1000) return fmtArea.format(n / 1000) + " KB";
-  if (n < 1000 * 1000 * 1000) return fmtArea.format(n / (1000 * 1000)) + " MB";
-  return fmtArea.format(n / (1000 * 1000 * 1000)) + " GB";
-}
-
-function desenharMedidor(d) {
-  const caixa = $("medidor");
-  const ref = d.referencia_download_nacional;
-  if (!ref || !d.bytes) { caixa.hidden = true; return; }
-  caixa.textContent =
-    "Medidor de economia: esta resposta tem " + fmtBytes(d.bytes) +
-    ". Sem a Terralens, a referência seria baixar a base nacional de " +
-    "temas ambientais do Sicar (" + fmtBytes(ref.bytes) +
-    ", medido em " + ref.medido_em + ").";
-  caixa.hidden = false;
 }
 
 async function perguntar() {
@@ -1484,7 +1569,7 @@ async function perguntar() {
     }
     const dados = await r.json();
     if (!pedidoRecente(seq)) return;
-    mostrarResultado(dados, seq);
+    void mostrarResultado(dados, seq);
   } catch (e) {
     if (!pedidoRecente(seq)) return;
     mostrarMensagem("Não consegui contactar a API. Pode tentar de novo ou usar os filtros estruturados.", true);
@@ -1528,7 +1613,7 @@ async function consultarEstruturado(evento) {
     }
     const dados = await r.json();
     if (!pedidoRecente(seq)) return;
-    mostrarResultado(dados, seq);
+    void mostrarResultado(dados, seq);
   } catch (e) {
     if (!pedidoRecente(seq)) return;
     mostrarMensagem("Não consegui contactar a API. Tente de novo.", true);

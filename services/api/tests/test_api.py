@@ -65,6 +65,17 @@ def test_post_consultas_94(cliente: TestClient) -> None:
     assert corpo["bytes"] > 0
     assert corpo["ms"] >= 0
     assert any("Não é parecer" in a for a in corpo["avisos"])
+    assert corpo["imoveis_com_alerta_mapbiomas"] is None
+    assert corpo["total_alertas_mapbiomas_validados"] is None
+
+
+def test_consulta_mapbiomas_validados_nulo_sem_imovel_fato(cliente: TestClient) -> None:
+    r = cliente.post("/v1/consultas", json=PEDIDO_94)
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert "imoveis_com_alerta_mapbiomas" in corpo
+    assert corpo["imoveis_com_alerta_mapbiomas"] is None
+    assert corpo["total_alertas_mapbiomas_validados"] is None
 
 
 def test_consulta_traz_medidor_com_referencia_medida(cliente: TestClient) -> None:
