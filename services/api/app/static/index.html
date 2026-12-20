@@ -149,10 +149,7 @@
     white-space:nowrap}
   .cartao h2 .leg.primeiro{margin-left:auto}
   .cartao h2 .leg i{width:8px;height:8px;border:1px solid;border-radius:2px;display:inline-block}
-  .dist-topo{display:flex;align-items:baseline;margin-bottom:15px}
-  .dist-topo .v{font-size:27px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-  .dist-topo .dist-rot{margin-left:8px;color:var(--mu);font-size:11px}
-  .dist-topo .src{margin-left:auto}
+  .dist-insight{color:var(--mu);font-size:11px;line-height:1.45;margin:0 0 14px}
   .dist-nota{font-size:10px;color:var(--mu);line-height:1.7;border-top:1px solid var(--ln);
     padding-top:10px;margin-top:2px}
   .ctx-titulo{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
@@ -199,8 +196,6 @@
     .mb .linha .n{flex:1 1 calc(50% - 6px);min-width:0}
     header .dir{width:100%;flex-wrap:wrap}
     .pill{max-width:100%;white-space:normal;height:auto;min-height:22px}
-    .dist-topo{flex-wrap:wrap;gap:4px 8px}
-    .dist-topo .src{margin-left:0;width:100%}
     #serie-tabela{max-width:100%;min-width:0}}
 
 </style>
@@ -240,7 +235,7 @@
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Perímetros no cadastro</div><div class="val" id="k-wfs">—</div><div class="nota">Geometria do cadastro público</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Registos no Temas</div><div class="val" id="k-temas">—</div><div class="nota">Códigos CAR com ficha Temas</div></div>
     <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Área de preservação permanente a recompor</div><div class="val" id="k-app">—</div><div class="nota">Imóveis com área de preservação a recompor</div></div>
-    <div class="kpi"><span class="mini"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Alertas de desmatamento</div><div class="val" id="k-mb">—</div><div class="nota">Total no município (neste recorte)</div></div>
+    <div class="kpi"><span class="mini" style="color:var(--am)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><div class="rot">Com pendências · 2026</div><div class="val" id="k-pend-2026">—</div><div class="nota" id="k-pend-2026-nota">Última mudança de condição no Temas</div></div>
   </section>
 
   <p class="painel-aviso-global" id="painel-aviso-global">
@@ -250,7 +245,7 @@
   <section class="grade">
     <div class="cartao">
       <h2><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Condição dos perímetros</h2>
-      <div class="dist-topo"><span class="v" id="dist-total">—</span><span class="dist-rot">perímetros no cadastro público</span></div>
+      <p class="dist-insight" id="dist-insight">Distribuição por condição no cadastro público</p>
       <div id="distribuicao"></div>
       <p class="dist-nota" id="dist-nota"></p>
     </div>
@@ -558,10 +553,18 @@ async function carregar(ibge) {
     $("k-wfs").textContent = fmt.format(d.wfs_imoveis);
     $("k-temas").textContent = fmt.format(d.temas_codigos);
     $("k-app").textContent = fmt.format(d.tem_app_a_recompor);
-    $("dist-total").textContent = fmt.format(d.wfs_imoveis);
     $("dist-nota").textContent = "O CSV Temas cobre " + fmt.format(d.temas_codigos) +
       " códigos neste recorte. Os universos são diferentes; os indicadores não foram misturados.";
-    const dist = (d.condicao_distribuicao || []).map(x => {
+    const distRaw = d.condicao_distribuicao || [];
+    if (distRaw.length && d.wfs_imoveis) {
+      const maior = distRaw.reduce((a, b) => (b.imoveis > a.imoveis ? b : a));
+      const [curtoMaior] = rotuloCondicao(maior.condicao);
+      $("dist-insight").textContent = "Maior fatia: " + curtoMaior + " · " +
+        pctDe(maior.imoveis, d.wfs_imoveis) + " do cadastro";
+    } else {
+      $("dist-insight").textContent = "Distribuição por condição no cadastro público";
+    }
+    const dist = distRaw.map(x => {
       const [curto, classe] = rotuloCondicao(x.condicao);
       return [curto, x.imoveis, pctDe(x.imoveis, d.wfs_imoveis), classe];
     });
@@ -571,6 +574,12 @@ async function carregar(ibge) {
     const sob = Object.entries(d.sobreposicao_origem || {}).map(([nome, n]) => [sobLegivel(nome), n, "", "mu"]);
     barras($("sobreposicao"), sob, Math.max(...sob.map(x=>x[1]), 1));
     const ctx = d.contexto_2026 || {};
+    const pend2026 = ctx.com_pendencias ?? 0;
+    const total2026 = ctx.total ?? 0;
+    $("k-pend-2026").textContent = fmt.format(pend2026);
+    $("k-pend-2026-nota").textContent = total2026
+      ? pend2026 + " de " + fmt.format(total2026) + " mudanças de condição no ano (Temas)"
+      : "Última mudança de condição no Temas";
     const ctxItens = [["Aguardando regularização", ctx.aguardando_regularizacao||0],
       ["Com pendências", ctx.com_pendencias||0], ["Em conformidade", ctx.em_conformidade||0],
       ["Em regularização", ctx.em_regularizacao||0]]
@@ -580,7 +589,6 @@ async function carregar(ibge) {
     barras(div, ctxItens, Math.max(...ctxItens.map(x=>x[1]), 1));
     $("contexto").appendChild(div);
     if (d.mapbiomas) {
-      $("k-mb").textContent = fmt.format(d.mapbiomas.alertas_municipio_total);
       $("mb-total").textContent = fmt.format(d.mapbiomas.alertas_municipio_total);
       $("mb-cruz").textContent = fmt.format(d.mapbiomas.alertas_cruzados_imoveis);
       $("mb-imov").textContent = fmt.format(d.mapbiomas.imoveis_com_alerta);
@@ -607,7 +615,6 @@ async function carregar(ibge) {
       $("mb-aviso").textContent = notaMb;
       $("mb-aviso").hidden = !notaMb;
     } else {
-      $("k-mb").textContent = "não informado";
       $("mb-total").textContent = "não informado";
       $("mb-cruz").textContent = "não informado";
       $("mb-imov").textContent = "não informado";

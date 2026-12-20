@@ -184,6 +184,14 @@ def test_tela_busca_os_numeros_na_api(cliente: TestClient) -> None:
     assert 'id="mapa-legenda"' in r.text
     assert "Indício a partir de bases públicas" in r.text
     assert "preencherCartoesAmbientais" in r.text
+    assert 'id="dist-insight"' in r.text
+    assert 'id="dist-total"' not in r.text
+    assert "Maior fatia:" in r.text
+    assert 'id="k-pend-2026"' in r.text
+    assert "Com pendências · 2026" in r.text
+    assert "contexto_2026" in r.text
+    assert 'id="k-mb"' not in r.text
+    assert "Alertas de desmatamento" not in r.text
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
 
 
