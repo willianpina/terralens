@@ -158,32 +158,7 @@ independentes de desmatamento, em formato pronto para triagem.
 
 ## 5. Arquitetura aberta e rigor metodológico (Regra R13)
 
-~~~text
-  Fontes públicas (snapshots congelados, com SHA256)
-  ┌──────────────┬──────────────┬─────────────┬───────────────┬────────────────────┐
-  │ SICAR (WFS)  │ Dataprev     │ INPE        │ IBAMA         │ MapBiomas Alerta   │
-  │ perímetros   │ temas e      │ PRODES e    │ termos de     │ alertas validados  │
-  │ do CAR       │ sobreposição │ DETER       │ embargo       │ (CC BY 4.0)        │
-  └──────┬───────┴──────┬───────┴──────┬──────┴───────┬───────┴─────────┬──────────┘
-         └──────────────┴──────────────┼──────────────┴─────────────────┘
-                                       ▼
-                  packages/carcore  ·  ingestão  ·  regras R3 a R13
-                                       ▼
-                        DuckDB (somente leitura na API)
-                          imovel · imovel_fato · alertas
-                                       ▼
-                 carcore.consulta  ·  Filtro fechado (sem SQL livre)
-                                       ▼
-                 services/api (FastAPI)  ·  /v1/*  ·  telas em /terralens/
-                                       ▲
-     pergunta em português ────────────┘
-        │
-        ├── caminho aberto (referência): Ollama local + qwen2.5:14b ──► Filtro
-        │     código aberto · R$ 0 de API · nada sai da máquina
-        │
-        └── provedor opcional: Maritaca (sabia-4) ─────────────────► Filtro
-              serviço externo pago · só o texto da pergunta sai do servidor
-~~~
+![Diagrama da arquitetura do Terralens em 3 camadas: fontes públicas em snapshots congelados com SHA256 (SICAR, Dataprev, INPE, IBAMA e MapBiomas Alerta) ingeridas pelo packages/carcore com as regras R3 a R13; núcleo analítico DuckDB somente leitura e carcore.consulta com Filtro fechado, sem SQL livre; services/api (FastAPI) com /v1/* e telas em /terralens/, recebendo a pergunta em português traduzida para o Filtro pelo caminho aberto Ollama local + qwen2.5:14b ou pelo provedor opcional Maritaca (sabia-4)](docs/arquitetura-terralens.png)
 
 O modelo de linguagem **só traduz** a pergunta para o `Filtro` fechado: nunca toca nos
 dados, nunca escreve SQL, e a validação do filtro é idêntica nos dois caminhos
