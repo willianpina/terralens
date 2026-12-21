@@ -1,0 +1,185 @@
+/* Terralens · controlos de exportação (escuro padrão / claro via tema.css) */
+
+.exportacao {
+  display: inline-flex;
+  align-items: stretch;
+  margin-left: auto;
+  border: 1px solid var(--ln2);
+  border-radius: 7px;
+  background: var(--p2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 24px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.exportacao-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 10px 4px 11px;
+  border-right: 1px solid var(--ln);
+  min-width: 0;
+}
+
+.exportacao-kicker {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mu2);
+  line-height: 1.2;
+}
+
+.exportacao-nota {
+  font-size: 10px;
+  color: var(--mu);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.exportacao .exportacao-btn,
+.exportacao button.exportacao-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-right: 1px solid var(--ln);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tx);
+  font-family: Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.exportacao .exportacao-btn:last-child,
+.exportacao button.exportacao-btn:last-child {
+  border-right: 0;
+}
+
+.exportacao .exportacao-btn svg {
+  flex: none;
+  color: var(--cy);
+}
+
+.exportacao .exportacao-btn small {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--mu2);
+  text-transform: uppercase;
+}
+
+.exportacao .exportacao-btn:hover:not(:disabled) {
+  background: rgba(45, 212, 232, 0.08);
+  color: var(--tx);
+}
+
+.exportacao .exportacao-btn:focus-visible {
+  outline: 2px solid var(--focus-ring, #ffd84d);
+  outline-offset: -2px;
+}
+
+.exportacao .exportacao-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.exportacao.ocupada {
+  opacity: 0.92;
+}
+
+.exportacao-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1300;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 9px 12px;
+  border: 1px solid var(--ln2);
+  border-radius: 7px;
+  background: var(--p2);
+  color: var(--tx);
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.exportacao-toast[data-tipo="ok"] {
+  border-color: rgba(61, 220, 151, 0.38);
+}
+
+.exportacao-toast[data-tipo="erro"] {
+  border-color: var(--mensagem-erro-ln, rgba(251, 111, 132, 0.4));
+  color: var(--mensagem-erro-tx, #f3b7bf);
+  background: var(--mensagem-erro-bg, rgba(251, 111, 132, 0.1));
+}
+
+.exportacao-toast[data-tipo="curso"] {
+  color: var(--mu);
+}
+
+html[data-tema="claro"] .exportacao {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px rgba(15, 35, 55, 0.08);
+}
+
+html[data-tema="claro"] .exportacao .exportacao-btn,
+html[data-tema="claro"] .exportacao button.exportacao-btn {
+  background: transparent;
+  color: var(--tx);
+  border-color: var(--ln);
+}
+
+html[data-tema="claro"] .exportacao .exportacao-btn:hover:not(:disabled) {
+  background: rgba(10, 107, 128, 0.08);
+}
+
+html[data-tema="claro"] .exportacao-toast {
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(15, 35, 55, 0.14);
+}
+
+.titulo-linha .exportacao,
+.tabela-rodape .exportacao {
+  margin-left: auto;
+}
+
+@media (max-width: 720px) {
+  .exportacao {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .exportacao-meta {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--ln);
+    padding: 7px 11px;
+  }
+
+  .exportacao .exportacao-btn,
+  .exportacao button.exportacao-btn {
+    flex: 1 1 30%;
+  }
+
+  .exportacao-nota {
+    white-space: normal;
+  }
+
+  .tabela-rodape {
+    align-items: stretch;
+  }
+}

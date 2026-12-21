@@ -292,6 +292,7 @@
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <link rel="stylesheet" href="assets/tema.css">
+<link rel="stylesheet" href="assets/exportacao.css">
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -498,8 +499,15 @@
     <p class="vazio" id="resultados-vazio" style="padding:10px 15px;margin:0">Ainda não há resultados. Os imóveis aparecem aqui e no mapa.</p>
     <div class="tabela-rodape">
       <span class="mostrando" id="mostrando"></span>
-      <button type="button" class="secundario small" id="btn-csv" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV</button>
-      <button type="button" class="secundario small" id="btn-json" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON</button>
+      <div class="exportacao" id="exportacao-consulta" role="group" aria-label="Exportar o recorte da consulta">
+        <div class="exportacao-meta">
+          <span class="exportacao-kicker">Exportar</span>
+          <span class="exportacao-nota">Um arquivo por ação</span>
+        </div>
+        <button type="button" class="secundario exportacao-btn" id="btn-csv" disabled title="Tabela para folha de cálculo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
+        <button type="button" class="secundario exportacao-btn" id="btn-json" disabled title="Recorte completo da API"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
+        <button type="button" class="secundario exportacao-btn" id="btn-zip" disabled title="CSV e JSON no mesmo arquivo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
+      </div>
     </div>
   </section>
   </div>
@@ -508,6 +516,7 @@
 
 <script src="/terralens/assets/scroll-hbar.js"></script>
 <script src="/terralens/assets/rotulos-leigo.js"></script>
+<script src="/terralens/assets/exportacao.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmtArea = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -1467,6 +1476,7 @@ async function mostrarResultado(d, seq) {
   ultimoTotal = d.n_resultados || 0;
   $("btn-csv").disabled = false;
   $("btn-json").disabled = false;
+  $("btn-zip").disabled = false;
   desenharChips(ultimoFiltro);
   const explicada = humanizarLinhasExplicada(d.consulta_explicada);
   $("consulta-explicada").textContent = explicada.join("\n") || "Consulta sem recortes.";
@@ -1620,31 +1630,56 @@ async function consultarEstruturado(evento) {
   }
 }
 
-async function transferir(formato) {
+async function obterTransferencia(formato) {
+  // Sem "campos": a transferência traz o recorte completo.
+  const corpo = {...ultimoFiltro, formato, anexo: true};
+  delete corpo.campos;
+  const r = await fetch("/v1/consultas", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(corpo)
+  });
+  if (!r.ok) throw new Error("consulta " + r.status);
+  return r.blob();
+}
+
+function transferir(formato) {
   if (!ultimoFiltro) return;
-  try {
-    // Sem "campos": a transferência traz o recorte completo.
-    const corpo = {...ultimoFiltro, formato};
-    delete corpo.campos;
-    const r = await fetch("/v1/consultas", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(corpo)
+  const botoes = ["btn-csv", "btn-json", "btn-zip"];
+  const reabilitar = () => Boolean(ultimoFiltro);
+  if (formato === "zip") {
+    TerralensExportacao.executar({
+      nome: "consulta-terralens.zip",
+      botoes,
+      reabilitar,
+      preparando: "Preparando o pacote ZIP…",
+      sucesso: "Pacote ZIP transferido: consulta-terralens.zip",
+      erro: "Não consegui gerar a transferência desta consulta.",
+      obter: async () => {
+        const csv = await obterTransferencia("csv");
+        const json = await obterTransferencia("json");
+        return TerralensExportacao.empacotarZip([
+          {nome: "consulta-terralens.csv", blob: csv},
+          {nome: "consulta-terralens.json", blob: json},
+          {nome: "LEIAME.txt", texto:
+            "Terralens · consulta inteligente\n" +
+            "Arquivos: consulta-terralens.csv e consulta-terralens.json\n" +
+            "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.\n"}
+        ]);
+      }
     });
-    if (!r.ok) {
-      mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
-      return;
-    }
-    const blob = await r.blob();
-    const endereco = URL.createObjectURL(blob);
-    const ligacao = document.createElement("a");
-    ligacao.href = endereco;
-    ligacao.download = "consulta-terralens." + formato;
-    ligacao.click();
-    URL.revokeObjectURL(endereco);
-  } catch (e) {
-    mostrarMensagem("Não consegui gerar a transferência desta consulta.", true);
+    return;
   }
+  const nome = "consulta-terralens." + formato;
+  TerralensExportacao.executar({
+    nome,
+    botoes,
+    reabilitar,
+    preparando: "Preparando " + nome + "…",
+    sucesso: (formato === "csv" ? "CSV" : "JSON") + " transferido: " + nome,
+    erro: "Não consegui gerar a transferência desta consulta.",
+    obter: () => obterTransferencia(formato)
+  });
 }
 
 $("btn-perguntar").addEventListener("click", perguntar);
@@ -1662,6 +1697,7 @@ $("btn-editar-filtros").addEventListener("click", () => {
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-csv").addEventListener("click", () => transferir("csv"));
 $("btn-json").addEventListener("click", () => transferir("json"));
+$("btn-zip").addEventListener("click", () => transferir("zip"));
 
 document.addEventListener("terralens:tema", () => {
   if (!ultimoMapaConsulta) return;

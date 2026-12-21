@@ -215,6 +215,7 @@ def test_formato_nao_muda_sql() -> None:
     b = ConsultaHTTP(**PEDIDO_94, formato="csv")
     assert montar_consulta(a.como_filtro()) == montar_consulta(b.como_filtro())
     assert "formato" not in a.como_filtro().model_dump()
+    assert "anexo" not in a.como_filtro().model_dump()
 
 
 def test_csv_mesmo_n_e_aviso(cliente: TestClient) -> None:
@@ -222,6 +223,8 @@ def test_csv_mesmo_n_e_aviso(cliente: TestClient) -> None:
     r_csv = cliente.post("/v1/consultas", json={**PEDIDO_94, "formato": "csv"})
     assert r_csv.status_code == 200
     assert r_csv.headers["content-type"].startswith("text/csv")
+    assert "attachment" in r_csv.headers.get("content-disposition", "")
+    assert "consulta-terralens.csv" in r_csv.headers.get("content-disposition", "")
     texto = r_csv.content.decode("utf-8")
     linhas = list(csv.reader(io.StringIO(texto)))
     cabecalho, registos = linhas[0], linhas[1:]
@@ -247,6 +250,32 @@ def test_csv_mapbiomas_tem_citacao(cliente: TestClient) -> None:
     assert "MapBiomas Alerta, CC BY 4.0, acessado em 02/12/2026" in r.content.decode(
         "utf-8"
     )
+
+
+def test_json_anexo_pede_um_unico_arquivo(cliente: TestClient) -> None:
+    r = cliente.post("/v1/consultas", json={**PEDIDO_94, "anexo": True})
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("application/json")
+    assert "attachment" in r.headers.get("content-disposition", "")
+    assert "consulta-terralens.json" in r.headers.get("content-disposition", "")
+    assert r.json()["n_resultados"] == 94
+
+
+def test_get_imoveis_csv_anexo_nao_quebra_filtro(cliente: TestClient) -> None:
+    r = cliente.get(
+        "/v1/imoveis",
+        params={
+            "cod_municipio_ibge": "5107925",
+            "condicao_grupo": "analisado_com_pendencias",
+            "condicao_alterada_de": "2026-01-01",
+            "condicao_alterada_ate": "2026-12-31",
+            "formato": "csv",
+            "anexo": "1",
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"].startswith("text/csv")
+    assert "consulta-terralens.csv" in r.headers.get("content-disposition", "")
 
 
 def test_escapar_formula_mecanica() -> None:
