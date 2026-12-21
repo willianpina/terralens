@@ -233,9 +233,6 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
         'id="k-alertas-mb-nota"',
         'id="resultados"',
         'id="mapa"',
-        'id="btn-csv"',
-        'id="btn-json"',
-        'id="btn-zip"',
         'id="btn-exportar-dados"',
         'id="form-estruturado"',
         'id="filtros-estruturados"',
@@ -248,9 +245,9 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "/terralens/assets/rotulos-leigo.js" in r.text
     assert "/terralens/assets/exportacao.js" in r.text
     assert "assets/exportacao.css" in r.text
-    assert "Baixar CSV" in r.text
-    assert "Baixar JSON" in r.text
     assert "Exportar dados" in r.text
+    assert "CSV, JSON ou ZIP no painel" in r.text
+    assert 'id="btn-csv"' not in r.text
     assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text
     # Favicon na barra do browser; Enter na pergunta dispara a consulta.
@@ -617,9 +614,6 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
         'id="lote-body"',
         'id="rastreabilidade"',
         'id="btn-exportar"',
-        'id="btn-exportar-dados"',
-        'id="btn-json"',
-        'id="btn-zip"',
         'id="chip-lote"',
         'id="codigos"',
         'id="btn-triar"',
@@ -628,9 +622,9 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
         assert elemento in r.text, elemento
     assert "/v1/triagem" in r.text
     assert "/terralens/assets/exportacao.js" in r.text
-    assert "Baixar CSV" in r.text
-    assert "Baixar JSON" in r.text
     assert "Exportar dados" in r.text
+    assert "CSV, JSON ou ZIP no painel" in r.text
+    assert 'id="btn-csv"' not in r.text
     assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text
     # A regra do modelo está escrita na página: sem score.
@@ -657,6 +651,8 @@ def test_exportacao_compartilhada_grava_um_arquivo_por_acao(cliente: TestClient)
     assert "Arquivo salvo:" in js.text
     assert "aria-modal" in js.text
     assert "Escape" in js.text
+    assert "preencherFontes" in js.text
+    assert "exportacao-fontes-tabela" in css.text
     assert js.text.count("ligacao.click()") == 1
     assert "exportacao-modal" in css.text
     assert "backdrop-filter" in css.text

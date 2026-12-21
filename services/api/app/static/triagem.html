@@ -251,12 +251,9 @@
         <div class="exportacao" id="exportacao-triagem" role="group" aria-label="Exportar o lote de triagem">
           <div class="exportacao-meta">
             <span class="exportacao-kicker">Exportar</span>
-            <span class="exportacao-nota">Um arquivo por ação</span>
+            <span class="exportacao-nota">CSV, JSON ou ZIP no painel</span>
           </div>
-          <button type="button" class="secundario exportacao-btn exportacao-btn-principal" id="btn-exportar-dados" title="Abrir o painel de exportação"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar dados</button>
-          <button type="button" class="secundario exportacao-btn" id="btn-exportar" title="Abrir exportação em CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
-          <button type="button" class="secundario exportacao-btn" id="btn-json" title="Abrir exportação em JSON"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
-          <button type="button" class="secundario exportacao-btn" id="btn-zip" title="Abrir exportação do pacote ZIP"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
+          <button type="button" class="secundario exportacao-btn exportacao-btn-principal" id="btn-exportar" title="Abrir o painel de exportação"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar dados</button>
         </div>
       </span>
     </div>
@@ -681,31 +678,20 @@ async function obterExportacao(formato) {
   return r.blob();
 }
 
-function resumoFontesTriagem() {
-  const fontes = (ultimoLote && ultimoLote.fontes) || [];
-  if (!fontes.length) return "não informado";
-  return fontes.map((f) => {
-    const partes = [f.nome || "fonte"];
-    if (f.coletado_em) partes.push(f.coletado_em);
-    if (f.versao_do_dado) partes.push("versão " + f.versao_do_dado);
-    return partes.join(" · ");
-  }).join(" | ");
-}
-
 function abrirExportacaoTriagem(formato) {
   const total = (ultimoLote && (ultimoLote.total || (ultimoLote.linhas || []).length)) || imoveis.length || 0;
   TerralensExportacao.abrirModal({
     titulo: "Triagem em lote",
     prefixo: "triagem-terralens",
     formato: formato || "csv",
-    botoes: ["btn-exportar-dados", "btn-exportar", "btn-json", "btn-zip"],
+    botoes: ["btn-exportar"],
     erro: "Não consegui exportar o lote. Tente de novo.",
     meta: () => ({
       registos: fmt.format(total) + (total === 1 ? " imóvel" : " imóveis"),
       filtros: ultimosCodigos
         ? fmt.format(ultimosCodigos.length) + " códigos submetidos"
         : "Lote completo de leitura pública",
-      fonte: resumoFontesTriagem()
+      fontes: (ultimoLote && ultimoLote.fontes) || []
     }),
     obter: (escolhido) => obterExportacao(escolhido),
     empacotar: async () => {
@@ -731,10 +717,7 @@ if (typeof ligarBarraScrollHorizontal === "function") {
   );
 }
 
-$("btn-exportar-dados").addEventListener("click", () => abrirExportacaoTriagem("csv"));
 $("btn-exportar").addEventListener("click", () => abrirExportacaoTriagem("csv"));
-$("btn-json").addEventListener("click", () => abrirExportacaoTriagem("json"));
-$("btn-zip").addEventListener("click", () => abrirExportacaoTriagem("zip"));
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
 carregar();

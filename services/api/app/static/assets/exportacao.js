@@ -361,6 +361,7 @@
       '<section class="exportacao-modal-bloco">' +
       "<h3>Recorte e rastreabilidade</h3>" +
       '<dl class="exportacao-modal-grade" id="exportacao-modal-meta"></dl>' +
+      '<div class="exportacao-modal-fontes" id="exportacao-modal-fontes"></div>' +
       "</section>" +
       '<section class="exportacao-modal-bloco">' +
       "<h3>Seleção de formato</h3>" +
@@ -383,17 +384,80 @@
     return raiz;
   }
 
+  function fontesDaMeta(meta) {
+    if (!meta || !Array.isArray(meta.fontes)) return [];
+    return meta.fontes.map(function (f) {
+      return {
+        nome: (f && f.nome) || "fonte",
+        coletado_em: (f && f.coletado_em) || "",
+        versao_do_dado: (f && f.versao_do_dado) || "",
+      };
+    });
+  }
+
+  function preencherFontes(lista) {
+    var caixa = document.getElementById("exportacao-modal-fontes");
+    if (!caixa) return;
+    caixa.innerHTML = "";
+    if (!lista.length) {
+      var vazio = document.createElement("p");
+      vazio.className = "exportacao-fontes-vazio";
+      vazio.textContent = "Fontes não informadas neste recorte.";
+      caixa.appendChild(vazio);
+      return;
+    }
+    var detalhe = document.createElement("details");
+    detalhe.className = "exportacao-fontes-detalhe";
+    var resumo = document.createElement("summary");
+    resumo.textContent =
+      lista.length === 1
+        ? "1 fonte no recorte · abrir tabela"
+        : lista.length + " fontes no recorte · abrir tabela";
+    var rolagem = document.createElement("div");
+    rolagem.className = "exportacao-fontes-scroll";
+    var tabela = document.createElement("table");
+    tabela.className = "exportacao-fontes-tabela";
+    var thead = document.createElement("thead");
+    var cab = document.createElement("tr");
+    ["Fonte", "Coletado em", "Versão do dado"].forEach(function (rotulo) {
+      var th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = rotulo;
+      cab.appendChild(th);
+    });
+    thead.appendChild(cab);
+    var tbody = document.createElement("tbody");
+    lista.forEach(function (fonte) {
+      var tr = document.createElement("tr");
+      [fonte.nome, fonte.coletado_em || "não informado", fonte.versao_do_dado || "não informado"].forEach(
+        function (texto, indice) {
+          var td = document.createElement("td");
+          if (indice === 0) td.className = "fonte-nome";
+          td.textContent = texto;
+          tr.appendChild(td);
+        }
+      );
+      tbody.appendChild(tr);
+    });
+    tabela.appendChild(thead);
+    tabela.appendChild(tbody);
+    rolagem.appendChild(tabela);
+    detalhe.appendChild(resumo);
+    detalhe.appendChild(rolagem);
+    caixa.appendChild(detalhe);
+  }
+
   function preencherMeta(meta, nome) {
     var grade = document.getElementById("exportacao-modal-meta");
     var linhas = [
       ["Registros", meta.registos || "não informado"],
       ["Filtros", meta.filtros || "Sem recorte adicional"],
-      ["Fonte", meta.fonte || "não informado"],
       ["Arquivo", nome],
     ];
     grade.innerHTML = "";
     linhas.forEach(function (par) {
       var bloco = document.createElement("div");
+      if (par[0] === "Arquivo") bloco.className = "exportacao-meta-larga";
       var dt = document.createElement("dt");
       var dd = document.createElement("dd");
       dt.textContent = par[0];
@@ -403,6 +467,7 @@
       bloco.appendChild(dd);
       grade.appendChild(bloco);
     });
+    preencherFontes(fontesDaMeta(meta));
   }
 
   function desenharFormatos(formatoAtual) {
