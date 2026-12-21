@@ -682,13 +682,16 @@ function abrirExportacaoTriagem(formato) {
     formato: formato || "csv",
     botoes: ["btn-exportar"],
     erro: "Não consegui exportar o lote. Tente de novo.",
-    meta: () => ({
-      registos: fmt.format(total) + (total === 1 ? " imóvel" : " imóveis"),
-      filtros: ultimosCodigos
-        ? fmt.format(ultimosCodigos.length) + " códigos submetidos"
-        : "Lote completo de leitura pública",
-      fontes: (ultimoLote && ultimoLote.fontes) || []
-    }),
+    meta: () => {
+      const base = {
+        registos: fmt.format(total) + (total === 1 ? " imóvel" : " imóveis"),
+        fontes: (ultimoLote && ultimoLote.fontes) || [],
+      };
+      if (ultimosCodigos) {
+        base.filtros = fmt.format(ultimosCodigos.length) + " códigos submetidos";
+      }
+      return base;
+    },
     obter: (escolhido) => obterExportacao(escolhido),
     empacotar: async () => {
       const csv = await obterExportacao("csv");
