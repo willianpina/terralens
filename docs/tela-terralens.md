@@ -14,9 +14,9 @@ repositório) não se edita.
 
 | Tela | O que é | Endpoint(s) | Estado |
 | --- | --- | --- | --- |
-| `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (94 / 9.111,69 ha / 89), mapa do resultado, "Como a resposta foi obtida" | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa` |
-| `d3-3` Painel municipal | Observatório: WFS/Temas, condição dos perímetros, sobreposições, série 2026, MapBiomas, cartões IBAMA/DETER/PRODES, mapa amostra | `GET /v1/municipios/{ibge}/resumo`, `POST /v1/mapa` (amostra ≤ teto) | **Entregue (PR-2, 13/12/2026).** Mockup `d3-3` integral: cartões IBAMA/PRODES/DETER do resumo; mapa choropleth por `condicao_wfs` na amostra (legenda textual + traço nos cancelados); truncagem/503 honestos |
-| `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; exportar CSV | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
+| `d3-1` Consulta inteligente | Pergunta, chips do filtro, KPIs (imóveis, área declarada, até 4 módulos fiscais, imóveis com alerta MapBiomas válido), mapa do resultado, "Como a resposta foi obtida", botão **Exportar dados** | `POST /v1/perguntar`, `POST /v1/consultas`, `POST /v1/mapa` | **Entregue (fase 3).** Página em `/terralens/consulta.html`, servida pela API. "Como a resposta foi obtida" = `filtro_normalizado` + `consulta_explicada`; o mapa vem de `POST /v1/mapa`. No recorte de Sorriso (`5107925`), o 4º KPI mostra **63** imóveis e a nota **106 ocorrências por imóvel** |
+| `d3-3` Painel municipal | Observatório: WFS/Temas, condição dos perímetros, sobreposições, série 2026, MapBiomas, cartões IBAMA/DETER/PRODES, mapa amostra. Sem exportação de arquivo | `GET /v1/municipios/{ibge}/resumo`, `POST /v1/mapa` (amostra ≤ teto) | **Entregue (PR-2, 13/12/2026).** Mockup `d3-3` integral: cartões IBAMA/PRODES/DETER do resumo; mapa choropleth por `condicao_wfs` na amostra (legenda textual + traço nos cancelados); truncagem/503 honestos |
+| `d3-2` Triagem em lote | "Fatos públicos, imóvel a imóvel": lote de imóveis, condição, sobreposição, embargo, PRODES, DETER, APP; botão **Exportar dados** | `GET /v1/triagem` | **Entregue (S07, 03/12/2026).** Página em `/terralens/triagem.html`, servida pela API. O lote vem de `imovel_fato` via `lote_triagem` no motor (`carcore.consulta.triagem`); sem essa tabela no banco, o lote é vazio e a página mostra o aviso honesto — nunca um lote fingido |
 | Administração (operacional, fora das `d3-*`) | Fornecedor que traduz a pergunta: Maritaca AI (`sabia-4`; também `sabiazinho-4` e `S5`) ou Ollama local, modelo e o lançamento da chave da Maritaca | `GET/PUT /v1/admin/tradutor`, `PUT/DELETE /v1/admin/tradutor/chave` | **Entregue (03/12/2026) — só local.** Página em `/terralens/admin.html`. Sem autenticação: **proibida na internet**. No deploy público estas rotas não se expõem; a chave entra por secret do host. Gov.br = pós-inscrição. Ver `docs/decisao-publicacao-terralens.md` e adenda 4 em `docs/terralens-s06.md` |
 | Celular (Desafio 3) | Versão responsiva das telas `d3-*` | as mesmas | **Entregue (04/12/2026).** Em ≤720px: rail vira barra inferior, KPIs/grelhas empilham, tabelas com scroll, tipografia legível (sem as `c-m*` do Prumo) |
 
@@ -92,7 +92,7 @@ Entregue nesta rodada, na mesma origem e sem números escritos à mão:
   (`POST /v1/perguntar`), chips do filtro traduzido e "Como a
   resposta foi obtida" (`filtro_normalizado`/`consulta_explicada`),
   KPIs e tabela ordenável do resultado, mapa SVG dos polígonos,
-  transferência em CSV e filtros estruturados (`POST /v1/consultas`)
+  botão **Exportar dados** (modal com CSV, JSON ou Pacote ZIP) e filtros estruturados (`POST /v1/consultas`)
   como caminho que não depende do tradutor. Erros: tradução inválida
   (`422`) mostra "não consegui traduzir" e mantém a pergunta
   editável; tradutor em baixo (`503`) destaca os filtros
@@ -143,7 +143,8 @@ sem score:
   fontes" ([S1] SICAR/WFS · [S2] dados.gov.br/CAR · [I] IBAMA ·
   [P] PRODES · [D] DETER), "Limites da triagem" (sem score, revisão
   humana, "não é uma lista de inadimplentes", ausente ≠ conforme,
-  PRODES ≠ DETER) e o botão Exportar CSV. O rail das três páginas
+  PRODES ≠ DETER) e o botão **Exportar dados**, que abre o modal
+  compartilhado (CSV, JSON ou Pacote ZIP). O rail das três páginas
   liga agora às três telas, com tooltip de orientação.
 - **Deltas face ao modelo:** as células PRODES/DETER mostram
   **contagens** (é o que `imovel_fato` guarda — polígono/alerta); o
@@ -216,7 +217,7 @@ características de solução citadas no briefing:
 - **Classificação/qualificação automática de imóveis** — grupos de
   condição e perfil por módulos fiscais existem, e a triagem (`d3-2`,
   S07) está entregue: fatos públicos por imóvel, sem score, com
-  rastreabilidade por regra (R3–R13) e exportação CSV. ✔
+  rastreabilidade por regra (R3–R13) e **Exportar dados** (CSV, JSON ou Pacote ZIP). ✔
 - **Hub de conhecimento do Sicar** — fora do âmbito desta solução
   (tipologia possível, não requisito). —
 - O que o briefing diz **não querer**: proposta só normativa (temos
@@ -238,6 +239,8 @@ mudança em 2026" (do resumo do município) e "Como a resposta foi
 obtida". O mapa do resultado mantém-se abaixo da grelha (a mínima é a
 variante sem mapa; a geometria vem de `POST /v1/mapa`). O rail foi
 aplicado também ao painel, para a aplicação ler como um todo.
+
+**Estado atual em produção:** o 4º KPI da consulta é **Com alerta MapBiomas (válidos)** — no recorte de Sorriso (`5107925`) a tela mostra **63** imóveis e a nota **106 ocorrências por imóvel**. Consulta e triagem exportam pelo botão único **Exportar dados**, que abre o modal com Registros, Filtros quando houver, nome do arquivo, tabela recolhível de Fontes e escolha de CSV, JSON ou Pacote ZIP. O painel municipal não exporta arquivo.
 
 Deltas conscientes face ao modelo: o texto do aviso fixo é o do motor
 ("Leitura das bases públicas. Não é parecer nem decisão do órgão

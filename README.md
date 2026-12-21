@@ -62,11 +62,13 @@ O **Terralens** faz essa ponte de forma **auditável**, hoje em dois municípios
 
 - **Consulta em linguagem natural:** a pergunta vira um filtro fechado e
   explicado, nunca uma consulta SQL livre. A tela mostra como a resposta foi obtida.
+  O recorte sai pelo botão **Exportar dados**.
 - **Triagem em lote:** o usuário cola até 500 códigos de CAR e recebe, imóvel a
-  imóvel, os fatos públicos com fonte e data, em tela, CSV ou JSON. Código inválido
-  ou sem fatos nunca é ignorado em silêncio.
+  imóvel, os fatos públicos com fonte e data, em tela ou pelo botão **Exportar dados**.
+  Código inválido ou sem fatos nunca é ignorado em silêncio.
 - **Painel municipal:** seletor de município, condição dos perímetros, coincidências com outros cadastros,
   alertas do MapBiomas Alerta, IBAMA, PRODES, DETER e mudanças de condição ao longo do ano.
+  Esta tela não exporta arquivo.
 - **Alertas validados do MapBiomas Alerta cruzados com o CAR** (Regra R13), com
   contagem por alerta único e salvaguarda quando a área do imóvel diverge entre bases.
 
@@ -89,15 +91,19 @@ Capturas reais da demonstração pública em produção (tema escuro, o padrão 
 
 ### Triagem em lote com a coluna MapBiomas
 
-![Triagem em lote do Terralens, tema escuro, com o lote de leitura pública e a rastreabilidade do imóvel destacado, incluindo 9 alertas validados do MapBiomas Alerta](docs/imagens/triagem-mapbiomas.png)
+![Triagem em lote do Terralens, tema escuro, com o lote de leitura pública, o botão Exportar dados e a rastreabilidade do imóvel destacado, incluindo 9 alertas validados do MapBiomas Alerta](docs/imagens/triagem-mapbiomas.png)
 
-*Triagem em lote: o lote de leitura pública reúne 5.836 imóveis reais dos dois municípios. Cada fato traz fonte e data. O imóvel destacado (`MT-5107925-BAFA0A74…`) mostra 9 alertas validados do MapBiomas Alerta, sem somar com PRODES nem DETER.*
+*Triagem em lote: o lote de leitura pública reúne 5.836 imóveis reais dos dois municípios. Cada fato traz fonte e data. O imóvel destacado (`MT-5107925-BAFA0A74…`) mostra 9 alertas validados do MapBiomas Alerta, sem somar com PRODES nem DETER. O botão **Exportar dados** abre o modal de arquivo.*
 
 ### Consulta inteligente com filtros
 
-![Consulta inteligente do Terralens, tema escuro, com filtros estruturados, mapa do resultado, perfil dos imóveis e tabela com exportação em CSV e JSON](docs/imagens/consulta-filtros.png)
+![Consulta inteligente do Terralens, tema escuro, com filtros estruturados, mapa do resultado, perfil dos imóveis e o 4º KPI de 63 imóveis com alerta MapBiomas válido](docs/imagens/consulta-filtros.png)
 
-*Consulta inteligente: pergunta em português ou filtros estruturados (aqui, Sorriso/MT: 2.897 imóveis no recorte e 63 imóveis com alerta MapBiomas válido — 106 alertas válidos no 4º KPI, pela Regra R13), nomes legíveis de municípios, mapa do recorte, perfil dos imóveis, bloco recolhível "Como a resposta foi obtida" e download em CSV ou JSON na tabela.*
+*Consulta inteligente: pergunta em português ou filtros estruturados (aqui, Sorriso/MT: 2.897 imóveis no resultado, 1.089.489,87 ha de área declarada somada, 2.119 até 4 módulos fiscais e 63 imóveis com alerta válido do MapBiomas — a nota do 4º KPI mostra 106 ocorrências por imóvel, pela Regra R13), nomes legíveis de municípios, mapa do recorte, perfil dos imóveis, bloco recolhível "Como a resposta foi obtida" e o botão **Exportar dados** na tabela.*
+
+### Exportação de arquivos
+
+Nas telas **Consulta** e **Triagem**, a barra mostra um único botão **Exportar dados**. Ele abre o modal compartilhado, com o mesmo desenho no tema escuro e no tema claro, e mostra a rastreabilidade do recorte: **Registros**, **Filtros** quando houver recorte, e o nome exato do arquivo. A tabela recolhível **Fontes** lista `Fonte · Coletado em · Versão do dado`. A escolha é **CSV**, **JSON** ou **Pacote ZIP** (CSV e JSON juntos num único arquivo, sem o aviso de vários downloads do navegador e com bloqueio de clique duplo). O **Painel municipal** não exporta arquivo.
 
 ---
 
@@ -131,6 +137,11 @@ Notas de leitura:
 - A diferença entre os alertas do município e os alertas cruzados é esperada:
   a Regra R13 só conta alertas que de fato coincidem com um imóvel do cadastro e
   conta cada `alertCode` uma única vez. Detalhes em [docs/regra-r13.md](docs/regra-r13.md).
+- Na consulta, o recorte de Sorriso inteiro (`POST /v1/consultas` com `5107925`)
+  devolve **2.897** imóveis, **1.089.489,87** ha, **2.119** até 4 módulos fiscais
+  e, no 4º KPI, **63** imóveis com alerta válido. A nota do cartão mostra
+  **106 ocorrências por imóvel**: é a soma por imóvel, distinta dos **69**
+  alertas cruzados contados uma vez por `alertCode`.
 - Os cortes "desde 01/01/2024" foram recalculados a partir dos snapshots
   `data/snapshots/2026-12-02/` (Sorriso) e `data/snapshots/2026-12-16/` (Rondonópolis),
   restritos aos imóveis do cadastro de cada município.
@@ -149,7 +160,7 @@ independentes de desmatamento, em formato pronto para triagem.
 | --- | --- | --- |
 | Ver o que foi declarado no cadastro | Sim: mapa, totais e demonstrativo por imóvel | Usa os mesmos dados públicos como base |
 | Cruzar com o **MapBiomas Alerta** validado | Fora do escopo do portal | **Sim**, Regra R13 com contagem por `alertCode` único |
-| Fila de triagem em **lote**, com CSV | Fora do escopo do portal | **Sim**: até 500 códigos por pedido, fatos por imóvel, CSV e JSON |
+| Fila de triagem em **lote**, com arquivo | Fora do escopo do portal | **Sim**: até 500 códigos por pedido, fatos por imóvel, botão **Exportar dados** (CSV, JSON ou Pacote ZIP) |
 | Salvaguarda de divergência de área entre bases | Fora do escopo do portal | **Sim**: `indicio_outra_versao_car` quando a diferença passa de 1% |
 | Pergunta em linguagem natural, com explicação auditável | Fora do escopo do portal | **Sim**: a pergunta vira um filtro fechado e a tela mostra como foi obtida |
 | Rastreabilidade de cada fato (fonte, data, licença) | Não é o foco do portal | **Sim**: fonte e data em cada fato; citação CC BY 4.0 do MapBiomas |
