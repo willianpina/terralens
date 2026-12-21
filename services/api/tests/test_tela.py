@@ -236,6 +236,7 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
         'id="btn-csv"',
         'id="btn-json"',
         'id="btn-zip"',
+        'id="btn-exportar-dados"',
         'id="form-estruturado"',
         'id="filtros-estruturados"',
     ):
@@ -249,7 +250,8 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "assets/exportacao.css" in r.text
     assert "Baixar CSV" in r.text
     assert "Baixar JSON" in r.text
-    assert "TerralensExportacao.executar" in r.text
+    assert "Exportar dados" in r.text
+    assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text
     # Favicon na barra do browser; Enter na pergunta dispara a consulta.
     assert 'rel="icon" href="/terralens/assets/favicon.svg"' in r.text
@@ -615,6 +617,7 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
         'id="lote-body"',
         'id="rastreabilidade"',
         'id="btn-exportar"',
+        'id="btn-exportar-dados"',
         'id="btn-json"',
         'id="btn-zip"',
         'id="chip-lote"',
@@ -627,7 +630,8 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
     assert "/terralens/assets/exportacao.js" in r.text
     assert "Baixar CSV" in r.text
     assert "Baixar JSON" in r.text
-    assert "TerralensExportacao.executar" in r.text
+    assert "Exportar dados" in r.text
+    assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text
     # A regra do modelo está escrita na página: sem score.
     assert "Sem score de conformidade" in r.text
@@ -648,7 +652,14 @@ def test_exportacao_compartilhada_grava_um_arquivo_por_acao(cliente: TestClient)
     assert "empacotarZip" in js.text
     assert "showSaveFilePicker" in js.text
     assert "baixarBlobUnico" in js.text
+    assert "abrirModal" in js.text
+    assert "Baixar arquivo" in js.text
+    assert "Arquivo salvo:" in js.text
+    assert "aria-modal" in js.text
+    assert "Escape" in js.text
     assert js.text.count("ligacao.click()") == 1
+    assert "exportacao-modal" in css.text
+    assert "backdrop-filter" in css.text
     painel = cliente.get("/terralens/").text
     assert "createObjectURL" not in painel
     assert 'id="btn-csv"' not in painel

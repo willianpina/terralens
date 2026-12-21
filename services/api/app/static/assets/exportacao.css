@@ -1,4 +1,4 @@
-/* Terralens · controlos de exportação (escuro padrão / claro via tema.css) */
+/* Terralens · controlos e modal de exportação (escuro padrão / claro via tema.css) */
 
 .exportacao {
   display: inline-flex;
@@ -80,6 +80,11 @@
   text-transform: uppercase;
 }
 
+.exportacao .exportacao-btn-principal {
+  background: linear-gradient(180deg, rgba(45, 212, 232, 0.2), rgba(45, 212, 232, 0.08));
+  color: var(--tx);
+}
+
 .exportacao .exportacao-btn:hover:not(:disabled) {
   background: rgba(45, 212, 232, 0.08);
   color: var(--tx);
@@ -103,7 +108,7 @@
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 1300;
+  z-index: 1400;
   max-width: min(360px, calc(100vw - 32px));
   padding: 9px 12px;
   border: 1px solid var(--ln2);
@@ -130,6 +135,245 @@
   color: var(--mu);
 }
 
+body.exportacao-modal-aberta {
+  overflow: hidden;
+}
+
+.exportacao-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1350;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.exportacao-modal[hidden] {
+  display: none !important;
+}
+
+.exportacao-modal-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 12, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.exportacao-modal-caixa {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(88vh, 720px);
+  overflow: auto;
+  border: 1px solid var(--ln2);
+  border-radius: 10px;
+  background: #0c131b;
+  color: var(--tx);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.exportacao-modal-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--ln);
+}
+
+.exportacao-modal-kicker {
+  margin: 0 0 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cy);
+}
+
+.exportacao-modal-topo h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.exportacao-modal-fechar {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ln2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mu);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.exportacao-modal-bloco {
+  padding: 14px 16px 4px;
+}
+
+.exportacao-modal-bloco h3 {
+  margin: 0 0 8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+
+.exportacao-modal-grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.exportacao-modal-grade > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.exportacao-modal-grade dt {
+  margin: 0 0 3px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu2);
+}
+
+.exportacao-modal-grade dd {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--tx);
+  word-break: break-word;
+}
+
+.exportacao-modal-grade dd#exportacao-modal-arquivo {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+}
+
+.exportacao-modal-formatos {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.exportacao-formato {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  height: auto;
+  padding: 9px 11px;
+  border: 1px solid var(--ln2);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--tx);
+  text-align: left;
+  cursor: pointer;
+}
+
+.exportacao-formato-topo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.exportacao-formato b {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.exportacao-formato small {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mu2);
+}
+
+.exportacao-formato-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--mu);
+}
+
+.exportacao-formato[aria-checked="true"] {
+  border-color: rgba(45, 212, 232, 0.55);
+  background: rgba(45, 212, 232, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 232, 0.18);
+}
+
+.exportacao-formato:focus-visible,
+.exportacao-modal-fechar:focus-visible,
+.exportacao-modal-baixar:focus-visible,
+.exportacao-modal-cancelar:focus-visible {
+  outline: 2px solid var(--focus-ring, #ffd84d);
+  outline-offset: 2px;
+}
+
+.exportacao-modal-estado {
+  margin: 10px 16px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--mu);
+}
+
+.exportacao-modal-estado[data-tipo="ok"] {
+  border-color: rgba(61, 220, 151, 0.38);
+  color: var(--tx);
+}
+
+.exportacao-modal-estado[data-tipo="erro"] {
+  border-color: var(--mensagem-erro-ln, rgba(251, 111, 132, 0.4));
+  color: var(--mensagem-erro-tx, #f3b7bf);
+}
+
+.exportacao-modal-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.exportacao-modal-cancelar,
+.exportacao-modal-baixar {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exportacao-modal-cancelar {
+  border: 1px solid var(--ln2);
+  background: transparent;
+  color: var(--tx);
+}
+
+.exportacao-modal-baixar {
+  border: 1px solid rgba(45, 212, 232, 0.5);
+  background: linear-gradient(180deg, rgba(45, 212, 232, 0.28), rgba(45, 212, 232, 0.12));
+  color: #e6fbff;
+}
+
+.exportacao-modal-baixar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 html[data-tema="claro"] .exportacao {
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px rgba(15, 35, 55, 0.08);
@@ -142,6 +386,10 @@ html[data-tema="claro"] .exportacao button.exportacao-btn {
   border-color: var(--ln);
 }
 
+html[data-tema="claro"] .exportacao .exportacao-btn-principal {
+  background: linear-gradient(180deg, rgba(10, 107, 128, 0.12), rgba(10, 107, 128, 0.05));
+}
+
 html[data-tema="claro"] .exportacao .exportacao-btn:hover:not(:disabled) {
   background: rgba(10, 107, 128, 0.08);
 }
@@ -149,6 +397,56 @@ html[data-tema="claro"] .exportacao .exportacao-btn:hover:not(:disabled) {
 html[data-tema="claro"] .exportacao-toast {
   background: #ffffff;
   box-shadow: 0 12px 32px rgba(15, 35, 55, 0.14);
+}
+
+html[data-tema="claro"] .exportacao-modal-fundo {
+  background: rgba(15, 35, 55, 0.28);
+}
+
+html[data-tema="claro"] .exportacao-modal-caixa {
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(15, 35, 55, 0.16);
+}
+
+html[data-tema="claro"] .exportacao-modal-grade > div,
+html[data-tema="claro"] .exportacao-formato {
+  background: #f7fafc;
+}
+
+html[data-tema="claro"] .exportacao-formato[aria-checked="true"] {
+  border-color: rgba(10, 107, 128, 0.45);
+  background: rgba(10, 107, 128, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(10, 107, 128, 0.12);
+}
+
+html[data-tema="claro"] .exportacao-modal-baixar {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--btn-prim-a, #1a9ab3), var(--btn-prim-b, #0a6b80));
+  color: #ffffff;
+}
+
+html[data-tema="claro"] button.exportacao-formato,
+html[data-tema="claro"] button.exportacao-modal-fechar,
+html[data-tema="claro"] button.exportacao-modal-cancelar {
+  background: #f7fafc;
+  color: var(--tx);
+  border-color: var(--ln2);
+}
+
+html[data-tema="claro"] button.exportacao-modal-fechar,
+html[data-tema="claro"] button.exportacao-modal-cancelar {
+  background: #ffffff;
+}
+
+html[data-tema="claro"] button.exportacao-formato[aria-checked="true"] {
+  background: rgba(10, 107, 128, 0.08);
+  color: var(--tx);
+}
+
+html[data-tema="claro"] button.exportacao-modal-baixar {
+  background: linear-gradient(180deg, var(--btn-prim-a, #1a9ab3), var(--btn-prim-b, #0a6b80));
+  color: #ffffff;
+  border-color: transparent;
 }
 
 .titulo-linha .exportacao,
@@ -172,7 +470,7 @@ html[data-tema="claro"] .exportacao-toast {
 
   .exportacao .exportacao-btn,
   .exportacao button.exportacao-btn {
-    flex: 1 1 30%;
+    flex: 1 1 40%;
   }
 
   .exportacao-nota {
@@ -181,5 +479,19 @@ html[data-tema="claro"] .exportacao-toast {
 
   .tabela-rodape {
     align-items: stretch;
+  }
+
+  .exportacao-modal {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .exportacao-modal-caixa {
+    width: 100%;
+    max-height: 92vh;
+  }
+
+  .exportacao-modal-grade {
+    grid-template-columns: 1fr;
   }
 }

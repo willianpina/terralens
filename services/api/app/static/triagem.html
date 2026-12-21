@@ -253,9 +253,10 @@
             <span class="exportacao-kicker">Exportar</span>
             <span class="exportacao-nota">Um arquivo por ação</span>
           </div>
-          <button type="button" class="secundario exportacao-btn" id="btn-exportar" title="Tabela para folha de cálculo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
-          <button type="button" class="secundario exportacao-btn" id="btn-json" title="Lote completo da API"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
-          <button type="button" class="secundario exportacao-btn" id="btn-zip" title="CSV e JSON no mesmo arquivo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
+          <button type="button" class="secundario exportacao-btn exportacao-btn-principal" id="btn-exportar-dados" title="Abrir o painel de exportação"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar dados</button>
+          <button type="button" class="secundario exportacao-btn" id="btn-exportar" title="Abrir exportação em CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
+          <button type="button" class="secundario exportacao-btn" id="btn-json" title="Abrir exportação em JSON"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
+          <button type="button" class="secundario exportacao-btn" id="btn-zip" title="Abrir exportação do pacote ZIP"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
         </div>
       </span>
     </div>
@@ -373,6 +374,7 @@ const fmt2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFr
 const $ = (id) => document.getElementById(id);
 
 let imoveis = [];
+let ultimoLote = null;
 let selecionado = null;
 
 function rotuloFatoPainel(tipo) {
@@ -464,6 +466,7 @@ function celulaMapBiomas(linha) {
 }
 
 function desenharLote(d) {
+  ultimoLote = d;
   imoveis = d.imoveis || [];
   const linhas = d.linhas || [];
   const body = $("lote-body");
@@ -678,38 +681,45 @@ async function obterExportacao(formato) {
   return r.blob();
 }
 
-function exportar(formato) {
-  const botoes = ["btn-exportar", "btn-json", "btn-zip"];
-  if (formato === "zip") {
-    TerralensExportacao.executar({
-      nome: "triagem-terralens.zip",
-      botoes,
-      preparando: "Preparando o pacote ZIP…",
-      sucesso: "Pacote ZIP transferido: triagem-terralens.zip",
-      erro: "Não consegui exportar o lote. Tente de novo.",
-      obter: async () => {
-        const csv = await obterExportacao("csv");
-        const json = await obterExportacao("json");
-        return TerralensExportacao.empacotarZip([
-          {nome: "triagem-terralens.csv", blob: csv},
-          {nome: "triagem-terralens.json", blob: json},
-          {nome: "LEIAME.txt", texto:
-            "Terralens · triagem em lote\n" +
-            "Arquivos: triagem-terralens.csv e triagem-terralens.json\n" +
-            "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.\n"}
-        ]);
-      }
-    });
-    return;
-  }
-  const nome = "triagem-terralens." + formato;
-  TerralensExportacao.executar({
-    nome,
-    botoes,
-    preparando: "Preparando " + nome + "…",
-    sucesso: (formato === "csv" ? "CSV" : "JSON") + " transferido: " + nome,
-    erro: "Não consegui exportar o " + formato.toUpperCase() + " do lote. Tente de novo.",
-    obter: () => obterExportacao(formato)
+function resumoFontesTriagem() {
+  const fontes = (ultimoLote && ultimoLote.fontes) || [];
+  if (!fontes.length) return "não informado";
+  return fontes.map((f) => {
+    const partes = [f.nome || "fonte"];
+    if (f.coletado_em) partes.push(f.coletado_em);
+    if (f.versao_do_dado) partes.push("versão " + f.versao_do_dado);
+    return partes.join(" · ");
+  }).join(" | ");
+}
+
+function abrirExportacaoTriagem(formato) {
+  const total = (ultimoLote && (ultimoLote.total || (ultimoLote.linhas || []).length)) || imoveis.length || 0;
+  TerralensExportacao.abrirModal({
+    titulo: "Triagem em lote",
+    prefixo: "triagem-terralens",
+    formato: formato || "csv",
+    botoes: ["btn-exportar-dados", "btn-exportar", "btn-json", "btn-zip"],
+    erro: "Não consegui exportar o lote. Tente de novo.",
+    meta: () => ({
+      registos: fmt.format(total) + (total === 1 ? " imóvel" : " imóveis"),
+      filtros: ultimosCodigos
+        ? fmt.format(ultimosCodigos.length) + " códigos submetidos"
+        : "Lote completo de leitura pública",
+      fonte: resumoFontesTriagem()
+    }),
+    obter: (escolhido) => obterExportacao(escolhido),
+    empacotar: async () => {
+      const csv = await obterExportacao("csv");
+      const json = await obterExportacao("json");
+      return TerralensExportacao.empacotarZip([
+        {nome: "triagem-terralens.csv", blob: csv},
+        {nome: "triagem-terralens.json", blob: json},
+        {nome: "LEIAME.txt", texto:
+          "Terralens · triagem em lote\n" +
+          "Arquivos: triagem-terralens.csv e triagem-terralens.json\n" +
+          "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.\n"}
+      ]);
+    }
   });
 }
 
@@ -721,9 +731,10 @@ if (typeof ligarBarraScrollHorizontal === "function") {
   );
 }
 
-$("btn-exportar").addEventListener("click", () => exportar("csv"));
-$("btn-json").addEventListener("click", () => exportar("json"));
-$("btn-zip").addEventListener("click", () => exportar("zip"));
+$("btn-exportar-dados").addEventListener("click", () => abrirExportacaoTriagem("csv"));
+$("btn-exportar").addEventListener("click", () => abrirExportacaoTriagem("csv"));
+$("btn-json").addEventListener("click", () => abrirExportacaoTriagem("json"));
+$("btn-zip").addEventListener("click", () => abrirExportacaoTriagem("zip"));
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
 carregar();
