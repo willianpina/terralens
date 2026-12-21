@@ -246,7 +246,7 @@ def test_tela_consulta_servida_com_os_elementos_da_d3_1(cliente: TestClient) -> 
     assert "/terralens/assets/exportacao.js" in r.text
     assert "assets/exportacao.css" in r.text
     assert "Exportar dados" in r.text
-    assert "CSV, JSON ou ZIP no painel" in r.text
+    assert "exportacao-meta" not in r.text
     assert 'id="btn-csv"' not in r.text
     assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text
@@ -623,7 +623,7 @@ def test_tela_triagem_servida_com_os_elementos_da_d3_2(cliente: TestClient) -> N
     assert "/v1/triagem" in r.text
     assert "/terralens/assets/exportacao.js" in r.text
     assert "Exportar dados" in r.text
-    assert "CSV, JSON ou ZIP no painel" in r.text
+    assert "exportacao-meta" not in r.text
     assert 'id="btn-csv"' not in r.text
     assert "TerralensExportacao.abrirModal" in r.text
     assert "createObjectURL" not in r.text

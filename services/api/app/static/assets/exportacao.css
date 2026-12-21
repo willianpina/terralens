@@ -12,32 +12,6 @@
   max-width: 100%;
 }
 
-.exportacao-meta {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 4px 10px 4px 11px;
-  border-right: 1px solid var(--ln);
-  min-width: 0;
-}
-
-.exportacao-kicker {
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mu2);
-  line-height: 1.2;
-}
-
-.exportacao-nota {
-  font-size: 10px;
-  color: var(--mu);
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
 .exportacao .exportacao-btn,
 .exportacao button.exportacao-btn {
   display: inline-flex;
@@ -172,27 +146,42 @@ body.exportacao-modal-aberta {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
 }
 
-.exportacao-modal-topo {
+/* Sobrescreve `header{height:48px;display:flex…}` das páginas Terralens */
+.exportacao-modal .exportacao-modal-topo {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  height: auto;
+  min-height: 0;
   padding: 16px 16px 12px;
   border-bottom: 1px solid var(--ln);
+  background: transparent;
 }
 
-.exportacao-modal-kicker {
-  margin: 0 0 4px;
+.exportacao-modal .exportacao-modal-topo > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.exportacao-modal .exportacao-modal-kicker {
+  margin: 0;
   font-size: 9px;
   font-weight: 600;
+  line-height: 1.35;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--cy);
 }
 
-.exportacao-modal-topo h2 {
+.exportacao-modal .exportacao-modal-topo h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
@@ -563,20 +552,9 @@ html[data-tema="claro"] button.exportacao-modal-baixar {
     flex-wrap: wrap;
   }
 
-  .exportacao-meta {
-    width: 100%;
-    border-right: 0;
-    border-bottom: 1px solid var(--ln);
-    padding: 7px 11px;
-  }
-
   .exportacao .exportacao-btn,
   .exportacao button.exportacao-btn {
     flex: 1 1 40%;
-  }
-
-  .exportacao-nota {
-    white-space: normal;
   }
 
   .tabela-rodape {

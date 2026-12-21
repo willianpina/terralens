@@ -449,11 +449,11 @@
 
   function preencherMeta(meta, nome) {
     var grade = document.getElementById("exportacao-modal-meta");
-    var linhas = [
-      ["Registros", meta.registos || "não informado"],
-      ["Filtros", meta.filtros || "Sem recorte adicional"],
-      ["Arquivo", nome],
-    ];
+    var linhas = [["Registros", meta.registos || "não informado"]];
+    if (meta.filtros) {
+      linhas.push(["Filtros", meta.filtros]);
+    }
+    linhas.push(["Arquivo", nome]);
     grade.innerHTML = "";
     linhas.forEach(function (par) {
       var bloco = document.createElement("div");
