@@ -502,12 +502,9 @@
       <div class="exportacao" id="exportacao-consulta" role="group" aria-label="Exportar o recorte da consulta">
         <div class="exportacao-meta">
           <span class="exportacao-kicker">Exportar</span>
-          <span class="exportacao-nota">Um arquivo por ação</span>
+          <span class="exportacao-nota">CSV, JSON ou ZIP no painel</span>
         </div>
         <button type="button" class="secundario exportacao-btn exportacao-btn-principal" id="btn-exportar-dados" disabled title="Abrir o painel de exportação"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar dados</button>
-        <button type="button" class="secundario exportacao-btn" id="btn-csv" disabled title="Abrir exportação em CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
-        <button type="button" class="secundario exportacao-btn" id="btn-json" disabled title="Abrir exportação em JSON"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
-        <button type="button" class="secundario exportacao-btn" id="btn-zip" disabled title="Abrir exportação do pacote ZIP"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
       </div>
     </div>
   </section>
@@ -1478,9 +1475,6 @@ async function mostrarResultado(d, seq) {
   ultimoTotal = d.n_resultados || 0;
   ultimoResultado = d;
   $("btn-exportar-dados").disabled = false;
-  $("btn-csv").disabled = false;
-  $("btn-json").disabled = false;
-  $("btn-zip").disabled = false;
   desenharChips(ultimoFiltro);
   const explicada = humanizarLinhasExplicada(d.consulta_explicada);
   $("consulta-explicada").textContent = explicada.join("\n") || "Consulta sem recortes.";
@@ -1647,17 +1641,6 @@ async function obterTransferencia(formato) {
   return r.blob();
 }
 
-function resumoFontesConsulta() {
-  const fontes = (ultimoResultado && ultimoResultado.fontes) || [];
-  if (!fontes.length) return "não informado";
-  return fontes.map((f) => {
-    const partes = [f.nome || "fonte"];
-    if (f.coletado_em) partes.push(f.coletado_em);
-    if (f.versao_do_dado) partes.push("versão " + f.versao_do_dado);
-    return partes.join(" · ");
-  }).join(" | ");
-}
-
 function resumoFiltrosConsulta() {
   const chips = [...document.querySelectorAll("#chips-filtro .chip")]
     .map((chip) => chip.textContent.trim())
@@ -1671,13 +1654,13 @@ function abrirExportacaoConsulta(formato) {
     titulo: "Consulta inteligente",
     prefixo: "consulta-terralens",
     formato: formato || "csv",
-    botoes: ["btn-exportar-dados", "btn-csv", "btn-json", "btn-zip"],
+    botoes: ["btn-exportar-dados"],
     reabilitar: () => Boolean(ultimoFiltro),
     erro: "Não consegui gerar a transferência desta consulta.",
     meta: () => ({
       registos: fmt.format(ultimoTotal) + (ultimoTotal === 1 ? " imóvel" : " imóveis"),
       filtros: resumoFiltrosConsulta(),
-      fonte: resumoFontesConsulta()
+      fontes: (ultimoResultado && ultimoResultado.fontes) || []
     }),
     obter: (escolhido) => obterTransferencia(escolhido),
     empacotar: async () => {
@@ -1709,9 +1692,6 @@ $("btn-editar-filtros").addEventListener("click", () => {
 });
 $("form-estruturado").addEventListener("submit", consultarEstruturado);
 $("btn-exportar-dados").addEventListener("click", () => abrirExportacaoConsulta("csv"));
-$("btn-csv").addEventListener("click", () => abrirExportacaoConsulta("csv"));
-$("btn-json").addEventListener("click", () => abrirExportacaoConsulta("json"));
-$("btn-zip").addEventListener("click", () => abrirExportacaoConsulta("zip"));
 
 document.addEventListener("terralens:tema", () => {
   if (!ultimoMapaConsulta) return;

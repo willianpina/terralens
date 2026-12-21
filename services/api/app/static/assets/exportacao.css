@@ -259,6 +259,106 @@ body.exportacao-modal-aberta {
   font-size: 11px;
 }
 
+.exportacao-meta-larga {
+  grid-column: 1 / -1;
+}
+
+.exportacao-modal-fontes {
+  margin-top: 8px;
+}
+
+.exportacao-fontes-vazio {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--mu);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.exportacao-fontes-detalhe {
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.exportacao-fontes-detalhe > summary {
+  padding: 8px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tx);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.exportacao-fontes-detalhe > summary::-webkit-details-marker {
+  display: none;
+}
+
+.exportacao-fontes-detalhe > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 7px;
+  font-size: 10px;
+  color: var(--cy);
+  transition: transform 0.15s ease;
+}
+
+.exportacao-fontes-detalhe[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.exportacao-fontes-detalhe > summary:hover {
+  background: rgba(45, 212, 232, 0.06);
+}
+
+.exportacao-fontes-scroll {
+  max-height: min(220px, 38vh);
+  overflow: auto;
+  border-top: 1px solid var(--ln);
+}
+
+.exportacao-fontes-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.exportacao-fontes-tabela th,
+.exportacao-fontes-tabela td {
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ln);
+}
+
+.exportacao-fontes-tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu2);
+  background: var(--p2);
+}
+
+.exportacao-fontes-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.exportacao-fontes-tabela td.fonte-nome {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
 .exportacao-modal-formatos {
   display: flex;
   flex-direction: column;
@@ -409,7 +509,9 @@ html[data-tema="claro"] .exportacao-modal-caixa {
 }
 
 html[data-tema="claro"] .exportacao-modal-grade > div,
-html[data-tema="claro"] .exportacao-formato {
+html[data-tema="claro"] .exportacao-formato,
+html[data-tema="claro"] .exportacao-fontes-detalhe,
+html[data-tema="claro"] .exportacao-fontes-vazio {
   background: #f7fafc;
 }
 
