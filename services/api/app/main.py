@@ -98,6 +98,7 @@ class ConsultaHTTP(Filtro):
     """Corpo do POST: o `Filtro` do motor mais o `formato` da camada HTTP."""
 
     formato: Literal["json", "csv"] = "json"
+    anexo: bool = False
 
     @model_validator(mode="before")
     @classmethod
@@ -113,7 +114,7 @@ class ConsultaHTTP(Filtro):
         return dados
 
     def como_filtro(self) -> Filtro:
-        return Filtro(**self.model_dump(exclude={"formato"}))
+        return Filtro(**self.model_dump(exclude={"formato", "anexo"}))
 
 
 class PerguntaHTTP(BaseModel):
@@ -121,6 +122,7 @@ class PerguntaHTTP(BaseModel):
 
     pergunta: str = Field(min_length=1, max_length=500)
     formato: Literal["json", "csv"] = "json"
+    anexo: bool = False
 
 
 class EscolhaTradutorHTTP(BaseModel):
@@ -155,6 +157,7 @@ class TriagemHTTP(BaseModel):
 
     codigos: list[str] = Field(min_length=1, max_length=500)
     formato: Literal["json", "csv"] = "json"
+    anexo: bool = False
 
     def separar_codigos(self) -> tuple[list[str], list[str]]:
         """(válidos, inválidos), normalizados e sem duplicados."""
@@ -205,16 +208,35 @@ def _csv_bytes(resultado: dict[str, Any]) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def _resposta(resultado: dict[str, Any], formato: str) -> Response:
+def _anexo_pedido(valor: Any) -> bool:
+    if isinstance(valor, bool):
+        return valor
+    texto = str(valor or "").strip().lower()
+    return texto in {"1", "true", "sim"}
+
+
+def _disposicao(nome: str) -> dict[str, str]:
+    return {"Content-Disposition": f'attachment; filename="{nome}"'}
+
+
+def _resposta(
+    resultado: dict[str, Any],
+    formato: str,
+    *,
+    anexo: bool = False,
+    nome: str = "terralens",
+) -> Response:
     if formato == "csv":
         return Response(
             content=_csv_bytes(resultado),
             media_type="text/csv; charset=utf-8",
+            headers=_disposicao(f"{nome}.csv"),
         )
     corpo = json.dumps(resultado, ensure_ascii=False, default=str).encode("utf-8")
     payload = dict(resultado)
     payload["bytes"] = len(corpo)
-    return JSONResponse(content=payload)
+    cabecalhos = _disposicao(f"{nome}.json") if anexo else None
+    return JSONResponse(content=payload, headers=cabecalhos)
 
 
 def _filtro_da_query(request: Request) -> tuple[Filtro, str]:
@@ -227,6 +249,8 @@ def _filtro_da_query(request: Request) -> tuple[Filtro, str]:
             formato = valores[-1]
             if formato not in ("json", "csv"):
                 raise HTTPException(status_code=422, detail="formato deve ser json ou csv")
+            continue
+        if chave == "anexo":
             continue
         if chave in _CAMPOS_LISTA:
             itens: list[str] = []
@@ -372,7 +396,12 @@ def create_app(
         filtro, formato = _filtro_da_query(request)
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, filtro)
-        return _resposta(com_medidor(resultado), formato)
+        return _resposta(
+            com_medidor(resultado),
+            formato,
+            anexo=_anexo_pedido(request.query_params.get("anexo")),
+            nome="consulta-terralens",
+        )
 
     @app.get("/v1/triagem")
     def obter_triagem(request: Request) -> Response:
@@ -389,7 +418,12 @@ def create_app(
             )
         with request.app.state.trava_motor:
             resultado = lote_triagem(request.app.state.con)
-        return _resposta(resultado, formato)
+        return _resposta(
+            resultado,
+            formato,
+            anexo=_anexo_pedido(request.query_params.get("anexo")),
+            nome="triagem-terralens",
+        )
 
     @app.post("/v1/triagem")
     def triar_codigos(request: Request, pedido: TriagemHTTP) -> Response:
@@ -405,7 +439,12 @@ def create_app(
         with request.app.state.trava_motor:
             resultado = lote_triagem(request.app.state.con, validos)
         resultado["codigos_invalidos"] = invalidos
-        return _resposta(resultado, pedido.formato)
+        return _resposta(
+            resultado,
+            pedido.formato,
+            anexo=pedido.anexo,
+            nome="triagem-terralens",
+        )
 
     @app.get("/v1/imoveis/{cod_imovel}/alertas-mapbiomas")
     def alertas_mapbiomas_imovel(request: Request, cod_imovel: str) -> dict[str, Any]:
@@ -443,7 +482,12 @@ def create_app(
     ) -> Response:
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, pedido.como_filtro())
-        return _resposta(com_medidor(resultado), pedido.formato)
+        return _resposta(
+            com_medidor(resultado),
+            pedido.formato,
+            anexo=pedido.anexo,
+            nome="consulta-terralens",
+        )
 
     @app.post("/v1/mapa")
     def mapa(request: Request, pedido: ConsultaHTTP) -> dict[str, Any]:
@@ -605,7 +649,12 @@ def create_app(
             ) from exc
         with request.app.state.trava_motor:
             resultado = consultar(request.app.state.con, filtro)
-        return _resposta(com_medidor(resultado), pedido.formato)
+        return _resposta(
+            com_medidor(resultado),
+            pedido.formato,
+            anexo=pedido.anexo,
+            nome="consulta-terralens",
+        )
 
     @app.get("/v1/municipios")
     def listar_municipios(request: Request) -> dict[str, Any]:

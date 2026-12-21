@@ -33,7 +33,12 @@ def cliente():
 
 
 def test_assets_tema_servidos(cliente: TestClient) -> None:
-    for caminho in ("/terralens/assets/tema.css", "/terralens/assets/tema.js"):
+    for caminho in (
+        "/terralens/assets/tema.css",
+        "/terralens/assets/tema.js",
+        "/terralens/assets/exportacao.css",
+        "/terralens/assets/exportacao.js",
+    ):
         r = cliente.get(caminho)
         assert r.status_code == 200, caminho
         assert r.text.strip(), caminho

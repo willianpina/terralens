@@ -638,6 +638,11 @@
             ],
             "title": "Formato",
             "default": "json"
+          },
+          "anexo": {
+            "type": "boolean",
+            "title": "Anexo",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -699,6 +704,11 @@
             ],
             "title": "Formato",
             "default": "json"
+          },
+          "anexo": {
+            "type": "boolean",
+            "title": "Anexo",
+            "default": false
           }
         },
         "type": "object",
@@ -727,6 +737,11 @@
             ],
             "title": "Formato",
             "default": "json"
+          },
+          "anexo": {
+            "type": "boolean",
+            "title": "Anexo",
+            "default": false
           }
         },
         "type": "object",

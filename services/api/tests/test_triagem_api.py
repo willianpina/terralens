@@ -65,6 +65,8 @@ def test_get_triagem_csv_equivalente(cliente: TestClient) -> None:
     r = cliente.get("/v1/triagem", params={"formato": "csv"})
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("text/csv")
+    assert "attachment" in r.headers.get("content-disposition", "")
+    assert "triagem-terralens.csv" in r.headers.get("content-disposition", "")
     linhas = r.text.strip().splitlines()
     assert "alertas_mapbiomas_validados" in linhas[0]
     assert "indicio_outra_versao_car" in linhas[0]

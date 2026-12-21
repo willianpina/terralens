@@ -222,6 +222,7 @@
   }
 </style>
 <link rel="stylesheet" href="assets/tema.css">
+<link rel="stylesheet" href="assets/exportacao.css">
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -246,10 +247,21 @@
     <div class="titulo-linha">
       <h1>Fatos públicos, imóvel a imóvel</h1>
       <span class="nota-titulo">Para bancos, fiscais e pesquisadores</span>
-      <span class="dir"><button type="button" class="btn" id="btn-exportar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar CSV</button></span>
+      <span class="dir">
+        <div class="exportacao" id="exportacao-triagem" role="group" aria-label="Exportar o lote de triagem">
+          <div class="exportacao-meta">
+            <span class="exportacao-kicker">Exportar</span>
+            <span class="exportacao-nota">Um arquivo por ação</span>
+          </div>
+          <button type="button" class="secundario exportacao-btn exportacao-btn-principal" id="btn-exportar-dados" title="Abrir o painel de exportação"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Exportar dados</button>
+          <button type="button" class="secundario exportacao-btn" id="btn-exportar" title="Abrir exportação em CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar CSV<small>tabela</small></button>
+          <button type="button" class="secundario exportacao-btn" id="btn-json" title="Abrir exportação em JSON"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Baixar JSON<small>API</small></button>
+          <button type="button" class="secundario exportacao-btn" id="btn-zip" title="Abrir exportação do pacote ZIP"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Pacote ZIP<small>CSV+JSON</small></button>
+        </div>
+      </span>
     </div>
   </div>
-  <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg><b><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span></b><span class="dir">Aviso fixo · íntegra no CSV</span></div>
+  <div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/></svg><b><span id="aviso">Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.</span></b><span class="dir">Aviso fixo · íntegra no CSV e no JSON</span></div>
   <div class="mensagem" id="mensagem" role="alert" hidden></div>
 
   <div class="chips-linha">
@@ -355,12 +367,14 @@
 <script src="/terralens/assets/scroll-hbar.js"></script>
 <script src="/terralens/assets/datas-br.js"></script>
 <script src="/terralens/assets/rotulos-leigo.js"></script>
+<script src="/terralens/assets/exportacao.js"></script>
 <script>
 const fmt = new Intl.NumberFormat("pt-BR");
 const fmt2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const $ = (id) => document.getElementById(id);
 
 let imoveis = [];
+let ultimoLote = null;
 let selecionado = null;
 
 function rotuloFatoPainel(tipo) {
@@ -452,6 +466,7 @@ function celulaMapBiomas(linha) {
 }
 
 function desenharLote(d) {
+  ultimoLote = d;
   imoveis = d.imoveis || [];
   const linhas = d.linhas || [];
   const body = $("lote-body");
@@ -654,29 +669,58 @@ function loteCompleto() {
   carregar();
 }
 
-async function exportar() {
-  try {
-    const r = ultimosCodigos
-      ? await fetch("/v1/triagem", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({codigos: ultimosCodigos, formato: "csv"})
-        })
-      : await fetch("/v1/triagem?formato=csv");
-    if (!r.ok) throw new Error("csv " + r.status);
-    const blob = await r.blob();
-    const endereco = URL.createObjectURL(blob);
-    const ligacao = document.createElement("a");
-    ligacao.href = endereco;
-    ligacao.download = "triagem-terralens.csv";
-    ligacao.click();
-    URL.revokeObjectURL(endereco);
-  } catch (e) {
-    const caixa = $("mensagem");
-    caixa.textContent = "Não consegui exportar o CSV do lote. Tente de novo.";
-    caixa.className = "mensagem erro";
-    caixa.hidden = false;
-  }
+async function obterExportacao(formato) {
+  const r = ultimosCodigos
+    ? await fetch("/v1/triagem", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({codigos: ultimosCodigos, formato, anexo: true})
+      })
+    : await fetch("/v1/triagem?formato=" + encodeURIComponent(formato) + "&anexo=1");
+  if (!r.ok) throw new Error(formato + " " + r.status);
+  return r.blob();
+}
+
+function resumoFontesTriagem() {
+  const fontes = (ultimoLote && ultimoLote.fontes) || [];
+  if (!fontes.length) return "não informado";
+  return fontes.map((f) => {
+    const partes = [f.nome || "fonte"];
+    if (f.coletado_em) partes.push(f.coletado_em);
+    if (f.versao_do_dado) partes.push("versão " + f.versao_do_dado);
+    return partes.join(" · ");
+  }).join(" | ");
+}
+
+function abrirExportacaoTriagem(formato) {
+  const total = (ultimoLote && (ultimoLote.total || (ultimoLote.linhas || []).length)) || imoveis.length || 0;
+  TerralensExportacao.abrirModal({
+    titulo: "Triagem em lote",
+    prefixo: "triagem-terralens",
+    formato: formato || "csv",
+    botoes: ["btn-exportar-dados", "btn-exportar", "btn-json", "btn-zip"],
+    erro: "Não consegui exportar o lote. Tente de novo.",
+    meta: () => ({
+      registos: fmt.format(total) + (total === 1 ? " imóvel" : " imóveis"),
+      filtros: ultimosCodigos
+        ? fmt.format(ultimosCodigos.length) + " códigos submetidos"
+        : "Lote completo de leitura pública",
+      fonte: resumoFontesTriagem()
+    }),
+    obter: (escolhido) => obterExportacao(escolhido),
+    empacotar: async () => {
+      const csv = await obterExportacao("csv");
+      const json = await obterExportacao("json");
+      return TerralensExportacao.empacotarZip([
+        {nome: "triagem-terralens.csv", blob: csv},
+        {nome: "triagem-terralens.json", blob: json},
+        {nome: "LEIAME.txt", texto:
+          "Terralens · triagem em lote\n" +
+          "Arquivos: triagem-terralens.csv e triagem-terralens.json\n" +
+          "Leitura das bases públicas. Não é parecer nem decisão do órgão ambiental.\n"}
+      ]);
+    }
+  });
 }
 
 let syncBarraLoteTabela = () => {};
@@ -687,7 +731,10 @@ if (typeof ligarBarraScrollHorizontal === "function") {
   );
 }
 
-$("btn-exportar").addEventListener("click", exportar);
+$("btn-exportar-dados").addEventListener("click", () => abrirExportacaoTriagem("csv"));
+$("btn-exportar").addEventListener("click", () => abrirExportacaoTriagem("csv"));
+$("btn-json").addEventListener("click", () => abrirExportacaoTriagem("json"));
+$("btn-zip").addEventListener("click", () => abrirExportacaoTriagem("zip"));
 $("btn-triar").addEventListener("click", triar);
 $("btn-lote-completo").addEventListener("click", loteCompleto);
 carregar();
