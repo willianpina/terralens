@@ -38,9 +38,9 @@ ver `docs/publicar.md`).
 | Tempo | Onde | O que fazer / dizer |
 | --- | --- | --- |
 | **0:00–0:45** | `/terralens/` (painel **d3-3**) | Abrir o painel. Usar o **seletor de município** — mostrar **Sorriso/MT** (KPIs, MapBiomas **80/69/63**, série 2026) e alternar para **Rondonópolis/MT** (**27/21/26** MapBiomas, totais IBGE conforme README §3). Mencionar aviso: leitura de bases públicas, não é parecer do órgão. Opcional: alternar tema claro/escuro. |
-| **0:45–1:50** | `/terralens/consulta.html` (**d3-1**) | Pergunta em português (ex.: *“Quais imóveis com pendências em Sorriso mudaram de condição em 2026?”*) com **Ollama + qwen2.5:14b** em local, ou o tradutor da URL pública. Mostrar chips do filtro, KPIs, mapa, **Como a resposta foi obtida**. |
+| **0:45–1:50** | `/terralens/consulta.html` (**d3-1**) | Pergunta em português (ex.: *“Quais imóveis com pendências em Sorriso mudaram de condição em 2026?”*) com **Ollama + qwen2.5:14b** em local, ou o tradutor da URL pública. Mostrar chips do filtro, KPIs, mapa, **Como a resposta foi obtida**. No recorte de Sorriso inteiro, o 4º KPI mostra **63** imóveis com alerta válido e a nota **106 ocorrências por imóvel**. |
 | **1:50–2:35** | `/terralens/triagem.html` (**d3-2**) | Lote público (**5.836** imóveis dos dois municípios). Coluna **alertas MapBiomas validados [MB]** e rastreabilidade CC BY 4.0. Linha com **9** alertas (`BAFA0A74…`). |
-| **2:35–2:55** | Triagem | Exportar **CSV**; espelha `GET /v1/triagem` (fatos públicos, sem score). |
+| **2:35–2:55** | Triagem | Clicar em **Exportar dados**. No modal, conferir **Registros**, a tabela recolhível **Fontes** e o nome do arquivo; escolher **CSV**, **JSON** ou **Pacote ZIP** e **Baixar arquivo**. O arquivo espelha `GET /v1/triagem` (fatos públicos, sem score). O painel municipal não exporta arquivo. |
 | **2:55–3:00** | Qualquer tela ou URL | Fecho: Terralens — dois municípios MT, tradutor aberto documentado, dados do snapshot; Apache-2.0. URL ou `docs/publicacoes.md`. |
 
 ## Pergunta de reserva (se o tradutor falhar)

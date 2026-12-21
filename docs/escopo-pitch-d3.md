@@ -17,9 +17,9 @@ nem certidão do órgão.
 
 | Superfície | Valor para o jurado |
 | --- | --- |
-| **Painel municipal (d3-3)** | KPIs por município, mapa amostra, MapBiomas municipal, IBAMA, PRODES/DETER, série 2026 |
-| **Consulta inteligente (d3-1)** | Pergunta em português → `Filtro` fechado explicado + mapa/tabela/CSV/JSON |
-| **Triagem em lote (d3-2)** | Até 500 CARs por pedido; coluna **`alertas_mapbiomas_validados` [MB]** com CC BY 4.0 |
+| **Painel municipal (d3-3)** | KPIs por município, mapa amostra, MapBiomas municipal, IBAMA, PRODES/DETER, série 2026. Sem exportação de arquivo |
+| **Consulta inteligente (d3-1)** | Pergunta em português → `Filtro` fechado explicado + mapa/tabela; botão **Exportar dados** (CSV, JSON ou Pacote ZIP) |
+| **Triagem em lote (d3-2)** | Até 500 CARs por pedido; coluna **`alertas_mapbiomas_validados` [MB]** com CC BY 4.0; o mesmo botão **Exportar dados** |
 
 URL pública: https://147-15-35-197.sslip.io/terralens/ — registo em
 `docs/publicacoes.md`. Modo visitante: `GET /v1/demo` → `modo_publico: true`.
@@ -30,7 +30,7 @@ A [Consulta Pública do CAR](https://consulta.car.gov.br/) mostra o **declarado*
 no SICAR. O Terralens **não substitui** o portal; **complementa** com:
 
 - Cruzamento **MapBiomas Alerta** validado (Regra R13, `alertCode` único).
-- Triagem em **lote** com CSV/JSON e fonte por fato.
+- Triagem em **lote** com **Exportar dados** (CSV, JSON ou Pacote ZIP) e fonte por fato.
 - Salvaguarda **`indicio_outra_versao_car`** quando área diverge >1% entre bases.
 - Pergunta em linguagem natural com filtro **fechado** (sem SQL livre) e explicação na tela.
 
@@ -86,7 +86,7 @@ Siga `docs/demo-terralens.md`:
 
 1. Painel com **seletor** Sorriso → Rondonópolis e bloco MapBiomas municipal.
 2. Consulta em português com **tradutor aberto** (ou filtros estruturados de reserva).
-3. Triagem com coluna **[MB]** e export CSV.
+3. Triagem com coluna **[MB]** e **Exportar dados** (CSV, JSON ou Pacote ZIP no modal).
 4. Fecho: código aberto, snapshots verificáveis, complemento auditável ao CAR oficial.
 
 Opcional: alternância tema claro/escuro (acessibilidade).
